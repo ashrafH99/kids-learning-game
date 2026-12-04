@@ -30,10 +30,11 @@ To use it from tablets and phones on your home Wi-Fi, open `http://<your-compute
 For development with hot reload, use `npm run dev`.
 
 ### First steps
-1. Create the parent account at `/setup`.
+1. **Parent sign up:** on a new site, the home page and the parent login page show a green **Sign up as parent** button (`/setup`). This works once; after that the family is locked and nobody else can sign up.
 2. **Overview → Add child**: give each child a name, username, 4-digit PIN and school year.
 3. On each child's device, **log in once as the parent**. That device then shows the children's names and avatars on the student login screen. Other devices require typing the username.
-4. Children log in with their username and PIN.
+4. Children log in with their username and PIN. Children never sign up themselves; the parent creates their accounts.
+5. **Second parent (optional):** the main parent opens **Settings → Parents**, enters the other parent's name, email and a temporary password. They log in, see the same children, and can change their password under **Settings → Change my password**.
 
 ---
 

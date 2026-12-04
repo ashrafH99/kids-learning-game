@@ -14,8 +14,8 @@ export default function Home() {
   useEffect(() => {
     api("/auth/status").then((s) => {
       setStatus(s);
-      if (s.needsSetup) router.replace("/setup");
-      else if (s.auth?.role === "student") router.replace("/play");
+      if (s.auth?.role === "student") router.replace("/play");
+      else if (s.auth?.role === "parent") router.replace("/parent");
     });
   }, [router]);
 
@@ -34,6 +34,12 @@ export default function Home() {
         <Avatar config={{ ...defaultLook(1), base: "cat", hat: "hat_cap" }} size={130} animate />
         <Avatar config={{ ...defaultLook(2), base: "robot", accessory: "acc_cape" }} size={110} animate />
       </div>
+      {status?.needsSetup && (
+        <Link href="/setup" className="mb-4 w-full max-w-2xl rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-center text-white shadow-lg transition hover:-translate-y-1">
+          <div className="text-2xl font-black">✨ {L("Mula di sini: Daftar akaun ibu bapa", "Start here: Parent sign up")}</div>
+          <div className="text-sm font-bold opacity-90">{L("Kemudian tambah akaun anak-anak anda", "Then add your children's accounts")}</div>
+        </Link>
+      )}
       <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
         <Link href="/student/login" className="card group flex flex-col items-center p-6 text-center transition hover:-translate-y-1">
           <div className="text-6xl transition group-hover:scale-110">🎒</div>

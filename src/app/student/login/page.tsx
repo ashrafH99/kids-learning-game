@@ -82,6 +82,9 @@ export default function StudentLogin() {
           </div>
         )}
         {err && <p className="mt-4 rounded-xl bg-rose-100 p-3 text-center font-bold text-rose-700">{err}</p>}
+        <p className="mt-4 rounded-xl bg-indigo-50 p-3 text-center text-sm text-slate-600">
+          🙋 {L("Belum ada akaun? Minta ibu bapa kamu daftarkan kamu: Panel Ibu Bapa → ", "No account yet? Ask your parent to create one: Parent panel → ")}<b>{L("Tambah anak", "Add child")}</b>.
+        </p>
         <Link href="/" className="mt-4 block text-center text-sm font-bold text-violet-600">← {L("Kembali", "Back")}</Link>
       </div>
     </main>

@@ -73,10 +73,19 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * Returns the family's main parent record (so every query is scoped to the family),
+ * with the logged-in parent's own name/email and `loginId`.
+ */
 export async function requireParent(): Promise<Parent> {
   const a = await getAuth();
   if (!a || a.role !== "parent") throw new HttpError(401, "Parent login required");
-  return read((db) => db.parents.find((p) => p.id === a.id)!);
+  return read((db) => {
+    const me = db.parents.find((p) => p.id === a.id)!;
+    const owner = me.ownerId ? db.parents.find((p) => p.id === me.ownerId) : me;
+    if (!owner) throw new HttpError(401, "Parent login required");
+    return { ...owner, name: me.name, email: me.email, loginId: me.id, isOwner: !me.ownerId };
+  });
 }
 
 export async function requireStudent(): Promise<Student> {

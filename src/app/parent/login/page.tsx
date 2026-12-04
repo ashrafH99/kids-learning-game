@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client/api";
@@ -12,6 +12,8 @@ export default function ParentLogin() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
+  useEffect(() => { api("/auth/status").then((s) => setNeedsSetup(s.needsSetup)).catch(() => {}); }, []);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr("");
@@ -29,7 +31,16 @@ export default function ParentLogin() {
         <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
         <input className="input" type="password" placeholder={L("Kata laluan", "Password")} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
         {err && <p className="rounded-xl bg-rose-100 p-3 font-bold text-rose-700">{err}</p>}
-        <button className="btn-primary w-full" disabled={busy}>{L("Log Masuk", "Log In")}</button>
+        {needsSetup && (
+          <Link href="/setup" className="btn-green w-full">✨ {L("Daftar akaun ibu bapa", "Sign up as parent")}</Link>
+        )}
+        <button className={needsSetup ? "btn-ghost w-full" : "btn-primary w-full"} disabled={busy}>{L("Log Masuk", "Log In")}</button>
+        {!needsSetup && (
+          <p className="rounded-xl bg-indigo-50 p-3 text-center text-sm text-slate-600">
+            {L("Belum ada akaun? Akaun ibu bapa utama telah didaftarkan. Minta ibu bapa utama menambah anda di ", "No account yet? This family's main parent is already registered. Ask them to add you under ")}
+            <b>{L("Tetapan → Ibu bapa", "Settings → Parents")}</b>.
+          </p>
+        )}
         <Link href="/" className="block text-center text-sm font-bold text-violet-600">← {L("Kembali", "Back")}</Link>
       </form>
     </main>

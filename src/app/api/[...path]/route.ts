@@ -63,11 +63,11 @@ const routes: Record<string, Handler> = {
         return { ok: false as const };
       }
       p.failedLogins = 0; p.lockedUntil = null;
-      return { ok: true as const, id: p.id };
+      return { ok: true as const, id: p.id, familyId: p.ownerId || p.id };
     });
     if (!res.ok) throw new HttpError(401, "Incorrect email or password");
     await setSession("parent", res.id);
-    await rememberFamily(res.id);
+    await rememberFamily(res.familyId);
     return { ok: true };
   },
   "GET /auth/family": async () => {
@@ -134,6 +134,50 @@ const routes: Record<string, Handler> = {
     return read((db) => P.activityList(db, p, q));
   },
   "GET /parent/coins": async () => { const p = await requireParent(); return read((db) => P.allCoinTx(db, p)); },
+  // ---------- family parents ----------
+  "GET /parent/parents": async () => {
+    const p = await requireParent();
+    return read((db) => db.parents.filter((x) => x.id === p.id || x.ownerId === p.id)
+      .map((x) => ({ id: x.id, name: x.name, email: x.email, isOwner: !x.ownerId, isMe: x.id === p.loginId, createdAt: x.createdAt })));
+  },
+  "POST /parent/parents": async ({ body }) => {
+    const p = await requireParent();
+    if (!p.isOwner) throw new HttpError(403, "Only the main parent can add parents");
+    const name = String(body.name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    if (name.length < 2) throw new HttpError(400, "Name is required");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "Valid email is required");
+    if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
+    return tx((db) => {
+      if (db.parents.some((x) => x.email === email)) throw new HttpError(409, "That email already has an account");
+      if (db.parents.filter((x) => x.ownerId === p.id).length >= 5) throw new HttpError(400, "Maximum 5 additional parents");
+      const np = { id: newId("p_"), name, email, passwordHash: hashSecret(password), createdAt: new Date().toISOString(), failedLogins: 0, lockedUntil: null, ownerId: p.id };
+      db.parents.push(np);
+      return { id: np.id, name, email };
+    });
+  },
+  "DELETE /parent/parents/:id": async ({ params }) => {
+    const p = await requireParent();
+    if (!p.isOwner) throw new HttpError(403, "Only the main parent can remove parents");
+    tx((db) => {
+      const i = db.parents.findIndex((x) => x.id === params.id && x.ownerId === p.id);
+      if (i < 0) throw new HttpError(404, "Parent not found");
+      db.parents.splice(i, 1);
+    });
+    return { ok: true };
+  },
+  "POST /parent/password": async ({ body }) => {
+    const p = await requireParent();
+    const next = String(body.newPassword || "");
+    if (next.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
+    tx((db) => {
+      const me = db.parents.find((x) => x.id === p.loginId)!;
+      if (!verifySecret(String(body.currentPassword || ""), me.passwordHash)) throw new HttpError(400, "Current password is incorrect");
+      me.passwordHash = hashSecret(next);
+    });
+    return { ok: true };
+  },
   "GET /parent/settings": async () => { const p = await requireParent(); return tx((db) => getSettings(db, p.id)); },
   "PATCH /parent/settings": async ({ body }) => { const p = await requireParent(); return tx((db) => P.updateSettings(db, p, body)); },
   "GET /parent/questions": async ({ url }) => {

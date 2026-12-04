@@ -31,8 +31,8 @@ export default function Setup() {
       <form onSubmit={submit} className="card space-y-4 p-6">
         <div className="text-center">
           <div className="text-5xl">🏰</div>
-          <h1 className="text-2xl font-black">{L("Sediakan Akaun Ibu Bapa", "Set Up Parent Account")}</h1>
-          <p className="text-sm text-slate-500">{L("Langkah sekali sahaja. Tiada pendaftaran awam — hanya keluarga anda.", "One-time step. No public sign-up — just your family.")}</p>
+          <h1 className="text-2xl font-black">{L("Daftar Akaun Ibu Bapa", "Parent Sign Up")}</h1>
+          <p className="text-sm text-slate-500">{L("Langkah sekali sahaja untuk keluarga anda. Selepas ini, anda boleh menambah anak dan ibu bapa kedua dari panel ibu bapa.", "One-time step for your family. Afterwards you can add your children and a second parent from the parent panel.")}</p>
         </div>
         <input className="input" placeholder={L("Nama anda", "Your name")} value={f.name} onChange={set("name")} required />
         <input className="input" type="email" placeholder="Email" value={f.email} onChange={set("email")} required autoComplete="username" />
@@ -40,7 +40,7 @@ export default function Setup() {
         <input className="input" type="password" placeholder={L("Sahkan kata laluan", "Confirm password")} value={f.confirm} onChange={set("confirm")} required autoComplete="new-password" />
         {needCode && <input className="input" placeholder={L("Kod persediaan", "Setup code")} value={f.setupCode} onChange={set("setupCode")} required />}
         {err && <p className="rounded-xl bg-rose-100 p-3 font-bold text-rose-700">{err}</p>}
-        <button className="btn-primary w-full" disabled={busy}>{L("Cipta Akaun", "Create Account")}</button>
+        <button className="btn-primary w-full" disabled={busy}>{L("Daftar", "Sign Up")}</button>
       </form>
     </main>
   );

@@ -61,6 +61,11 @@ export interface Parent {
   createdAt: string;
   failedLogins: number;
   lockedUntil: string | null;
+  /** Set for an additional parent (e.g. spouse): the id of the main parent whose family they share. */
+  ownerId?: string | null;
+  /** Filled in by requireParent(): the account actually logged in, and whether it is the main parent. */
+  loginId?: string;
+  isOwner?: boolean;
 }
 
 export interface Student {
