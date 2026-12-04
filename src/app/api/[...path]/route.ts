@@ -7,7 +7,7 @@ import { answerQuestion, finishSession, getSessionForStudent, startSession } fro
 import { buyItem, claimQuest, coinHistory, examHistory, leaderboard, saveAvatar, shopView, studentHome, topicsFor } from "@/lib/server/student";
 import * as P from "@/lib/server/parent";
 import { getSettings } from "@/lib/server/economy";
-import { adminConfigured, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
+import { adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +115,7 @@ const routes: Record<string, Handler> = {
   },
 
   // ---------- owner / super admin ----------
-  "GET /admin/session": async () => ({ configured: adminConfigured(), authed: await isAdmin() }),
+  "GET /admin/session": async () => ({ configured: adminConfigured(), authed: await isAdmin(), setup: adminConfigured() ? undefined : adminSetupCheck() }),
   "POST /admin/login": async ({ body }) => {
     if (!adminConfigured()) throw new HttpError(503, "Super Admin is not set up. Add ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters) in Vercel → Settings → Environment Variables, then redeploy.", "admin_not_configured");
     const ok = tx((db) => {

@@ -15,6 +15,7 @@ export default function OwnerControlPanel() {
   const [state, setState] = useState<State>("loading");
   const [stats, setStats] = useState<Stats | null>(null);
   const [err, setErr] = useState("");
+  const [setup, setSetup] = useState<any>(null);
 
   const load = useCallback(async () => {
     try { setStats(await call("/admin/stats")); setErr(""); }
@@ -23,7 +24,7 @@ export default function OwnerControlPanel() {
 
   useEffect(() => {
     call("/admin/session")
-      .then((s) => { if (!s.configured) setState("unconfigured"); else if (!s.authed) setState("login"); else { setState("ready"); load(); } })
+      .then((s) => { if (!s.configured) { setSetup(s.setup); setState("unconfigured"); } else if (!s.authed) setState("login"); else { setState("ready"); load(); } })
       .catch((e) => { setErr(e.message); setState("login"); });
   }, [load]);
 
@@ -49,6 +50,14 @@ export default function OwnerControlPanel() {
           <p className="mt-16 max-w-xl text-gray-500">
             Super Admin is not set up yet. Add <b className="text-black">ADMIN_EMAIL</b> and <b className="text-black">ADMIN_PASSWORD</b> (at least 12 characters) in Vercel → Settings → Environment Variables, then redeploy.
           </p>
+        )}
+        {state === "unconfigured" && setup && (
+          <ul className="mt-6 space-y-1 text-sm text-gray-500">
+            <li>{setup.emailSet ? "✓" : "✗"} ADMIN_EMAIL {setup.emailSet ? "found" : "not found in this deployment"}</li>
+            <li>{setup.passwordSet ? "✓" : "✗"} ADMIN_PASSWORD {setup.passwordSet ? "found" : "not found in this deployment"}</li>
+            {setup.passwordSet && !setup.passwordLongEnough && <li>✗ ADMIN_PASSWORD is shorter than 12 characters</li>}
+            <li>Deployment environment: {setup.environment}</li>
+          </ul>
         )}
         {state === "login" && <Login onDone={() => { setState("ready"); load(); }} />}
         {state === "ready" && (

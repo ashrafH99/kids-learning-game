@@ -18,6 +18,16 @@ const ADMIN_MAX_AGE = 60 * 60 * 4; // 4 hours
 const adminEmail = () => (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 const adminPassword = () => process.env.ADMIN_PASSWORD || "";
 
+/** Which owner settings are present (never their values), so setup problems can be explained. */
+export function adminSetupCheck() {
+  return {
+    emailSet: !!adminEmail(),
+    passwordSet: !!adminPassword(),
+    passwordLongEnough: adminPassword().length >= 12,
+    environment: process.env.VERCEL_ENV || (process.env.VERCEL ? "vercel" : "local"),
+  };
+}
+
 export function adminConfigured() {
   return !!adminEmail() && adminPassword().length >= 12;
 }
