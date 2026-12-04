@@ -14,7 +14,7 @@ const TEMPLATE = `year,subject,topic,subtopic,difficulty,type,question,options,a
 const blank = { year: 1, subject: "mt", topic: "", subtopic: "", difficulty: 1, type: "mcq", question: "", options: "", answer: "", explanation: "", reference: "", verified: false, tier: "normal" };
 const typeName: Record<string, string> = { mcq: "Multiple choice", tf: "True/False", fill: "Fill in blank", match: "Matching" };
 const tierStyle: Record<string, string> = { normal: "bg-gray-100 text-gray-700", premium: "bg-amber-100 text-amber-800", pro: "bg-violet-100 text-violet-800" };
-type Summary = { limits: Record<string, number>; subjects: string[]; years: number[]; rows: { subject: string; year: number; normal: number; premium: number; pro: number }[] };
+type Summary = { limits: Record<string, number>; subjects: string[]; years: number[]; rows: { subject: string; year: number; normal: number; premium: number; pro: number; available: Record<string, number>; inactive: number }[] };
 
 export default function QuestionBankAdmin() {
   const [state, setState] = useState<"loading" | "denied" | "ready">("loading");
@@ -120,7 +120,11 @@ function TierTable({ summary, open }: { summary: Summary; open: (subject: string
   return (
     <section className="mt-10">
       <h2 className="text-2xl font-black tracking-tight">Banks by subject and school year</h2>
-      <p className="mt-1 text-sm text-gray-500">Each cell is a separate bank. Numbers show how many active questions each tier gets from it (a tier includes the tiers below it). Click a bank to manage its questions.</p>
+      <p className="mt-1 text-sm text-gray-500">Each cell is a separate bank. Numbers are counted from the questions stored in the database: how many active questions a family on each tier really gets from that bank, against the target (a tier includes the tiers below it). Click a bank to manage its questions.</p>
+      {(() => {
+        const full = summary.rows.filter((r) => TIERS.every((t) => r.available[t.id] >= t.limit)).length;
+        return <p className={`mt-2 text-sm font-semibold ${full === summary.rows.length ? "text-green-700" : "text-amber-700"}`}>{full} of {summary.rows.length} banks are full.</p>;
+      })()}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr><th className="p-th">Subject</th>{summary.years.map((y) => <th key={y} className="p-th text-center">Year {y}</th>)}</tr></thead>
@@ -129,11 +133,14 @@ function TierTable({ summary, open }: { summary: Summary; open: (subject: string
               <td className="p-td whitespace-nowrap font-semibold">{subName(s, "en")}</td>
               {summary.years.map((y) => {
                 const c = cell(s, y);
-                const n = { normal: c.normal, premium: c.normal + c.premium, pro: c.normal + c.premium + c.pro } as Record<string, number>;
                 return (
                   <td key={y} className="p-1 text-center tabular-nums">
                     <button onClick={() => open(s, y)} aria-label={`${subName(s, "en")} Year ${y} bank`} className="w-full rounded-lg px-2 py-1.5 hover:bg-gray-100">
-                      {TIERS.map((t) => <div key={t.id} className="whitespace-nowrap text-xs"><span className="text-gray-400">{t.name}</span> {Math.min(n[t.id], t.limit)}<span className="text-gray-300">/{t.limit}</span></div>)}
+                      {TIERS.map((t) => {
+                        const have = c.available[t.id];
+                        return <div key={t.id} className="whitespace-nowrap text-xs"><span className="text-gray-400">{t.name}</span> <span className={have >= t.limit ? "text-green-700" : "font-bold text-amber-700"}>{have}</span><span className="text-gray-400">/{t.limit}</span></div>;
+                      })}
+                      {c.inactive > 0 && <div className="text-[10px] text-gray-400">{c.inactive} switched off</div>}
                     </button>
                   </td>
                 );

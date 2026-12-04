@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import type { DB, Question } from "../types";
 import { loadSeedQuestions, loadVocab } from "./content";
+import { TIERS, TIER_LIMIT, tierRank } from "../tiers";
 import { SHOP_ITEMS } from "../shopCatalog";
 import postgres from "postgres";
 
@@ -62,15 +63,7 @@ export function touchQuestions(db: DB) {
 
 function syncSeeds(db: DB) {
   db.questionsRev ??= 0;
-  const existing = new Set(db.questions.map((q) => q.id));
-  const deleted = new Set(db.deletedSeedIds);
   let changed = false;
-  for (const q of loadSeedQuestions()) {
-    if (!existing.has(q.id) && !deleted.has(q.id)) { db.questions.push(q); changed = true; }
-  }
-  const itemIds = new Set(db.shopItems.map((i) => i.id));
-  for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
-  db.vocab = loadVocab();
   // The Question Bank is now managed only by the Super Admin. Questions that families
   // wrote earlier move into the shared bank switched OFF, so the owner can review them
   // before any child sees them (nothing is deleted, nothing is shown to other families).
@@ -79,7 +72,38 @@ function syncSeeds(db: DB) {
     changed = true;
     return q.ownerId ? { ...q, ownerId: null, enabled: false, tier: q.tier || "normal" } : { ...q, tier: "normal" as const };
   });
+  if (topUpBanks(db)) changed = true;
+  const itemIds = new Set(db.shopItems.map((i) => i.id));
+  for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
+  db.vocab = loadVocab();
   if (changed) touchQuestions(db);
+}
+
+/**
+ * Fills every bank (one subject, one school year) up to its tier targets with the
+ * built-in questions: Normal 50, Normal+Premium 200, all tiers 500 (TIER_LIMIT is
+ * cumulative). It counts the questions the bank already has switched on, then adds
+ * only the missing ones, so it is safe to run on every start: a full bank gets
+ * nothing, a new database gets everything, and an existing one gets exactly the
+ * difference. A question the Super Admin deleted is never added again.
+ */
+export function topUpBanks(db: DB): number {
+  const have = new Set(db.questions.map((q) => q.id));
+  const deleted = new Set(db.deletedSeedIds);
+  const count = new Map<string, number[]>(); // bank → enabled questions per tier
+  const counts = (k: string) => { let c = count.get(k); if (!c) count.set(k, (c = TIERS.map(() => 0))); return c; };
+  for (const q of db.questions) if (q.enabled && !q.ownerId) counts(`${q.subject}:${q.year}`)[tierRank(q.tier)]++;
+  let added = 0;
+  for (const q of loadSeedQuestions()) {
+    if (have.has(q.id) || deleted.has(q.id)) continue;
+    const c = counts(`${q.subject}:${q.year}`), rank = tierRank(q.tier);
+    // Adding a question of tier `rank` uses a place in that tier and every tier above it.
+    let fits = true;
+    for (let t = rank; t < TIERS.length; t++) if (c.slice(0, t + 1).reduce((a, b) => a + b, 0) >= TIER_LIMIT[TIERS[t]]) fits = false;
+    if (!fits) continue;
+    db.questions.push(q); have.add(q.id); c[rank]++; added++;
+  }
+  return added;
 }
 
 const PG_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";

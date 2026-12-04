@@ -7,10 +7,10 @@ export async function call(path: string, init?: RequestInit) {
   return data;
 }
 
-export const TIERS = [
-  { id: "normal", name: "Normal", limit: 50 },
-  { id: "premium", name: "Premium", limit: 200 },
-  { id: "pro", name: "Pro", limit: 1000 },
-] as const;
-export type TierId = (typeof TIERS)[number]["id"];
+import { TIERS as TIER_IDS, TIER_LIMIT, TIER_NAME } from "@/lib/tiers";
+import type { Tier } from "@/lib/types";
+
+/** The tiers with their limits per subject, per school year (from src/lib/tiers.ts). */
+export const TIERS = TIER_IDS.map((id) => ({ id, name: TIER_NAME[id], limit: TIER_LIMIT[id] }));
+export type TierId = Tier;
 export const tierName = (t: string) => TIERS.find((x) => x.id === t)?.name ?? t;

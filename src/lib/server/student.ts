@@ -6,7 +6,7 @@ import { BASES, HAIR_COLORS, SKIN_TONES } from "../shopCatalog";
 import { HttpError } from "./auth";
 import { awardCoins, awardXp, checkAchievements, getSettings, spendCoins, earnedOn } from "./economy";
 import { summary } from "./sessions";
-import { activeQuestions, familyShopItem, familyShopItems } from "./family";
+import { childAccess, childQuestions, familyShopItem, familyShopItems } from "./family";
 
 export function ownedItemIds(db: DB, student: Student): Set<string> {
   const ids = new Set(db.shopItems.filter((i) => i.starter).map((i) => i.id));
@@ -49,10 +49,11 @@ export function claimQuest(db: DB, student: Student, questId: string) {
 export function studentHome(db: DB, student: Student) {
   const settings = getSettings(db, student.parentId);
   const mine = db.attempts.filter((a) => a.studentId === student.id);
-  const ownYear = activeQuestions(db, student.parentId, { year: student.year }).filter((q) => settings.enabledSubjects.includes(q.subject));
+  const access = childAccess(db, student);
+  const ownYear = childQuestions(db, student, { year: access.mainYear }).filter((q) => settings.enabledSubjects.includes(q.subject));
   const subjects = settings.enabledSubjects.map((sub) => {
     const total = ownYear.filter((q) => q.subject === sub).length;
-    const mastered = new Set(mine.filter((a) => a.correct && a.subject === sub && a.year === student.year && a.qid).map((a) => a.qid)).size;
+    const mastered = new Set(mine.filter((a) => a.correct && a.subject === sub && a.year === access.mainYear && a.qid).map((a) => a.qid)).size;
     const att = mine.filter((a) => a.subject === sub);
     return { id: sub, total, mastered, progress: total ? Math.round((mastered / total) * 100) : 0, accuracy: att.length ? Math.round((att.filter((a) => a.correct).length / att.length) * 100) : null };
   });
@@ -74,6 +75,7 @@ export function studentHome(db: DB, student: Student) {
     settings: { enabledSubjects: settings.enabledSubjects, leaderboardEnabled: settings.leaderboardEnabled, allowLowerYearPractice: settings.allowLowerYearPractice, dailyCoinLimit: settings.dailyCoinLimit, rewards: settings.rewards },
     earnedToday: earnedOn(db, student.id, today),
     activeExamId: activeExam && !(activeExam.timeLimitSec && Date.now() > new Date(activeExam.startedAt).getTime() + activeExam.timeLimitSec * 1000) ? activeExam.id : null,
+    access: { tier: access.tier, years: access.years, mainYear: access.mainYear, perSubject: access.perSubject },
     stats: { answered: mine.length, correct: mine.filter((a) => a.correct).length },
   };
 }
@@ -82,9 +84,12 @@ export function publicStudent(s: Student) {
   return { id: s.id, fullName: s.fullName, username: s.username, year: s.year, avatar: s.avatar, xp: s.xp, coins: s.coins, streak: s.streak };
 }
 
-export function topicsFor(db: DB, student: Student, year: number, subject: string) {
+export function topicsFor(db: DB, student: Student, yearIn: number, subject: string) {
+  const access = childAccess(db, student);
+  const year = yearIn || access.mainYear;
+  if (!access.years.includes(year)) throw new HttpError(403, "Year not allowed", "year_not_allowed");
   const map = new Map<string, number>();
-  for (const q of activeQuestions(db, student.parentId, { year, subject })) map.set(q.topic, (map.get(q.topic) || 0) + 1);
+  for (const q of childQuestions(db, student, { year, subject })) map.set(q.topic, (map.get(q.topic) || 0) + 1);
   const mine = db.attempts.filter((a) => a.studentId === student.id && a.year === year && a.subject === subject);
   return [...map.entries()].map(([topic, count]) => {
     const att = mine.filter((a) => a.topic === topic);

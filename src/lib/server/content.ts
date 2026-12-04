@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import type { Question, QType, SubjectId, VocabWord } from "../types";
 import { SUBJECT_IDS, isSchoolYear, MIN_YEAR, MAX_YEAR } from "../subjects";
+import { isTier } from "../tiers";
 
 /**
  * Seed content lives in /content (NOT in frontend components).
@@ -78,22 +79,35 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
   };
 }
 
+/**
+ * Built-in questions, in load order:
+ *   1. content/questions/<subject>.psv       — the original hand-written seeds (Normal tier)
+ *   2. content/questions/bank/<subject>.psv  — the generated Question Bank (scripts/qbank),
+ *      with a 10th column giving the tier (normal | premium | pro).
+ * db.ts adds them to a bank only while that bank still has room (see syncSeeds).
+ */
 export function loadSeedQuestions(): Question[] {
-  const dir = path.join(CONTENT_DIR, "questions");
-  if (!fs.existsSync(dir)) return [];
   const out: Question[] = [];
-  for (const file of fs.readdirSync(dir)) {
-    if (!file.endsWith(".psv")) continue;
-    const subject = file.replace(".psv", "") as SubjectId;
-    if (!SUBJECT_IDS.includes(subject)) continue;
-    const lines = fs.readFileSync(path.join(dir, file), "utf8").split(/\r?\n/);
-    lines.forEach((line, i) => {
-      if (!line.trim() || line.trim().startsWith("#")) return;
-      const q = parseLine(subject, line, "seed");
-      if (typeof q === "string") console.warn(`[content] ${file}:${i + 1} skipped — ${q}`);
-      else out.push(q);
-    });
-  }
+  const read = (dir: string, withTier: boolean) => {
+    if (!fs.existsSync(dir)) return;
+    for (const file of fs.readdirSync(dir).sort()) {
+      if (!file.endsWith(".psv")) continue;
+      const subject = file.replace(".psv", "") as SubjectId;
+      if (!SUBJECT_IDS.includes(subject)) continue;
+      const lines = fs.readFileSync(path.join(dir, file), "utf8").split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (!line.trim() || line.trim().startsWith("#")) return;
+        const parts = line.split("|");
+        const q = buildQuestion(subject, parts.slice(0, 9), "seed");
+        if (typeof q === "string") return console.warn(`[content] ${file}:${i + 1} skipped — ${q}`);
+        const tier = withTier ? parts[9]?.trim() : "normal";
+        if (!isTier(tier)) return console.warn(`[content] ${file}:${i + 1} skipped — invalid tier "${parts[9]}"`);
+        out.push({ ...q, tier });
+      });
+    }
+  };
+  read(path.join(CONTENT_DIR, "questions"), false);
+  read(path.join(CONTENT_DIR, "questions", "bank"), true);
   return out;
 }
 

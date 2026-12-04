@@ -5,7 +5,7 @@ import { XP, myDate, levelInfo } from "../game";
 import { newId } from "./db";
 import { HttpError } from "./auth";
 import { awardCoins, awardXp, checkAchievements, getSettings, touchStreak } from "./economy";
-import { activeQuestions } from "./family";
+import { childAccess, childQuestions } from "./family";
 
 // ---------- helpers ----------
 function shuffle<T>(arr: T[]): T[] {
@@ -158,17 +158,19 @@ export function startSession(db: DB, student: Student, p: StartParams) {
   const mode = p.mode;
   if (!["practice", "exam", "challenge", "game"].includes(mode)) throw new HttpError(400, "Invalid mode");
 
-  // Year rules: exams/challenges/games use the student's own year only. Practice may allow lower years.
-  let year = student.year;
-  if (mode === "practice" && p.year && p.year !== student.year) {
-    if (!settings.allowLowerYearPractice || p.year > student.year || p.year < 1) throw new HttpError(403, "Year not allowed");
-    year = p.year;
+  // Year rules (Question Bank access from the Super Admin): exams/challenges/games use the
+  // child's main year; practice may pick any year the child is allowed.
+  const access = childAccess(db, student);
+  let year = access.mainYear;
+  if (mode === "practice" && p.year && p.year !== year) {
+    if (!access.years.includes(Number(p.year))) throw new HttpError(403, "Year not allowed", "year_not_allowed");
+    year = Number(p.year);
   }
   const subject = p.subject || "all";
   if (subject !== "all" && (!SUBJECT_IDS.includes(subject) || !enabled.includes(subject))) throw new HttpError(403, "Subject is disabled");
 
   // Only questions from ONE school year, enabled subjects, enabled questions.
-  const familyPool = activeQuestions(db, student.parentId, { year });
+  const familyPool = childQuestions(db, student, { year });
   let pool = familyPool.filter((q) => q.year === year && enabled.includes(q.subject) && (subject === "all" || q.subject === subject));
   let kind = mode as string;
   let count = 10;

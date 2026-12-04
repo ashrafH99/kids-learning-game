@@ -4,7 +4,7 @@ import { SCHOOL_YEARS, SUBJECT_IDS } from "../subjects";
 import { newId, touchQuestions } from "./db";
 import { HttpError } from "./auth";
 import { buildQuestion } from "./content";
-import { TIERS, TIER_LIMIT, bank, isTier, tierRank } from "./family";
+import { TIERS, TIER_LIMIT, bank, cleanYears, isTier, tierRank, tierSlice } from "./family";
 
 /**
  * Question Bank management — SUPER ADMIN ONLY.
@@ -28,9 +28,13 @@ function bankQuestions(db: DB) {
   return db.questions.filter((q) => !q.ownerId);
 }
 
-/** Throws if a bank (one subject in one school year) holds more questions than a tier allows (tiers include the tiers below). */
+/**
+ * Throws if a bank (one subject in one school year) holds more ACTIVE questions than a
+ * tier allows (tiers include the tiers below). Switched-off questions take no place, so
+ * the Super Admin can switch one off and add or switch on another instead.
+ */
 function assertCapacity(db: DB, subject: string, year: number) {
-  const qs = bank(db, subject, year);
+  const qs = bank(db, subject, year).filter((q) => q.enabled);
   for (const t of TIERS) {
     const n = qs.filter((q) => tierRank(q.tier) <= tierRank(t)).length;
     if (n > TIER_LIMIT[t]) {
@@ -47,13 +51,21 @@ export function listBank(db: DB, f: { year?: number; subject?: string; tier?: st
   ).map((x) => ({ ...x, tier: x.tier || "normal" }));
 }
 
-/** Counts per subject and Standard for each tier label, with the tier limits. */
+/**
+ * One row per bank (subject × school year), counted from the questions actually stored:
+ *   normal / premium / pro  active questions labelled with each tier
+ *   available[tier]         questions a family on that tier really gets from this bank
+ *                           (its own and lower tiers, capped at the limit) — the same
+ *                           list the game serves, so the dashboard can never overstate it
+ *   inactive                questions switched off (take no place)
+ */
 export function bankSummary(db: DB) {
   const rows = SUBJECT_IDS.flatMap((subject) => SCHOOL_YEARS.map((year) => {
-    const qs = bank(db, subject, year).filter((q) => q.enabled);
+    const all = bank(db, subject, year), qs = all.filter((q) => q.enabled);
     const c = { normal: 0, premium: 0, pro: 0 } as Record<Tier, number>;
     for (const q of qs) c[q.tier || "normal"]++;
-    return { subject, year, ...c };
+    const available = Object.fromEntries(TIERS.map((t) => [t, tierSlice(all, t).length])) as Record<Tier, number>;
+    return { subject, year, ...c, available, inactive: all.length - qs.length };
   }));
   return { limits: TIER_LIMIT, subjects: SUBJECT_IDS, years: SCHOOL_YEARS, rows };
 }
@@ -174,12 +186,49 @@ export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
   return { added, skipped, errors: errors.slice(0, 50), errorCount: errors.length };
 }
 
-/** Assign a Question Bank tier to a family (main parent). Co-parents and children follow it. */
-export function setFamilyTier(db: DB, parentId: string, tier: unknown) {
-  if (!isTier(tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
+function yearsInput(v: unknown): number[] | null {
+  if (v === null || (Array.isArray(v) && v.length === 0)) return null;
+  const ys = cleanYears(v);
+  if (!ys || (Array.isArray(v) && ys.length !== new Set(v.map(Number)).size)) throw new HttpError(400, `Years must be school years ${SCHOOL_YEARS[0]}–${SCHOOL_YEARS[SCHOOL_YEARS.length - 1]}`);
+  return ys;
+}
+
+function mainParent(db: DB, parentId: string) {
   const p = db.parents.find((x) => x.id === parentId);
   if (!p) throw new HttpError(404, "Parent not found");
-  const main = p.ownerId ? db.parents.find((x) => x.id === p.ownerId) || p : p;
-  main.tier = tier;
-  return { id: main.id, name: main.name, tier };
+  return p.ownerId ? db.parents.find((x) => x.id === p.ownerId) || p : p;
+}
+
+/**
+ * Assign a family's Question Bank access: tier and allowed school years
+ * (years: null/[] = each child's own year). Co-parents and children inherit it.
+ */
+export function setFamilyAccess(db: DB, parentId: string, b: { tier?: unknown; years?: unknown }) {
+  const main = mainParent(db, parentId);
+  if (b.tier !== undefined) {
+    if (!isTier(b.tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
+    main.tier = b.tier;
+  }
+  if (b.years !== undefined) main.allowedYears = yearsInput(b.years);
+  return { id: main.id, name: main.name, tier: main.tier || "normal", years: main.allowedYears || null };
+}
+
+/** Kept for older clients: tier only. */
+export function setFamilyTier(db: DB, parentId: string, tier: unknown) {
+  if (!isTier(tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
+  return setFamilyAccess(db, parentId, { tier });
+}
+
+/** Per-child override (null = inherit from the parent) for tier and/or years. */
+export function setChildAccess(db: DB, studentId: string, b: { tier?: unknown; years?: unknown }) {
+  const s = db.students.find((x) => x.id === studentId);
+  if (!s) throw new HttpError(404, "Child not found");
+  const ov = { ...(s.accessOverride || {}) };
+  if (b.tier !== undefined) {
+    if (b.tier !== null && !isTier(b.tier)) throw new HttpError(400, "Tier must be normal, premium, pro or null (inherit)");
+    ov.tier = b.tier as Tier | null;
+  }
+  if (b.years !== undefined) ov.years = yearsInput(b.years);
+  s.accessOverride = ov.tier || ov.years ? { tier: ov.tier || null, years: ov.years || null } : undefined;
+  return { id: s.id, override: s.accessOverride || null };
 }

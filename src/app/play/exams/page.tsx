@@ -36,7 +36,7 @@ export default function Exams() {
   return (
     <div className="space-y-5">
       <div className="card p-5">
-        <h1 className="text-3xl font-black">📝 {L("Peperiksaan", "Exams")} — {L("Tahun", "Year")} {home.student.year}</h1>
+        <h1 className="text-3xl font-black">📝 {L("Peperiksaan", "Exams")} — {L("Tahun", "Year")} {home.access?.mainYear ?? home.student.year}</h1>
         <p className="text-slate-600">{L("Jawapan hanya didedahkan selepas kamu hantar. Kemajuan disimpan secara automatik.", "Answers are revealed only after you submit. Progress is saved automatically.")}</p>
         {home.activeExamId && <Link href={`/play/session/${home.activeExamId}`} className="btn-yellow mt-3">⏯ {L("Sambung peperiksaan yang belum selesai", "Resume your unfinished exam")}</Link>}
       </div>

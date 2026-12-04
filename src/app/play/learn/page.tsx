@@ -24,7 +24,7 @@ function Learn() {
 
   useEffect(() => {
     if (!home) return;
-    setYear((y) => y ?? home.student.year);
+    setYear((y) => y ?? home.access?.mainYear ?? home.student.year);
     const s = params.get("subject") as SubjectId | null;
     if (s && home.settings.enabledSubjects.includes(s)) setSubject(s);
   }, [home, params]);
@@ -35,7 +35,7 @@ function Learn() {
   }, [subject, year]);
 
   if (!home) return <Loading />;
-  const years = home.settings.allowLowerYearPractice ? Array.from({ length: home.student.year }, (_, i) => i + 1) : [home.student.year];
+  const years: number[] = home.access?.years ?? [home.student.year];
 
   async function start() {
     setBusy(true);

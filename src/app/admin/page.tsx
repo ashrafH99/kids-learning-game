@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { TIERS, call } from "./adminApi";
+import { TIERS, call, tierName } from "./adminApi";
+import { SCHOOL_YEARS } from "@/lib/subjects";
 
-type Child = { id: string; name: string; year: number; active: boolean; playSec: number; lastPlayed: string | null };
-type Family = { id: string; name: string; tier: string; registeredAt: string; children: Child[]; totalPlaySec: number };
+type Access = { tier: string; years: number[]; mainYear: number; perSubject: number; from: { tier: string; years: string }; subjects: number; entitled: number; available: number };
+type Child = { id: string; name: string; year: number; active: boolean; playSec: number; lastPlayed: string | null; override: { tier?: string | null; years?: number[] | null } | null; access: Access };
+type Family = { id: string; name: string; tier: string; years: number[] | null; registeredAt: string; children: Child[]; totalPlaySec: number };
 type Stats = { websiteVisitors: number; parentsRegistered: number; childrenRegistered: number; childrenPlayed: number; families: Family[] };
 
 function playTime(sec: number) {
@@ -118,25 +120,88 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
-function TierPicker({ family, onChanged }: { family: Family; onChanged: () => void }) {
-  const [tier, setTier] = useState(family.tier);
+const n = (x: number) => x.toLocaleString("en-US");
+const yearsText = (ys: number[]) => (ys.length === 1 ? `Year ${ys[0]}` : `Years ${ys.join(", ")}`);
+
+function useSaver(onChanged: () => void) {
   const [msg, setMsg] = useState("");
-  useEffect(() => setTier(family.tier), [family.tier]);
-  async function change(t: string) {
-    const prev = tier;
-    setTier(t); setMsg("Saving…");
-    try { await call(`/admin/parents/${family.id}/tier`, { method: "PATCH", body: JSON.stringify({ tier: t }) }); setMsg("Saved"); onChanged(); }
-    catch (e: any) { setTier(prev); setMsg(e.message); }
+  async function save(path: string, body: any) {
+    setMsg("Saving…");
+    try { await call(path, { method: "PATCH", body: JSON.stringify(body) }); setMsg("Saved"); onChanged(); }
+    catch (e: any) { setMsg(e.message); }
     setTimeout(() => setMsg(""), 2500);
   }
+  const note = msg && <span className={msg === "Saved" || msg === "Saving…" ? "text-green-700" : "text-red-600"}>{msg}</span>;
+  return { save, note };
+}
+
+/** Year chips. `value` null = default (inherit / own year), shown as the first chip. */
+function YearChips({ value, onChange, defaultLabel, label }: { value: number[] | null; onChange: (v: number[] | null) => void; defaultLabel: string; label: string }) {
+  const on = (y: number) => !!value?.includes(y);
+  function toggle(y: number) {
+    const next = on(y) ? value!.filter((x) => x !== y) : [...(value || []), y].sort((a, b) => a - b);
+    onChange(next.length ? next : null);
+  }
+  const chip = (active: boolean) => `rounded-full border px-2.5 py-0.5 text-xs font-semibold ${active ? "border-black bg-black text-white" : "border-gray-300 bg-white text-gray-600 hover:border-black"}`;
   return (
-    <label className="flex items-center gap-2 text-sm text-gray-500">
-      Question Bank
-      <select aria-label={`Question Bank tier for ${family.name}`} className="rounded-lg border border-gray-300 bg-white px-2 py-1 font-semibold text-black outline-none focus:border-black" value={tier} onChange={(e) => change(e.target.value)}>
-        {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.limit.toLocaleString("en-US")} per subject, per year</option>)}
-      </select>
-      {msg && <span className={msg === "Saved" || msg === "Saving…" ? "text-green-700" : "text-red-600"}>{msg}</span>}
-    </label>
+    <div className="flex flex-wrap items-center gap-1" role="group" aria-label={label}>
+      <button type="button" className={chip(!value)} aria-pressed={!value} onClick={() => onChange(null)}>{defaultLabel}</button>
+      {SCHOOL_YEARS.map((y) => <button type="button" key={y} className={chip(on(y))} aria-pressed={on(y)} onClick={() => toggle(y)}>Year {y}</button>)}
+    </div>
+  );
+}
+
+/** Parent-level access: tier + school years. Every child inherits it unless overridden. */
+function FamilyAccess({ family, onChanged }: { family: Family; onChanged: () => void }) {
+  const { save, note } = useSaver(onChanged);
+  const path = `/admin/parents/${family.id}/access`;
+  return (
+    <div className="mt-3 space-y-2 rounded-xl border border-gray-200 px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-gray-500">
+        <span className="w-28 font-semibold text-black">Question Bank</span>
+        <select aria-label={`Question Bank tier for ${family.name}`} className="rounded-lg border border-gray-300 bg-white px-2 py-1 font-semibold text-black outline-none focus:border-black" value={family.tier} onChange={(e) => save(path, { tier: e.target.value })}>
+          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} · {n(t.limit)} per subject</option>)}
+        </select>
+        {note}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-gray-500">
+        <span className="w-28 font-semibold text-black">School years</span>
+        <YearChips label={`School years for ${family.name}`} value={family.years} defaultLabel="Each child's own year" onChange={(v) => save(path, { years: v })} />
+      </div>
+    </div>
+  );
+}
+
+/** A child's effective access, and an optional override. */
+function ChildAccessRow({ child, onChanged }: { child: Child; onChanged: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { save, note } = useSaver(onChanged);
+  const a = child.access, path = `/admin/students/${child.id}/access`;
+  const overridden = a.from.tier === "child" || a.from.years === "child";
+  return (
+    <div className="mt-2 text-xs text-gray-500">
+      <span className="font-semibold text-black">{tierName(a.tier)} · {yearsText(a.years)}</span>
+      {" · "}{a.subjects} subjects × {n(a.perSubject)}{a.years.length > 1 ? ` × ${a.years.length} years` : ""} = <b className="text-black">{n(a.entitled)}</b> questions
+      <span className="text-gray-400"> ({n(a.available)} in the bank now)</span>
+      {overridden ? <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">Override</span> : <span className="ml-2 text-gray-400">inherited from parent</span>}
+      <button className="ml-2 font-semibold text-black underline" onClick={() => setOpen(!open)}>{open ? "Close" : "Change for this child"}</button>
+      {open && (
+        <div className="mt-2 space-y-2 rounded-lg border border-gray-200 bg-white p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-24 font-semibold text-black">Tier</span>
+            <select aria-label={`Tier override for ${child.name}`} className="rounded-lg border border-gray-300 px-2 py-1 font-semibold text-black" value={child.override?.tier || ""} onChange={(e) => save(path, { tier: e.target.value || null })}>
+              <option value="">Same as parent</option>
+              {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} · {n(t.limit)} per subject</option>)}
+            </select>
+            {note}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-24 font-semibold text-black">School years</span>
+            <YearChips label={`School years override for ${child.name}`} value={child.override?.years || null} defaultLabel="Same as parent" onChange={(v) => save(path, { years: v })} />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -159,22 +224,25 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
                   {f.children.length} {f.children.length === 1 ? "child" : "children"} · {playTime(f.totalPlaySec)} played · joined {new Date(f.registeredAt).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" })}
                 </div>
               </div>
-              <div className="mt-2"><TierPicker family={f} onChanged={onChanged} /></div>
+              <FamilyAccess family={f} onChanged={onChanged} />
               {f.children.length === 0 ? (
                 <p className="mt-2 text-sm text-gray-400">No children registered yet</p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {f.children.map((c) => (
-                    <li key={c.id} className="flex items-baseline justify-between gap-4 rounded-xl bg-gray-50 px-4 py-3">
-                      <div className="min-w-0">
-                        <span className="font-semibold">{c.name}</span>
-                        <span className="ml-2 text-sm text-gray-500">Year {c.year}{!c.active && " · inactive"}</span>
-                        <div className="text-xs text-gray-400">{c.lastPlayed ? `Last played ${new Date(c.lastPlayed).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" })}` : "Has not played yet"}</div>
+                    <li key={c.id} className="rounded-xl bg-gray-50 px-4 py-3">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <div className="min-w-0">
+                          <span className="font-semibold">{c.name}</span>
+                          <span className="ml-2 text-sm text-gray-500">Year {c.year}{!c.active && " · inactive"}</span>
+                          <div className="text-xs text-gray-400">{c.lastPlayed ? `Last played ${new Date(c.lastPlayed).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" })}` : "Has not played yet"}</div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <div className="text-xl font-black tabular-nums">{playTime(c.playSec)}</div>
+                          <div className="text-xs text-gray-400">time played</div>
+                        </div>
                       </div>
-                      <div className="shrink-0 text-right">
-                        <div className="text-xl font-black tabular-nums">{playTime(c.playSec)}</div>
-                        <div className="text-xs text-gray-400">time played</div>
-                      </div>
+                      <ChildAccessRow child={c} onChanged={onChanged} />
                     </li>
                   ))}
                 </ul>

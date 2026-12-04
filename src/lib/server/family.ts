@@ -1,6 +1,8 @@
 import "server-only";
-import type { DB, Question, ShopItem, Tier } from "../types";
+import type { DB, Question, ShopItem, Student, Tier } from "../types";
+import { SCHOOL_YEARS } from "../subjects";
 import { getSettings } from "./economy";
+import { TIERS, TIER_LIMIT, tierRank, isTier } from "../tiers";
 
 /**
  * QUESTION BANK TIERS
@@ -11,10 +13,7 @@ import { getSettings } from "./economy";
  * tier. Everything below runs on the server: questions outside the tier are never
  * served, counted or listed for that family.
  */
-export const TIERS: Tier[] = ["normal", "premium", "pro"];
-export const TIER_LIMIT: Record<Tier, number> = { normal: 50, premium: 200, pro: 1000 };
-export const tierRank = (t: Tier | undefined | null) => TIERS.indexOf(t || "normal");
-export const isTier = (t: unknown): t is Tier => TIERS.includes(t as Tier);
+export { TIERS, TIER_LIMIT, tierRank, isTier };
 
 export function familyTier(db: DB, familyId: string): Tier {
   return db.parents.find((p) => p.id === familyId)?.tier || "normal";
@@ -48,7 +47,7 @@ export function bank(db: DB, subject: string, year: number): Question[] {
 }
 
 /** What a tier gets from one bank: its own and lower-tier questions, lower tiers first, capped at the tier limit. */
-function tierSlice(qs: Question[], tier: Tier): Question[] {
+export function tierSlice(qs: Question[], tier: Tier): Question[] {
   const rank = tierRank(tier);
   return qs
     .filter((q) => q.enabled && tierRank(q.tier) <= rank)
@@ -73,6 +72,52 @@ export function tierQuestions(db: DB, tier: Tier, filter?: { subject?: string; y
 /** Questions that can be served to this family's children (their parent's tier). */
 export function activeQuestions(db: DB, familyId: string, filter?: { subject?: string; year?: number }): Question[] {
   return tierQuestions(db, familyTier(db, familyId), filter);
+}
+
+/** Sorted, de-duplicated school years; null when the list is missing or empty. */
+export function cleanYears(v: unknown): number[] | null {
+  if (!Array.isArray(v)) return null;
+  const ys = [...new Set(v.map(Number))].filter((y) => SCHOOL_YEARS.includes(y)).sort((a, b) => a - b);
+  return ys.length ? ys : null;
+}
+
+export type ChildAccess = {
+  tier: Tier;
+  /** Years whose banks the child may use (practice may pick any of them). */
+  years: number[];
+  /** The year used for exams, challenges, games, home and progress. */
+  mainYear: number;
+  perSubject: number;
+  from: { tier: "parent" | "child"; years: "own" | "parent" | "child" };
+};
+
+/**
+ * The Question Bank access of one child. Resolution order for each part:
+ * the child's own override (set by the Super Admin) → the parent's assignment → defaults
+ * (Normal tier; the child's own school year, plus lower years if the parent allows revision).
+ */
+export function childAccess(db: DB, student: Student): ChildAccess {
+  const parent = db.parents.find((p) => p.id === student.parentId);
+  const ov = student.accessOverride || {};
+  const tier: Tier = (isTier(ov.tier) && ov.tier) || parent?.tier || "normal";
+  const childYears = cleanYears(ov.years), parentYears = cleanYears(parent?.allowedYears);
+  let years: number[], from: ChildAccess["from"]["years"];
+  if (childYears) { years = childYears; from = "child"; }
+  else if (parentYears) { years = parentYears; from = "parent"; }
+  else {
+    from = "own";
+    years = getSettings(db, student.parentId).allowLowerYearPractice ? SCHOOL_YEARS.filter((y) => y <= student.year) : [student.year];
+  }
+  const mainYear = years.includes(student.year) ? student.year : years.filter((y) => y <= student.year).pop() ?? years[0];
+  return { tier, years, mainYear, perSubject: TIER_LIMIT[tier], from: { tier: isTier(ov.tier) ? "child" : "parent", years: from } };
+}
+
+/** Questions a child may be served: their tier, one or more allowed years. Every subject+year bank is limited separately. */
+export function childQuestions(db: DB, student: Student, filter?: { subject?: string; year?: number }): Question[] {
+  const a = childAccess(db, student);
+  if (filter?.year && !a.years.includes(filter.year)) return [];
+  if (filter?.year) return tierQuestions(db, a.tier, filter);
+  return a.years.flatMap((year) => tierQuestions(db, a.tier, { ...filter, year }));
 }
 
 export function familyShopItems(db: DB, familyId: string): ShopItem[] {

@@ -139,6 +139,8 @@ const routes: Record<string, Handler> = {
   "GET /admin/stats": async () => { await requireAdmin(); return read((db) => ownerStats(db)); },
   // Question Bank + tiers: Super Admin only (parents and children have no route to these).
   "PATCH /admin/parents/:id/tier": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setFamilyTier(db, params.id, body.tier)); },
+  "PATCH /admin/parents/:id/access": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setFamilyAccess(db, params.id, body)); },
+  "PATCH /admin/students/:id/access": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setChildAccess(db, params.id, body)); },
   "GET /admin/questions": async ({ url }) => {
     await requireAdmin();
     const year = Number(url.searchParams.get("year")) || undefined;
@@ -154,7 +156,7 @@ const routes: Record<string, Handler> = {
   "GET /student/home": async () => { const s = await requireStudent(); return read((db) => studentHome(db, s)); },
   "GET /student/topics": async ({ url }) => {
     const s = await requireStudent();
-    return read((db) => topicsFor(db, s, Number(url.searchParams.get("year")) || s.year, url.searchParams.get("subject") || "mt"));
+    return read((db) => topicsFor(db, s, Number(url.searchParams.get("year")) || 0, url.searchParams.get("subject") || "mt"));
   },
   "POST /session/start": async ({ body }) => { const s = await requireStudent(); return tx((db) => startSession(db, me(db, s.id), body)); },
   "GET /session/:id": async ({ params }) => { const s = await requireStudent(); return read((db) => getSessionForStudent(db, s, params.id)); },

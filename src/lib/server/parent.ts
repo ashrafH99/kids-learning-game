@@ -5,7 +5,7 @@ import { CATEGORIES } from "../shopCatalog";
 import { levelInfo, myDate } from "../game";
 import { newId } from "./db";
 import { HttpError, hashSecret, verifySecret } from "./auth";
-import { familyShopItems, activeQuestions, familyTier, TIER_LIMIT } from "./family";
+import { familyShopItems, childAccess, childQuestions, familyTier, TIER_LIMIT } from "./family";
 import { BASES, HAIR_COLORS, SKIN_TONES, SHOP_ITEMS } from "../shopCatalog";
 import { getSettings, parentAdjust, studentStats } from "./economy";
 import { defaultAvatar, publicStudent, ownedItemIds } from "./student";
@@ -137,9 +137,9 @@ export function overview(db: DB, parent: Parent) {
   // Overall progress = distinct own-year questions mastered / own-year questions available.
   let mastered = 0, total = 0;
   for (const k of db.students.filter((s) => s.parentId === parent.id)) {
-    const bank = activeQuestions(db, parent.id, { year: k.year }).length;
-    total += bank;
-    mastered += new Set(db.attempts.filter((a) => a.studentId === k.id && a.correct && a.year === k.year && a.qid).map((a) => a.qid)).size;
+    const y = childAccess(db, k).mainYear;
+    total += childQuestions(db, k, { year: y }).length;
+    mastered += new Set(db.attempts.filter((a) => a.studentId === k.id && a.correct && a.year === y && a.qid).map((a) => a.qid)).size;
   }
   return {
     parent: { name: parent.name, email: parent.email },

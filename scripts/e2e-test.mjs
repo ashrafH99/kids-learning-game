@@ -36,8 +36,12 @@ const PG = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const db = () => PG
   ? JSON.parse(execFileSync("psql", [PG, "-At", "-c", "select (select json_object_agg(key, data) from eduquest_store)::jsonb || jsonb_build_object('questions', coalesce((select jsonb_agg(data order by position) from eduquest_questions), '[]'::jsonb))"], { encoding: "utf8", maxBuffer: 1 << 28 }))
   : JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+// One question by id (the full bank holds 21,000 questions, so it is not dumped for each answer).
+const question = (qid) => PG
+  ? JSON.parse(execFileSync("psql", [PG, "-At", "-c", `select data from eduquest_questions where id = '${qid.replace(/'/g, "")}'`], { encoding: "utf8" }))
+  : db().questions.find((x) => x.id === qid);
 function correctAnswer(qid) {
-  const q = db().questions.find((x) => x.id === qid);
+  const q = question(qid);
   if (q.type === "match") return JSON.stringify(Object.fromEntries(q.options.map((o) => o.split("=").map((s) => s.trim()))));
   if (q.type === "fill") return q.answer.split("~")[0];
   return q.answer;
@@ -366,50 +370,72 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     const t = await c(`/admin/parents/${fb.id}/tier`, { method: "PATCH", body: { tier: "pro" } });
     ok(a.status === 401 && b.status === 401 && t.status === 401, `${who} cannot list, add questions or change tiers (401)`);
   }
-  r = await owner("/admin/questions?subject=mt&year=3");
-  ok(r.status === 200 && r.data.length > 0 && r.data.every((q) => q.tier === "normal"), "owner lists the bank; existing questions start in Normal");
-  const normalMt3 = r.data.filter((q) => q.enabled).length;
-  r = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic: "Tier Premium Topic", subtopic: "x", difficulty: 1, type: "tf", question: "Premium only: 2 + 2 = 4", answer: "true", explanation: "x", tier: "premium" } });
-  ok(r.status === 200 && r.data.tier === "premium", "owner adds a Premium question");
-  const premQ = r.data.id;
-  r = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic: "Tier Pro Topic", subtopic: "x", difficulty: 1, type: "tf", question: "Pro only: 3 + 3 = 6", answer: "true", explanation: "x", tier: "pro" } });
-  const proQ = r.data.id;
-  // Fill Normal for Maths Standard 3 past its limit of 50.
-  const fill = 55 - normalMt3;
-  const csv = "year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation\n" + Array.from({ length: fill }, (_, i) => `3,mt,Isi,Isi,1,tf,"Fill ${i}: ${i} + 1 = ${i + 1}",,true,x`).join("\n");
-  r = await owner("/admin/questions/import", { body: { csv, tier: "normal" } });
-  ok(r.data.added === 50 - normalMt3 && r.data.errorCount === 5 && /Normal is full/.test(r.data.errors[0]), `Normal is capped at 50 per subject per Standard (${r.data.added} added, ${r.data.errorCount} refused)`);
-  r = await owner(`/admin/questions/${premQ}`, { method: "PATCH", body: { tier: "normal" } });
-  ok(r.status === 409, "a question cannot be moved into a full tier");
-  // Every subject + school year is its own bank: a full Maths Year 3 bank does not affect others.
-  const other = [["mt", 4], ["sn", 3]];
-  for (const [sub, yr] of other) {
-    r = await owner("/admin/questions", { body: { subject: sub, year: yr, topic: "Separate bank", subtopic: "x", difficulty: 1, type: "tf", question: `Separate bank ${sub} ${yr}`, answer: "true", explanation: "x", tier: "normal" } });
-    ok(r.status === 200, `Normal still has room in ${sub} Year ${yr} (limits are not shared across subjects or years)`);
+  // Every bank (subject × school year) is fully populated from the database: Normal 50, Premium 200, Pro 500.
+  r = await owner("/admin/questions/summary");
+  ok(r.data.rows.length === r.data.subjects.length * r.data.years.length && r.data.years.join() === "1,2,3,4,5,6", `one bank per subject per school year (${r.data.subjects.length} subjects × ${r.data.years.length} years = ${r.data.rows.length} banks)`);
+  ok(r.data.limits.normal === 50 && r.data.limits.premium === 200 && r.data.limits.pro === 500, "tier limits are 50 / 200 / 500 per subject, per school year");
+  const notFull = r.data.rows.filter((x) => x.available.normal !== 50 || x.available.premium !== 200 || x.available.pro !== 500);
+  ok(notFull.length === 0, `every bank shows 50/50, 200/200, 500/500 (${r.data.rows.length - notFull.length}/${r.data.rows.length} full${notFull.length ? ": " + notFull.slice(0, 3).map((x) => x.subject + x.year).join(",") : ""})`);
+  ok(r.data.rows.every((x) => x.normal === 50 && x.normal + x.premium === 200 && x.normal + x.premium + x.pro === 500), "the counts come from stored questions: 50 Normal + 150 Premium + 300 Pro in each bank");
+  {
+    const all = db().questions.filter((q) => !q.ownerId && q.enabled), seenText = new Set();
+    let dup = 0;
+    for (const q of all) { const k = `${q.subject}|${q.year}|${q.question.trim().toLowerCase()}`; if (seenText.has(k)) dup++; seenText.add(k); }
+    ok(all.length === 42 * 500 && dup === 0, `${all.length} questions stored, no question repeated inside a bank`);
+    const bad = all.filter((q) => (q.type === "mcq" && (!q.options.includes(q.answer) || new Set(q.options).size !== q.options.length)) || (q.type === "tf" && !["true", "false"].includes(q.answer)));
+    ok(bad.length === 0, "every stored question has a valid answer (MCQ answer is one of its distinct options)");
   }
+  r = await owner("/admin/questions?subject=mt&year=3");
+  ok(r.status === 200 && r.data.length === 500 && ["normal", "premium", "pro"].every((t) => r.data.some((q) => q.tier === t)), "owner lists the Maths Year 3 bank (500 questions in three tiers)");
+  const mt3 = r.data;
+  // A full bank refuses more questions in every tier.
+  for (const tier of ["normal", "premium", "pro"]) {
+    r = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic: "Full", subtopic: "x", difficulty: 1, type: "tf", question: `Full bank ${tier}: 1 + 1 = 2`, answer: "true", explanation: "x", tier } });
+    ok(r.status === 409 && r.data.code === "tier_full", `a full bank refuses a new ${tier} question`);
+  }
+  const csv = "year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation\n" + Array.from({ length: 3 }, (_, i) => `3,mt,Isi,Isi,1,tf,"Fill ${i}: ${i} + 1 = ${i + 1}",,true,x`).join("\n");
+  r = await owner("/admin/questions/import", { body: { csv, tier: "normal" } });
+  ok(r.data.added === 0 && r.data.errorCount === 3 && /Normal is full/.test(r.data.errors[0]), "CSV import into a full bank adds nothing");
+  r = await owner(`/admin/questions/${mt3.find((q) => q.tier === "premium").id}`, { method: "PATCH", body: { tier: "normal" } });
+  ok(r.status === 409, "a question cannot be moved into a full tier");
+  // Switching a question off frees its place; the owner can then add another one.
+  const swap = async (tier, topic, question) => {
+    const off = mt3.find((q) => q.tier === tier && q.enabled && !q.question.startsWith("Tier"));
+    await owner(`/admin/questions/${off.id}`, { method: "PATCH", body: { enabled: false } });
+    const add = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic, subtopic: "x", difficulty: 1, type: "tf", question, answer: "true", explanation: "x", tier } });
+    return { off, add };
+  };
+  let sw = await swap("premium", "Tier Premium Topic", "Premium only: 2 + 2 = 4");
+  ok(sw.add.status === 200 && sw.add.data.tier === "premium", "after switching one Premium question off, the owner adds a Premium question");
+  const premQ = sw.add.data.id;
+  r = await owner(`/admin/questions/${sw.off.id}`, { method: "PATCH", body: { enabled: true } });
+  ok(r.status === 409, "switching a question back on in a full bank is refused");
+  sw = await swap("pro", "Tier Pro Topic", "Pro only: 3 + 3 = 6");
+  const proQ = sw.add.data.id;
+  ok(sw.add.status === 200, "owner adds a Pro question the same way");
   r = await owner("/admin/questions", { body: { subject: "mt", year: 7, topic: "x", subtopic: "x", difficulty: 1, type: "tf", question: "Year 7?", answer: "true", explanation: "x" } });
   ok(r.status === 400, "questions must belong to a school year (1–6)");
   r = await owner("/admin/questions/summary");
-  const sm = r.data.rows.find((x) => x.subject === "mt" && x.year === 3);
-  ok(sm.normal === 50 && sm.premium === 1 && sm.pro === 1, "tier summary counts each tier");
-  ok(r.data.rows.length === r.data.subjects.length * r.data.years.length && r.data.years.join() === "1,2,3,4,5,6", `one bank per subject per school year (${r.data.subjects.length} subjects × ${r.data.years.length} years = ${r.data.rows.length} banks)`);
+  const sm = r.data.rows.find((x) => x.subject === "mt" && x.year === 3), sm4 = r.data.rows.find((x) => x.subject === "mt" && x.year === 4);
+  ok(sm.available.pro === 500 && sm.inactive === 2, "summary shows the bank still full, with 2 questions switched off");
+  ok(sm4.available.normal === 50 && sm4.available.pro === 500 && sm4.inactive === 0, "changes in Maths Year 3 do not touch Maths Year 4 (separate banks)");
   if (PG) {
     const q = (sql) => execFileSync("psql", [PG, "-At", "-c", sql], { encoding: "utf8" }).trim();
     ok(q("select count(*) from eduquest_store where key = 'questions'") === "0" && Number(q("select count(*) from eduquest_questions")) === db().questions.length, "questions are stored one row per question in eduquest_questions");
-    ok(q("select count(*) from eduquest_questions where subject = 'mt' and year = 3 and tier = 'normal' and enabled") === "50", "database rows match the Maths Year 3 Normal bank (50)");
+    ok(q("select count(*) from (select subject, year from eduquest_questions where enabled group by subject, year having count(*) = 500 and count(*) filter (where tier = 'normal') = 50 and count(*) filter (where tier = 'premium') = 150) b") === "42", "database rows: all 42 banks hold 50 Normal + 150 Premium + 300 Pro active questions");
     ok(q("select count(*) from pg_indexes where indexname = 'eduquest_questions_bank_idx'") === "1", "questions are indexed by subject, year and tier");
   }
 
-  // Family A ("Ibu Test", child Aina in Standard 3) is on Normal.
+  // Family A ("Ibu Test", child Aina in Year 3) is on Normal.
   const home = async () => (await ainaAgain("/student/home")).data.subjects.find((x) => x.id === "mt").total;
-  ok(await home() === 50, "Normal family's child sees 50 Maths questions for her Standard");
+  ok(await home() === 50, "Normal family's child gets 50 Maths questions for her year");
   r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", topic: "Tier Premium Topic" } });
   ok(r.status === 400, "Normal child cannot start a session with Premium questions (backend refuses)");
   r = await ainaAgain("/student/topics?subject=mt");
   ok(!r.data.some((t) => t.topic.startsWith("Tier ")), "Premium/Pro topics are not even listed for a Normal child");
   r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "premium" } });
   ok(r.status === 200 && r.data.tier === "premium", "owner assigns Premium to family A");
-  ok(await home() === 51, "children inherit the parent's tier immediately (51 = 50 Normal + 1 Premium)");
+  ok(await home() === 200, "children inherit the parent's tier immediately (200 Maths questions)");
   r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", topic: "Tier Premium Topic" } });
   ok(r.status === 200 && r.data.questions.length === 1 && r.data.questions[0].id === premQ, "Premium child now gets the Premium question");
   r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", topic: "Tier Pro Topic" } });
@@ -419,12 +445,49 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "gold" } });
   ok(r.status === 400, "unknown tier refused");
   r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "pro" } });
-  ok(await home() === 52, "Pro includes Normal, Premium and Pro questions");
+  ok(await home() === 500, "Pro gets all 500 Maths questions (Normal + Premium + Pro)");
   r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "normal" } });
   ok(await home() === 50, "owner can move a family back down at any time");
+
+  // ----- School-year access + per-child overrides -----
+  for (const [who, c] of [["parent", parent], ["child", ainaAgain]]) {
+    const x = await c(`/admin/students/${ainaRow.id}/access`, { method: "PATCH", body: { tier: "pro" } }), y = await c(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { years: [1] } });
+    ok(x.status === 401 && y.status === 401, `${who} cannot change school-year access or child overrides`);
+  }
+  r = await owner(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { tier: "pro", years: [1] } });
+  ok(r.status === 200 && r.data.tier === "pro" && r.data.years.join() === "1", "owner assigns family A: Pro tier for Year 1");
+  const famA = async () => (await owner("/admin/stats")).data.families.find((f) => f.id === fa.id);
+  let A = await famA();
+  const aina2 = A.children.find((c) => c.name.startsWith("Aina")), adam2 = A.children.find((c) => c.name.startsWith("Adam"));
+  const enabledA = (await parent("/parent/settings")).data.enabledSubjects.length;
+  ok(aina2.access.tier === "pro" && aina2.access.years.join() === "1" && aina2.access.perSubject === 500 && aina2.access.entitled === enabledA * 500 && aina2.access.available === enabledA * 500, `Pro Year 1 = ${enabledA} subjects × 500 = ${aina2.access.entitled} questions, all of them in the bank (500 PER subject, not shared)`);
+  ok(adam2.access.tier === "pro" && adam2.access.years.join() === "1" && adam2.access.from.years === "parent", "every child of the parent inherits the tier and year (Adam too)");
+  r = await ainaAgain("/student/home");
+  ok(r.data.access.mainYear === 1 && r.data.access.years.join() === "1" && r.data.subjects.every((x) => x.total === 500), `child home shows the Year 1 banks: 500 questions in each subject`);
+  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", year: 3 } });
+  ok(r.status === 403, "child cannot practise a school year that was not assigned (backend 403)");
+  r = await ainaAgain("/student/topics?subject=mt&year=3");
+  ok(r.status === 403, "topics of a non-assigned year are refused too");
+  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "bm" } });
+  const y1q = sessionQids(r.data.id);
+  ok(r.status === 200 && db().questions.filter((q) => y1q.includes(q.id)).every((q) => q.year === 1 && q.subject === "bm"), "child plays Year 1 questions");
+  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: "normal", years: [5] } });
+  ok(r.status === 200, "owner sets an override for one child (Adam: Normal, Year 5)");
+  A = await famA();
+  const adam3 = A.children.find((c) => c.id === adam2.id), aina3 = A.children.find((c) => c.id === aina2.id);
+  ok(adam3.access.tier === "normal" && adam3.access.years.join() === "5" && adam3.access.from.tier === "child" && adam3.access.entitled === enabledA * 50, "the override applies to that child only");
+  ok(aina3.access.tier === "pro" && aina3.access.years.join() === "1", "siblings keep the parent's access");
+  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { years: [7] } });
+  ok(r.status === 400, "years outside Year 1–6 refused");
+  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: null, years: null } });
+  A = await famA();
+  ok(A.children.find((c) => c.id === adam2.id).access.from.years === "parent" && !A.children.find((c) => c.id === adam2.id).override, "removing the override makes the child inherit again");
+  r = await owner(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { tier: "normal", years: null } });
+  r = await ainaAgain("/student/home");
+  ok(r.data.access.years.includes(3) && r.data.access.mainYear === 3, "'Each child's own year' restores the child's registered year");
   r = await owner(`/admin/questions/${proQ}`, { method: "DELETE" });
   r = await owner("/admin/questions?subject=mt&year=3&tier=pro");
-  ok(r.data.length === 0, "owner deletes a question");
+  ok(r.status === 200 && !r.data.some((q) => q.id === proQ), "owner deletes a question");
 
   const before = (await owner("/admin/stats")).data;
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });

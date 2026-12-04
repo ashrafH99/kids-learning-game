@@ -5,6 +5,8 @@ import type { DB } from "../types";
 import { read } from "./db";
 import { HttpError } from "./auth";
 import { durationSec } from "./parent";
+import { childAccess, childQuestions } from "./family";
+import { getSettings } from "./economy";
 
 /**
  * OWNER / SUPER ADMIN
@@ -118,9 +120,19 @@ function familyList(db: DB) {
     .map((p) => {
       const children = db.students
         .filter((s) => s.parentId === p.id)
-        .map((s) => ({ id: s.id, name: s.fullName, year: s.year, active: s.active, playSec: playSec.get(s.id) || 0, lastPlayed: lastPlayed.get(s.id) || null }))
+        .map((s) => {
+          const a = childAccess(db, s);
+          const subjects = getSettings(db, s.parentId).enabledSubjects;
+          const available = childQuestions(db, s).filter((q) => subjects.includes(q.subject)).length;
+          return {
+            id: s.id, name: s.fullName, year: s.year, active: s.active, playSec: playSec.get(s.id) || 0, lastPlayed: lastPlayed.get(s.id) || null,
+            override: s.accessOverride || null,
+            // Entitlement = subjects × tier limit for each allowed year; "available" = questions in the bank today.
+            access: { tier: a.tier, years: a.years, mainYear: a.mainYear, perSubject: a.perSubject, from: a.from, subjects: subjects.length, entitled: subjects.length * a.perSubject * a.years.length, available },
+          };
+        })
         .sort((a, b) => b.playSec - a.playSec);
-      return { id: p.id, name: p.name, tier: p.tier || "normal", registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
+      return { id: p.id, name: p.name, tier: p.tier || "normal", years: p.allowedYears || null, registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
     })
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
 }
