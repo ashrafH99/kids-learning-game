@@ -7,13 +7,15 @@ import { answerQuestion, finishSession, getSessionForStudent, startSession } fro
 import { buyItem, claimQuest, coinHistory, examHistory, leaderboard, saveAvatar, shopView, studentHome, topicsFor } from "@/lib/server/student";
 import * as P from "@/lib/server/parent";
 import { getSettings } from "@/lib/server/economy";
+import { adminConfigured, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
 
-type Ctx = { params: Record<string, string>; body: any; url: URL; ip: string };
+type Ctx = { params: Record<string, string>; body: any; url: URL; ip: string; ua: string };
 type Handler = (c: Ctx) => Promise<unknown> | unknown;
 
 const FAMILY_COOKIE = "eq_family";
+const VISITOR_COOKIE = "eq_vid";
 function familySig(parentId: string) {
   return crypto.createHmac("sha256", read((db) => db.secret) + "family").update(parentId).digest("base64url");
 }
@@ -95,6 +97,45 @@ const routes: Record<string, Handler> = {
     await clearSession();
     return { ok: true };
   },
+
+  // ---------- visitor tracking (anonymous, first-party cookie, no IP stored) ----------
+  "POST /track/visit": async ({ ua }) => {
+    if (looksLikeBot(ua)) return { ok: true };
+    const jar = await cookies();
+    let vid = jar.get(VISITOR_COOKIE)?.value || "";
+    if (!/^[A-Za-z0-9_-]{16,40}$/.test(vid)) vid = "";
+    const isNew = !vid;
+    if (!vid) vid = crypto.randomBytes(16).toString("base64url");
+    tx((db) => {
+      db.visitors ??= [];
+      if (isNew || !db.visitors.some((v) => v.id === vid)) db.visitors.push({ id: vid, at: new Date().toISOString() });
+    });
+    if (isNew) jar.set(VISITOR_COOKIE, vid, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 730, secure: process.env.VERCEL === "1" || process.env.EDUQUEST_SECURE_COOKIES === "1" });
+    return { ok: true };
+  },
+
+  // ---------- owner / super admin ----------
+  "GET /admin/session": async () => ({ configured: adminConfigured(), authed: await isAdmin() }),
+  "POST /admin/login": async ({ body }) => {
+    if (!adminConfigured()) throw new HttpError(503, "Super Admin is not set up. Add ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters) in Vercel → Settings → Environment Variables, then redeploy.", "admin_not_configured");
+    const ok = tx((db) => {
+      db.adminLogin ??= { fails: 0, lockedUntil: null };
+      const st = db.adminLogin;
+      if (st.lockedUntil && new Date(st.lockedUntil).getTime() > Date.now()) throw new HttpError(429, lockMsg(st.lockedUntil));
+      if (!checkAdminCredentials(String(body.email || ""), String(body.password || ""))) {
+        st.fails++;
+        if (st.fails >= LOCK_AFTER) { st.lockedUntil = new Date(Date.now() + 15 * 60000).toISOString(); st.fails = 0; }
+        return false;
+      }
+      st.fails = 0; st.lockedUntil = null;
+      return true;
+    });
+    if (!ok) throw new HttpError(401, "Incorrect email or password");
+    await setAdminSession();
+    return { ok: true };
+  },
+  "POST /admin/logout": async () => { await clearAdminSession(); return { ok: true }; },
+  "GET /admin/stats": async () => { await requireAdmin(); return read((db) => ownerStats(db)); },
 
   // ---------- student ----------
   "GET /student/home": async () => { const s = await requireStudent(); return read((db) => studentHome(db, s)); },
@@ -272,7 +313,8 @@ async function handle(req: NextRequest) {
       body = text ? JSON.parse(text) : {};
     }
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
-    const data = await withStore(() => Promise.resolve(m.h({ params: m.params, body, url, ip })));
+    const ua = req.headers.get("user-agent") || "";
+    const data = await withStore(() => Promise.resolve(m.h({ params: m.params, body, url, ip, ua })));
     return NextResponse.json(data ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof HttpError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status });

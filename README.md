@@ -78,9 +78,15 @@ No Supabase API keys are needed: the app talks to Postgres only from the server,
 
 `supabase/schema.sql` is an optional, fully normalised schema with Row Level Security for a future move to Supabase tables and APIs (see [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md)); it is **not required** for Vercel.
 
+### Owner Control Panel (`/admin`)
+A private page for the website owner showing four live numbers from the database: **Website Visitors** (unique browsers, anonymous first-party cookie, bots ignored, no IP stored), **Parents Registered**, **Children Registered** and **Children Played** (children with at least one game played). Numbers refresh every 30 seconds.
+
+There is no sign-up for it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters) as server environment variables, redeploy, then log in at `/admin`. The owner session is a separate signed HttpOnly cookie; parent and child logins can never read `/api/admin/*`. 5 wrong passwords lock owner login for 15 minutes.
+
 ### Environment variables
 | Variable | Purpose |
 |---|---|
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Owner login for `/admin` (password 12+ characters). Without them `/admin` shows "not set up" |
 | `DATABASE_URL` (or `POSTGRES_URL`) | Use Postgres storage. Required on Vercel |
 | `EDUQUEST_SECRET` | Cookie-signing secret (default: random, stored in the database) |
 | `EDUQUEST_SETUP_CODE` | Optional. If set, parents must enter this code to sign up (invite-only site) |
@@ -154,7 +160,7 @@ BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 
 To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
-The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 105 assertions. These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, PIN lockout and CSV import. Use an empty data dir for each run.
+The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 118 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, PIN lockout and CSV import. Use an empty data dir for each run.
 
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.

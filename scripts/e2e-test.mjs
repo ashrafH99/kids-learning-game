@@ -17,7 +17,7 @@ function client() {
   return async (p, opts = {}) => {
     const res = await fetch(BASE + "/api" + p, {
       method: opts.method || (opts.body ? "POST" : "GET"),
-      headers: { "Content-Type": "application/json", cookie },
+      headers: { "Content-Type": "application/json", cookie, ...(opts.headers || {}) },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
     for (const c of res.headers.getSetCookie?.() || []) {
@@ -325,6 +325,53 @@ const afterDel = db();
 ok(!afterDel.students.some((x) => x.id === hana) && !afterDel.coinTx.some((t) => t.studentId === hana) && !afterDel.attempts.some((t) => t.studentId === hana) && !afterDel.sessions.some((t) => t.studentId === hana), "removed child's progress, coins and sessions are deleted");
 r = await deviceB("/auth/family");
 ok(r.data.students.length === 1, "removed child disappears from the profile screen");
+
+step("Owner Control Panel (/admin): security and live numbers");
+const BROWSER = { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" };
+r = await anon("/admin/stats");
+ok(r.status === 401, "anonymous visitor cannot read owner stats");
+r = await famB("/admin/stats");
+ok(r.status === 401, "logged-in parent cannot read owner stats");
+r = await deviceB("/admin/stats");
+ok(r.status === 401, "logged-in child cannot read owner stats");
+r = await famB("/admin/login", { body: { email: "familyb@example.com", password: "familyb-pass1" } });
+ok(r.status === 401 || r.status === 503, "parent credentials do not work as owner login");
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL, ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  r = await anon("/admin/session");
+  ok(r.data.configured === false, "owner login reports 'not set up' when ADMIN_EMAIL/ADMIN_PASSWORD are missing");
+} else {
+  const owner = client(), v1 = client(), v2 = client(), bot = client();
+  r = await owner("/admin/login", { body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD + "x" } });
+  ok(r.status === 401, "wrong owner password rejected");
+  r = await owner("/admin/login", { body: { email: ADMIN_EMAIL.toUpperCase(), password: ADMIN_PASSWORD } });
+  ok(r.status === 200, "owner logs in");
+  r = await owner("/admin/stats");
+  const snap = db();
+  const playedIds = new Set(snap.sessions.filter((x) => snap.students.some((s) => s.id === x.studentId) && (x.status === "finished" || Object.keys(x.answers).length)).map((x) => x.studentId));
+  ok(r.status === 200 && r.data.parentsRegistered === snap.parents.length && r.data.childrenRegistered === snap.students.length && r.data.childrenPlayed === playedIds.size && r.data.websiteVisitors === (snap.visitors || []).length, `owner sees real database counts (parents ${r.data.parentsRegistered}, children ${r.data.childrenRegistered}, played ${r.data.childrenPlayed}, visitors ${r.data.websiteVisitors})`);
+  ok(r.data.childrenPlayed < r.data.childrenRegistered, "children who never played are not counted as 'played'");
+  const before = r.data;
+  await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
+  await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
+  await v2("/track/visit", { method: "POST", body: {}, headers: BROWSER });
+  await bot("/track/visit", { method: "POST", body: {}, headers: { "User-Agent": "Googlebot/2.1" } });
+  await famB("/parent/students", { body: { fullName: "Zara B", year: 1, pin: "8642", pinConfirm: "8642" } });
+  await anon("/auth/signup", { body: { name: "Parent C", email: "familyc@example.com", password: "familyc-pass1" } });
+  r = await deviceB("/session/start", { body: { mode: "practice", subject: "mt" } });
+  await deviceB(`/session/${r.data.id}/answer`, { body: { idx: 0, answer: "x" } });
+  r = await owner("/admin/stats");
+  ok(r.data.websiteVisitors === before.websiteVisitors + 2, "unique visitors: 2 new browsers counted once each, bot ignored");
+  ok(r.data.parentsRegistered === before.parentsRegistered + 1 && r.data.childrenRegistered === before.childrenRegistered + 1, "registrations update the numbers immediately");
+  ok(r.data.childrenPlayed === before.childrenPlayed + 1, "a child playing for the first time increases 'Children Played'");
+  await owner("/admin/logout", { method: "POST", body: {} });
+  r = await owner("/admin/stats");
+  ok(r.status === 401, "owner logout ends access");
+  const brute = client();
+  for (let i = 0; i < 5; i++) await brute("/admin/login", { body: { email: ADMIN_EMAIL, password: "wrong-" + i } });
+  r = await brute("/admin/login", { body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
+  ok(r.status === 429, "owner login locks after 5 wrong passwords");
+}
 
 step("PIN brute-force lockout");
 const bad = client();

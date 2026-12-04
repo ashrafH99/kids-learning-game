@@ -236,6 +236,10 @@ export interface DB {
   deletedSeedIds: string[];
   /** Recent parent sign-ups (hashed IP), for rate limiting. */
   signupLog: { ip: string; at: string }[];
+  /** One entry per unique browser (anonymous random id from a first-party cookie; no IP stored). */
+  visitors: { id: string; at: string }[];
+  /** Failed owner-login counter for lockout. */
+  adminLogin: { fails: number; lockedUntil: string | null };
 }
 
 export interface VocabWord {

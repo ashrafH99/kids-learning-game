@@ -48,6 +48,8 @@ function emptyDb(): DB {
     vocab: [],
     deletedSeedIds: [],
     signupLog: [],
+    visitors: [],
+    adminLogin: { fails: 0, lockedUntil: null },
   };
 }
 

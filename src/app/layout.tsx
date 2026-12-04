@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LangProvider } from "@/lib/client/i18n";
 import { FxProvider } from "@/components/Fx";
+import VisitTracker from "@/components/VisitTracker";
 
 export const metadata: Metadata = {
   title: "EduQuest Malaysia — Learn, Play, Earn & Level Up!",
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LangProvider>
           <FxProvider>{children}</FxProvider>
+          <VisitTracker />
         </LangProvider>
       </body>
     </html>
