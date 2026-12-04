@@ -4,6 +4,7 @@ import { api } from "@/lib/client/api";
 import { useLang } from "@/lib/client/i18n";
 import Avatar from "@/components/Avatar";
 import { BASES, HAIR_COLORS, SKIN_TONES } from "@/lib/shopCatalog";
+import { SCHOOL_YEARS } from "@/lib/subjects";
 import { Modal } from "./ui";
 
 const HAIRS: [string, string, string][] = [["hair_short", "Pendek", "Short"], ["hair_long", "Panjang", "Long"], ["hair_tudung", "Tudung", "Tudung"]];
@@ -88,7 +89,7 @@ export default function ChildForm({ child, onClose, onDone, onRemoved }: { child
             <div>
               <div className="text-sm font-semibold">{L("Tahap sekolah", "School level")}</div>
               <div className="mt-1 grid grid-cols-6 gap-1">
-                {[1, 2, 3, 4, 5, 6].map((y) => (
+                {SCHOOL_YEARS.map((y) => (
                   <button type="button" key={y} onClick={() => setYear(y)} className={`rounded-lg py-2 text-sm font-bold ${year === y ? "bg-indigo-600 text-white" : "bg-slate-100 hover:bg-slate-200"}`} aria-pressed={year === y}>
                     {lang === "ms" ? `T${y}` : `S${y}`}
                   </button>

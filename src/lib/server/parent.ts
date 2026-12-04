@@ -1,6 +1,6 @@
 import "server-only";
 import type { AvatarConfig, DB, Parent, Session, Settings, Student, SubjectId } from "../types";
-import { SUBJECT_IDS } from "../subjects";
+import { SUBJECT_IDS, isSchoolYear } from "../subjects";
 import { CATEGORIES } from "../shopCatalog";
 import { levelInfo, myDate } from "../game";
 import { newId } from "./db";
@@ -59,7 +59,7 @@ export function createStudent(db: DB, parent: Parent, b: { fullName?: string; us
   }
   checkPin(b.pin, b.pinConfirm);
   const year = Number(b.year);
-  if (!(year >= 1 && year <= 6)) throw new HttpError(400, "School level must be Standard 1–6");
+  if (!isSchoolYear(year)) throw new HttpError(400, "School level must be Standard 1–6");
   if (db.students.filter((s) => s.parentId === parent.id).length >= 12) throw new HttpError(400, "Maximum 12 children per family");
   assertPinUnique(db, parent, b.pin!);
   const count = db.students.filter((s) => s.parentId === parent.id).length;
@@ -78,7 +78,7 @@ export function updateStudent(db: DB, parent: Parent, id: string, b: { fullName?
     s.fullName = b.fullName.trim();
   }
   if (b.year !== undefined) {
-    if (!(b.year >= 1 && b.year <= 6)) throw new HttpError(400, "Invalid school level");
+    if (!isSchoolYear(b.year)) throw new HttpError(400, "Invalid school level");
     s.year = b.year;
   }
   if (b.pin !== undefined && b.pin !== "") {
@@ -137,7 +137,7 @@ export function overview(db: DB, parent: Parent) {
   // Overall progress = distinct own-year questions mastered / own-year questions available.
   let mastered = 0, total = 0;
   for (const k of db.students.filter((s) => s.parentId === parent.id)) {
-    const bank = activeQuestions(db, parent.id).filter((q) => q.year === k.year).length;
+    const bank = activeQuestions(db, parent.id, { year: k.year }).length;
     total += bank;
     mastered += new Set(db.attempts.filter((a) => a.studentId === k.id && a.correct && a.year === k.year && a.qid).map((a) => a.qid)).size;
   }

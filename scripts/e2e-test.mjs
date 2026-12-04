@@ -34,7 +34,7 @@ function client() {
 // Postgres mode: read the stored collections with psql. Local mode: read the JSON file.
 const PG = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const db = () => PG
-  ? JSON.parse(execFileSync("psql", [PG, "-At", "-c", "select json_object_agg(key, data) from eduquest_store"], { encoding: "utf8", maxBuffer: 1 << 28 }))
+  ? JSON.parse(execFileSync("psql", [PG, "-At", "-c", "select (select json_object_agg(key, data) from eduquest_store)::jsonb || jsonb_build_object('questions', coalesce((select jsonb_agg(data order by position) from eduquest_questions), '[]'::jsonb))"], { encoding: "utf8", maxBuffer: 1 << 28 }))
   : JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
 function correctAnswer(qid) {
   const q = db().questions.find((x) => x.id === qid);
@@ -381,9 +381,24 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   ok(r.data.added === 50 - normalMt3 && r.data.errorCount === 5 && /Normal is full/.test(r.data.errors[0]), `Normal is capped at 50 per subject per Standard (${r.data.added} added, ${r.data.errorCount} refused)`);
   r = await owner(`/admin/questions/${premQ}`, { method: "PATCH", body: { tier: "normal" } });
   ok(r.status === 409, "a question cannot be moved into a full tier");
+  // Every subject + school year is its own bank: a full Maths Year 3 bank does not affect others.
+  const other = [["mt", 4], ["sn", 3]];
+  for (const [sub, yr] of other) {
+    r = await owner("/admin/questions", { body: { subject: sub, year: yr, topic: "Separate bank", subtopic: "x", difficulty: 1, type: "tf", question: `Separate bank ${sub} ${yr}`, answer: "true", explanation: "x", tier: "normal" } });
+    ok(r.status === 200, `Normal still has room in ${sub} Year ${yr} (limits are not shared across subjects or years)`);
+  }
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 7, topic: "x", subtopic: "x", difficulty: 1, type: "tf", question: "Year 7?", answer: "true", explanation: "x" } });
+  ok(r.status === 400, "questions must belong to a school year (1–6)");
   r = await owner("/admin/questions/summary");
   const sm = r.data.rows.find((x) => x.subject === "mt" && x.year === 3);
   ok(sm.normal === 50 && sm.premium === 1 && sm.pro === 1, "tier summary counts each tier");
+  ok(r.data.rows.length === r.data.subjects.length * r.data.years.length && r.data.years.join() === "1,2,3,4,5,6", `one bank per subject per school year (${r.data.subjects.length} subjects × ${r.data.years.length} years = ${r.data.rows.length} banks)`);
+  if (PG) {
+    const q = (sql) => execFileSync("psql", [PG, "-At", "-c", sql], { encoding: "utf8" }).trim();
+    ok(q("select count(*) from eduquest_store where key = 'questions'") === "0" && Number(q("select count(*) from eduquest_questions")) === db().questions.length, "questions are stored one row per question in eduquest_questions");
+    ok(q("select count(*) from eduquest_questions where subject = 'mt' and year = 3 and tier = 'normal' and enabled") === "50", "database rows match the Maths Year 3 Normal bank (50)");
+    ok(q("select count(*) from pg_indexes where indexname = 'eduquest_questions_bank_idx'") === "1", "questions are indexed by subject, year and tier");
+  }
 
   // Family A ("Ibu Test", child Aina in Standard 3) is on Normal.
   const home = async () => (await ainaAgain("/student/home")).data.subjects.find((x) => x.id === "mt").total;

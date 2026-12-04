@@ -1,15 +1,20 @@
 import "server-only";
 import type { DB, Question, SubjectId, Tier } from "../types";
-import { SUBJECT_IDS } from "../subjects";
-import { newId } from "./db";
+import { SCHOOL_YEARS, SUBJECT_IDS } from "../subjects";
+import { newId, touchQuestions } from "./db";
 import { HttpError } from "./auth";
 import { buildQuestion } from "./content";
-import { TIERS, TIER_LIMIT, isTier, tierRank } from "./family";
+import { TIERS, TIER_LIMIT, bank, isTier, tierRank } from "./family";
 
 /**
  * Question Bank management — SUPER ADMIN ONLY.
  * Every function here is only reachable through /api/admin/* routes, which call
  * requireAdmin() first. Parents and children have no route to any of it.
+ *
+ * Structure: every subject has one separate bank per school year (e.g. Mathematics
+ * Year 3). Tier limits apply to each bank on its own and are never shared across
+ * subjects or years. Questions are never changed in place: an edit replaces the
+ * object, and every change calls touchQuestions() (see db.ts).
  */
 
 type QIn = Partial<Omit<Question, "options">> & { options?: string[] | string };
@@ -23,13 +28,13 @@ function bankQuestions(db: DB) {
   return db.questions.filter((q) => !q.ownerId);
 }
 
-/** Throws if a subject/Standard holds more questions than a tier allows (tiers include the tiers below). */
+/** Throws if a bank (one subject in one school year) holds more questions than a tier allows (tiers include the tiers below). */
 function assertCapacity(db: DB, subject: string, year: number) {
-  const qs = bankQuestions(db).filter((q) => q.subject === subject && q.year === year);
+  const qs = bank(db, subject, year);
   for (const t of TIERS) {
     const n = qs.filter((q) => tierRank(q.tier) <= tierRank(t)).length;
     if (n > TIER_LIMIT[t]) {
-      throw new HttpError(409, `${t[0].toUpperCase() + t.slice(1)} is full for this subject in Standard ${year}: it can hold ${TIER_LIMIT[t]} questions (including lower tiers). Put this question in a higher tier, or remove one first.`, "tier_full");
+      throw new HttpError(409, `${t[0].toUpperCase() + t.slice(1)} is full for this subject in Year ${year}: it can hold ${TIER_LIMIT[t]} questions (including lower tiers). Put this question in a higher tier, or remove one first.`, "tier_full");
     }
   }
 }
@@ -44,13 +49,13 @@ export function listBank(db: DB, f: { year?: number; subject?: string; tier?: st
 
 /** Counts per subject and Standard for each tier label, with the tier limits. */
 export function bankSummary(db: DB) {
-  const rows = SUBJECT_IDS.flatMap((subject) => [1, 2, 3, 4, 5, 6].map((year) => {
-    const qs = bankQuestions(db).filter((q) => q.subject === subject && q.year === year && q.enabled);
+  const rows = SUBJECT_IDS.flatMap((subject) => SCHOOL_YEARS.map((year) => {
+    const qs = bank(db, subject, year).filter((q) => q.enabled);
     const c = { normal: 0, premium: 0, pro: 0 } as Record<Tier, number>;
     for (const q of qs) c[q.tier || "normal"]++;
     return { subject, year, ...c };
   }));
-  return { limits: TIER_LIMIT, rows };
+  return { limits: TIER_LIMIT, subjects: SUBJECT_IDS, years: SCHOOL_YEARS, rows };
 }
 
 function tierOf(b: QIn, fallback: Tier): Tier {
@@ -64,12 +69,17 @@ export function createBankQuestion(db: DB, b: QIn) {
   if (typeof built === "string") throw new HttpError(400, built);
   if (b.lang === "en" || b.lang === "ms") built.lang = b.lang;
   if (b.reference) { built.reference = b.reference; built.verified = !!b.verified; }
-  const dupe = bankQuestions(db).some((x) => x.subject === built.subject && x.year === built.year && x.question.trim().toLowerCase() === built.question.trim().toLowerCase());
-  if (dupe) throw new HttpError(409, "This question is already in the bank", "duplicate");
+  if (isDuplicate(db, built)) throw new HttpError(409, "This question is already in the bank", "duplicate");
   const q: Question = { ...built, id: newId("q_"), ownerId: null, tier: tierOf(b, "normal"), enabled: b.enabled ?? true };
   db.questions.push(q);
+  touchQuestions(db);
   assertCapacity(db, q.subject, q.year);
   return q;
+}
+
+function isDuplicate(db: DB, q: Question, exceptId?: string) {
+  const text = q.question.trim().toLowerCase();
+  return bank(db, q.subject, q.year).some((x) => x.id !== exceptId && x.question.trim().toLowerCase() === text);
 }
 
 function find(db: DB, id: string) {
@@ -80,27 +90,31 @@ function find(db: DB, id: string) {
 
 export function updateBankQuestion(db: DB, id: string, b: QIn) {
   const old = find(db, id);
-  const tier = tierOf(b, old.tier || "normal");
+  let next: Question = { ...old };
   const content = ["year", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"].some((k) => k in b);
   if (content) {
     const merged = { ...old, ...b, subject: old.subject } as QIn;
     const q = buildQuestion(old.subject, fieldsFrom(merged), old.source);
     if (typeof q === "string") throw new HttpError(400, q);
-    Object.assign(old, { ...q, id: old.id, source: old.source, lang: merged.lang || q.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified });
+    next = { ...next, ...q, id: old.id, source: old.source, ownerId: null, lang: merged.lang || q.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified };
+    if (isDuplicate(db, next, id)) throw new HttpError(409, "This question is already in the bank", "duplicate");
   } else {
-    if (b.reference !== undefined) old.reference = String(b.reference);
-    if (b.verified !== undefined) old.verified = !!b.verified;
+    if (b.reference !== undefined) next.reference = String(b.reference);
+    if (b.verified !== undefined) next.verified = !!b.verified;
   }
-  if (b.enabled !== undefined) old.enabled = !!b.enabled;
-  old.tier = tier;
-  old.updatedAt = new Date().toISOString();
-  assertCapacity(db, old.subject, old.year);
-  return { ...old };
+  if (b.enabled !== undefined) next.enabled = !!b.enabled;
+  next.tier = tierOf(b, old.tier || "normal");
+  next.updatedAt = new Date().toISOString();
+  db.questions = db.questions.map((x) => (x.id === id ? next : x));
+  touchQuestions(db);
+  assertCapacity(db, next.subject, next.year);
+  return next;
 }
 
 export function deleteBankQuestion(db: DB, id: string) {
   const q = find(db, id);
   db.questions = db.questions.filter((x) => x.id !== id);
+  touchQuestions(db);
   // Built-in sample questions would come back on the next start unless remembered.
   if (q.source === "seed" && !db.deletedSeedIds.includes(id)) db.deletedSeedIds.push(id);
 }
@@ -145,12 +159,13 @@ export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
     if (tierCell && !isTier(tierCell)) { errors.push(`Row ${i + 2}: tier must be normal, premium or pro`); return; }
     const built = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), col(r, "difficulty"), col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
     if (typeof built === "string") { errors.push(`Row ${i + 2}: ${built}`); return; }
-    const dupe = bankQuestions(db).some((x) => x.subject === built.subject && x.year === built.year && x.question.trim().toLowerCase() === built.question.trim().toLowerCase());
-    if (dupe) { skipped++; return; }
+    if (isDuplicate(db, built)) { skipped++; return; }
     const q: Question = { ...built, id: newId("q_"), ownerId: null, tier: (tierCell as Tier) || fallback };
     db.questions.push(q);
+    touchQuestions(db);
     try { assertCapacity(db, q.subject, q.year); } catch (e: any) {
       db.questions.pop();
+      touchQuestions(db);
       errors.push(`Row ${i + 2}: ${e.message}`);
       return;
     }

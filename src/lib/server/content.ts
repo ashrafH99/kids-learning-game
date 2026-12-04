@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import type { Question, QType, SubjectId, VocabWord } from "../types";
-import { SUBJECT_IDS } from "../subjects";
+import { SUBJECT_IDS, isSchoolYear, MIN_YEAR, MAX_YEAR } from "../subjects";
 
 /**
  * Seed content lives in /content (NOT in frontend components).
@@ -38,7 +38,7 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
   const year = Number(yearS);
   const difficulty = Number(diffS);
   const type = typeS as QType;
-  if (!(year >= 1 && year <= 6)) return `Invalid year: ${yearS}`;
+  if (!isSchoolYear(year)) return `Invalid year: ${yearS} (must be ${MIN_YEAR}–${MAX_YEAR})`;
   if (![1, 2, 3].includes(difficulty)) return `Invalid difficulty: ${diffS}`;
   if (!["mcq", "tf", "fill", "match"].includes(type)) return `Invalid type: ${typeS}`;
   if (!question) return "Empty question";

@@ -168,7 +168,7 @@ export function startSession(db: DB, student: Student, p: StartParams) {
   if (subject !== "all" && (!SUBJECT_IDS.includes(subject) || !enabled.includes(subject))) throw new HttpError(403, "Subject is disabled");
 
   // Only questions from ONE school year, enabled subjects, enabled questions.
-  const familyPool = activeQuestions(db, student.parentId);
+  const familyPool = activeQuestions(db, student.parentId, { year });
   let pool = familyPool.filter((q) => q.year === year && enabled.includes(q.subject) && (subject === "all" || q.subject === subject));
   let kind = mode as string;
   let count = 10;

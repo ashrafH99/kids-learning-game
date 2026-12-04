@@ -27,7 +27,7 @@ function Overview() {
           <p className="text-sm text-slate-500">{L("Ringkasan pembelajaran keluarga anda", "Your family's learning summary")}</p>
           {d.plan && (
             <p className="mt-1 inline-block rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-semibold text-indigo-700">
-              📚 {L("Pakej Bank Soalan", "Question Bank plan")}: {({ normal: "Normal", premium: "Premium", pro: "Pro" } as Record<string, string>)[d.plan.tier]} · {L(`sehingga ${d.plan.perSubject} soalan setiap subjek bagi setiap tahun`, `up to ${d.plan.perSubject} questions per subject for each Standard`)}
+              📚 {L("Pakej Bank Soalan", "Question Bank plan")}: {({ normal: "Normal", premium: "Premium", pro: "Pro" } as Record<string, string>)[d.plan.tier]} · {L(`sehingga ${d.plan.perSubject} soalan setiap subjek, bagi setiap tahun`, `up to ${d.plan.perSubject} questions per subject, per school year`)}
             </p>
           )}
         </div>

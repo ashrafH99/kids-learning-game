@@ -49,7 +49,7 @@ export function claimQuest(db: DB, student: Student, questId: string) {
 export function studentHome(db: DB, student: Student) {
   const settings = getSettings(db, student.parentId);
   const mine = db.attempts.filter((a) => a.studentId === student.id);
-  const ownYear = activeQuestions(db, student.parentId).filter((q) => q.year === student.year && settings.enabledSubjects.includes(q.subject));
+  const ownYear = activeQuestions(db, student.parentId, { year: student.year }).filter((q) => settings.enabledSubjects.includes(q.subject));
   const subjects = settings.enabledSubjects.map((sub) => {
     const total = ownYear.filter((q) => q.subject === sub).length;
     const mastered = new Set(mine.filter((a) => a.correct && a.subject === sub && a.year === student.year && a.qid).map((a) => a.qid)).size;
@@ -84,7 +84,7 @@ export function publicStudent(s: Student) {
 
 export function topicsFor(db: DB, student: Student, year: number, subject: string) {
   const map = new Map<string, number>();
-  for (const q of activeQuestions(db, student.parentId)) if (q.year === year && q.subject === subject) map.set(q.topic, (map.get(q.topic) || 0) + 1);
+  for (const q of activeQuestions(db, student.parentId, { year, subject })) map.set(q.topic, (map.get(q.topic) || 0) + 1);
   const mine = db.attempts.filter((a) => a.studentId === student.id && a.year === year && a.subject === subject);
   return [...map.entries()].map(([topic, count]) => {
     const att = mine.filter((a) => a.topic === topic);

@@ -133,7 +133,7 @@ function TierPicker({ family, onChanged }: { family: Family; onChanged: () => vo
     <label className="flex items-center gap-2 text-sm text-gray-500">
       Question Bank
       <select aria-label={`Question Bank tier for ${family.name}`} className="rounded-lg border border-gray-300 bg-white px-2 py-1 font-semibold text-black outline-none focus:border-black" value={tier} onChange={(e) => change(e.target.value)}>
-        {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.limit.toLocaleString("en-US")}/subject</option>)}
+        {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.limit.toLocaleString("en-US")} per subject, per year</option>)}
       </select>
       {msg && <span className={msg === "Saved" || msg === "Saving…" ? "text-green-700" : "text-red-600"}>{msg}</span>}
     </label>
@@ -168,7 +168,7 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
                     <li key={c.id} className="flex items-baseline justify-between gap-4 rounded-xl bg-gray-50 px-4 py-3">
                       <div className="min-w-0">
                         <span className="font-semibold">{c.name}</span>
-                        <span className="ml-2 text-sm text-gray-500">Standard {c.year}{!c.active && " · inactive"}</span>
+                        <span className="ml-2 text-sm text-gray-500">Year {c.year}{!c.active && " · inactive"}</span>
                         <div className="text-xs text-gray-400">{c.lastPlayed ? `Last played ${new Date(c.lastPlayed).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" })}` : "Has not played yet"}</div>
                       </div>
                       <div className="shrink-0 text-right">

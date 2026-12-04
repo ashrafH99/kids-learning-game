@@ -160,24 +160,44 @@ BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 
 To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
-The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 144 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, Question Bank tiers (Super Admin only, enforced on the server), PIN lockout and CSV import. Use an empty data dir for each run.
+The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 150 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, Question Bank tiers (Super Admin only, enforced on the server), PIN lockout and CSV import. Use an empty data dir for each run.
 
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.
 
 ## Question Bank tiers (Super Admin only)
 
-The Question Bank is one shared bank managed only from the Owner Control Panel (`/admin` → **Question Bank**, or `/admin/questions`). Parents cannot see or change it.
+The Question Bank is managed only from the Owner Control Panel (`/admin` → **Question Bank**, or `/admin/questions`). Parents cannot see or change it.
 
-| Tier | Questions per subject, for each Standard |
+**Structure:** every subject has a separate bank for each school year: Mathematics Year 1, Mathematics Year 2, … Mathematics Year 6, and the same for every other subject (7 subjects × 6 years = 42 banks). Tier limits apply to each bank on its own and are never shared across subjects or years.
+
+| Tier | Questions per subject, per school year |
 | --- | --- |
 | Normal (default) | 50 |
 | Premium | 200 |
 | Pro | 1,000 |
 
-- Each question is labelled Normal, Premium or Pro. A tier includes the tiers below it (Pro = Normal + Premium + Pro questions), up to its limit.
+- Each question is labelled Normal, Premium or Pro. A tier includes the tiers below it (Pro = Normal + Premium + Pro questions), up to its limit in each bank.
 - The owner assigns each parent a tier on `/admin` (the drop-down under the parent's name). It can be changed at any time and takes effect immediately for all of that parent's children and any second parent.
+- On `/admin/questions`, the grid shows every bank (subject × year) and how many questions each tier gets from it; click a bank to add, edit, delete, re-tier or switch off its questions. CSV import accepts an optional `tier` column.
 - Enforced on the server: practice, exams, challenges, games, topic lists and progress counts only ever use questions in the family's tier. The admin API returns 401 for parents, children and visitors.
-- Adding a question to a tier that is already full (for example a 51st Normal Maths question for Standard 3) is refused, so the limits always hold.
-- Questions that parents had written before this change were moved into the shared bank **switched off**, so the owner can review them before any child sees them.
+- Adding a question to a bank whose tier is already full (for example a 51st Normal question for Mathematics Year 3) is refused, so the limits always hold.
+- Questions that parents had written before the bank moved to the Super Admin were moved into the shared bank **switched off**, so the owner can review them before any child sees them.
 
+**Database (Postgres mode):** questions live in their own table, one row per question:
+
+```sql
+eduquest_questions (
+  id text primary key,
+  subject text, year smallint,          -- which bank
+  tier text check (tier in ('normal','premium','pro')),
+  enabled boolean, position bigint,     -- stable order inside a bank
+  data jsonb,                           -- question, options, answer, explanation, reference
+  updated_at timestamptz
+)
+index eduquest_questions_bank_idx (subject, year, tier, position)
+```
+
+The table and index are created automatically on first start. Older databases that kept all questions in one JSON row are converted automatically on the first request after deploying. Only changed questions are written. Each server keeps an in-memory index per bank, and other server instances reload when the bank changes. Tested with every bank full (42,000 questions): child requests take about 5–12 ms.
+
+**Adding a subject or school year later:** add the subject to `SubjectId`, `SUBJECT_IDS` and `SUBJECTS` in `src/lib/subjects.ts` (optionally with `content/questions/<id>.psv`), or extend `SCHOOL_YEARS` in the same file. The new banks appear in the admin grid automatically; no database change is needed.

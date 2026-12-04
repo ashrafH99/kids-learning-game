@@ -230,6 +230,8 @@ export interface DB {
   students: Student[];
   settings: Settings[];
   questions: Question[];
+  /** Bumped on every Question Bank change; lets other server instances know to reload questions. */
+  questionsRev: number;
   shopItems: ShopItem[];
   inventory: InventoryEntry[];
   coinTx: CoinTx[];

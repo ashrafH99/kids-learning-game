@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { SUBJECT_IDS } from "@/lib/subjects";
+import { SCHOOL_YEARS, SUBJECT_IDS } from "@/lib/subjects";
 import { Modal, subName } from "@/components/parent/ui";
 import { TIERS, call, tierName } from "../adminApi";
 
@@ -14,7 +14,7 @@ const TEMPLATE = `year,subject,topic,subtopic,difficulty,type,question,options,a
 const blank = { year: 1, subject: "mt", topic: "", subtopic: "", difficulty: 1, type: "mcq", question: "", options: "", answer: "", explanation: "", reference: "", verified: false, tier: "normal" };
 const typeName: Record<string, string> = { mcq: "Multiple choice", tf: "True/False", fill: "Fill in blank", match: "Matching" };
 const tierStyle: Record<string, string> = { normal: "bg-gray-100 text-gray-700", premium: "bg-amber-100 text-amber-800", pro: "bg-violet-100 text-violet-800" };
-type Summary = { limits: Record<string, number>; rows: { subject: string; year: number; normal: number; premium: number; pro: number }[] };
+type Summary = { limits: Record<string, number>; subjects: string[]; years: number[]; rows: { subject: string; year: number; normal: number; premium: number; pro: number }[] };
 
 export default function QuestionBankAdmin() {
   const [state, setState] = useState<"loading" | "denied" | "ready">("loading");
@@ -59,23 +59,24 @@ export default function QuestionBankAdmin() {
         {state === "ready" && (
           <>
             <p className="mt-6 max-w-3xl text-gray-500">
-              One bank for every family. Each parent sees only their tier and the tiers below it, up to the tier&apos;s limit per subject for each Standard:
+              Every subject has a separate bank for each school year (for example Mathematics Year 1, Mathematics Year 2…). Limits apply to each bank on its own.
+              Each parent sees only their tier and the tiers below it, up to the tier&apos;s limit per subject, per school year:
               {" "}{TIERS.map((t, i) => <span key={t.id}><b className="text-black">{t.name}</b> {t.limit.toLocaleString("en-US")}{i < TIERS.length - 1 ? ", " : "."}</span>)}
               {" "}Assign parents a tier on the <Link href="/admin" className="font-semibold text-black underline">Control Panel</Link>.
             </p>
 
-            {summary && <TierTable summary={summary} />}
+            {summary && <TierTable summary={summary} open={(subject, year) => { setF({ ...f, subject, year: String(year), tier: "" }); setTimeout(() => document.getElementById("questions")?.scrollIntoView({ behavior: "smooth" }), 50); }} />}
 
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-black tracking-tight">Questions</h2>
+            <div id="questions" className="mt-10 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-black tracking-tight">{f.subject && f.year ? `${subName(f.subject, "en")} · Year ${f.year} bank` : "Questions"}</h2>
               <div className="flex gap-2">
                 <button className="p-btn-ghost" onClick={() => setImporting(true)}>⬆ Import CSV</button>
-                <button className="p-btn !bg-black hover:!bg-gray-800" onClick={() => setEdit({ ...blank })}>+ Add question</button>
+                <button className="p-btn !bg-black hover:!bg-gray-800" onClick={() => setEdit({ ...blank, subject: f.subject || blank.subject, year: Number(f.year) || blank.year, tier: f.tier || blank.tier })}>+ Add question</button>
               </div>
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-4">
-              <select className="p-input" aria-label="Standard" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })}><option value="">All Standards</option>{[1, 2, 3, 4, 5, 6].map((y) => <option key={y} value={y}>Standard {y}</option>)}</select>
-              <select className="p-input" aria-label="Subject" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}><option value="">All subjects</option>{SUBJECT_IDS.map((s) => <option key={s} value={s}>{subName(s, "en")}</option>)}</select>
+              <select className="p-input" aria-label="Year" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })}><option value="">All years</option>{(summary?.years || []).map((y) => <option key={y} value={y}>Year {y}</option>)}</select>
+              <select className="p-input" aria-label="Subject" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}><option value="">All subjects</option>{(summary?.subjects || SUBJECT_IDS).map((s) => <option key={s} value={s}>{subName(s, "en")}</option>)}</select>
               <select className="p-input" aria-label="Tier" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })}><option value="">All tiers</option>{TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
               <input className="p-input" placeholder="Search…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
             </div>
@@ -84,7 +85,7 @@ export default function QuestionBankAdmin() {
             <div className="mt-2 overflow-x-auto border-t border-gray-200">
               {rows && rows.length === 0 ? <p className="py-8 text-center text-gray-400">No questions match.</p> : (
                 <table className="w-full">
-                  <thead><tr><th className="p-th">Std</th><th className="p-th">Subject</th><th className="p-th">Question</th><th className="p-th">Type</th><th className="p-th">Tier</th><th className="p-th">On</th><th className="p-th"></th></tr></thead>
+                  <thead><tr><th className="p-th">Year</th><th className="p-th">Subject</th><th className="p-th">Question</th><th className="p-th">Type</th><th className="p-th">Tier</th><th className="p-th">On</th><th className="p-th"></th></tr></thead>
                   <tbody>{(rows || []).slice(0, 300).map((q) => (
                     <tr key={q.id} className={`border-t border-gray-100 ${q.enabled ? "" : "opacity-50"}`}>
                       <td className="p-td">{q.year}</td>
@@ -113,25 +114,27 @@ export default function QuestionBankAdmin() {
   );
 }
 
-/** How full each tier is, per subject, for every Standard. A cell reads "questions in tier (incl. lower tiers) / limit". */
-function TierTable({ summary }: { summary: Summary }) {
+/** One cell per bank (subject × school year): what each tier gets from it. Click a cell to open that bank. */
+function TierTable({ summary, open }: { summary: Summary; open: (subject: string, year: number) => void }) {
   const cell = (sub: string, year: number) => summary.rows.find((r) => r.subject === sub && r.year === year)!;
   return (
     <section className="mt-10">
-      <h2 className="text-2xl font-black tracking-tight">What each tier gets</h2>
-      <p className="mt-1 text-sm text-gray-500">Active questions available to each tier, per subject and Standard (a tier includes the tiers below it).</p>
+      <h2 className="text-2xl font-black tracking-tight">Banks by subject and school year</h2>
+      <p className="mt-1 text-sm text-gray-500">Each cell is a separate bank. Numbers show how many active questions each tier gets from it (a tier includes the tiers below it). Click a bank to manage its questions.</p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr><th className="p-th">Subject</th>{[1, 2, 3, 4, 5, 6].map((y) => <th key={y} className="p-th text-center">Std {y}</th>)}</tr></thead>
-          <tbody>{SUBJECT_IDS.map((s) => (
+          <thead><tr><th className="p-th">Subject</th>{summary.years.map((y) => <th key={y} className="p-th text-center">Year {y}</th>)}</tr></thead>
+          <tbody>{summary.subjects.map((s) => (
             <tr key={s} className="border-t border-gray-100">
               <td className="p-td whitespace-nowrap font-semibold">{subName(s, "en")}</td>
-              {[1, 2, 3, 4, 5, 6].map((y) => {
+              {summary.years.map((y) => {
                 const c = cell(s, y);
                 const n = { normal: c.normal, premium: c.normal + c.premium, pro: c.normal + c.premium + c.pro } as Record<string, number>;
                 return (
-                  <td key={y} className="p-td text-center tabular-nums">
-                    {TIERS.map((t) => <div key={t.id} className="whitespace-nowrap text-xs"><span className="text-gray-400">{t.name}</span> {Math.min(n[t.id], t.limit)}<span className="text-gray-300">/{t.limit}</span></div>)}
+                  <td key={y} className="p-1 text-center tabular-nums">
+                    <button onClick={() => open(s, y)} aria-label={`${subName(s, "en")} Year ${y} bank`} className="w-full rounded-lg px-2 py-1.5 hover:bg-gray-100">
+                      {TIERS.map((t) => <div key={t.id} className="whitespace-nowrap text-xs"><span className="text-gray-400">{t.name}</span> {Math.min(n[t.id], t.limit)}<span className="text-gray-300">/{t.limit}</span></div>)}
+                    </button>
                   </td>
                 );
               })}
@@ -168,7 +171,7 @@ function EditQuestion({ q, onClose, onDone }: { q: any; onClose: () => void; onD
       <form onSubmit={submit} className="space-y-3">
         <h3 className="text-lg font-bold">{q.id ? "Edit question" : "Add question"}</h3>
         <div className="grid gap-2 sm:grid-cols-5">
-          <label className="text-sm font-semibold">Standard<select className="p-input mt-1" value={f.year} onChange={set("year")}>{[1, 2, 3, 4, 5, 6].map((y) => <option key={y}>{y}</option>)}</select></label>
+          <label className="text-sm font-semibold">Year<select className="p-input mt-1" value={f.year} onChange={set("year")}>{SCHOOL_YEARS.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="text-sm font-semibold">Subject<select className="p-input mt-1" value={f.subject} onChange={set("subject")} disabled={!!q.id}>{SUBJECT_IDS.map((s) => <option key={s} value={s}>{subName(s, "en")}</option>)}</select></label>
           <label className="text-sm font-semibold">Type<select className="p-input mt-1" value={f.type} onChange={set("type")}><option value="mcq">MCQ</option><option value="tf">True/False</option><option value="fill">Fill blank</option><option value="match">Matching</option></select></label>
           <label className="text-sm font-semibold">Difficulty<select className="p-input mt-1" value={f.difficulty} onChange={set("difficulty")}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>

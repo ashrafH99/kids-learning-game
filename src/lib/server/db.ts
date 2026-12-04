@@ -2,7 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import type { DB } from "../types";
+import type { DB, Question } from "../types";
 import { loadSeedQuestions, loadVocab } from "./content";
 import { SHOP_ITEMS } from "../shopCatalog";
 import postgres from "postgres";
@@ -37,6 +37,7 @@ function emptyDb(): DB {
     students: [],
     settings: [],
     questions: [],
+    questionsRev: 0,
     shopItems: [],
     inventory: [],
     coinTx: [],
@@ -54,11 +55,18 @@ function emptyDb(): DB {
 }
 
 /** Merge content files into the DB without overwriting parent edits. */
+/** Mark the Question Bank as changed (call after any change to db.questions). */
+export function touchQuestions(db: DB) {
+  db.questionsRev = (db.questionsRev || 0) + 1;
+}
+
 function syncSeeds(db: DB) {
+  db.questionsRev ??= 0;
   const existing = new Set(db.questions.map((q) => q.id));
   const deleted = new Set(db.deletedSeedIds);
+  let changed = false;
   for (const q of loadSeedQuestions()) {
-    if (!existing.has(q.id) && !deleted.has(q.id)) db.questions.push(q);
+    if (!existing.has(q.id) && !deleted.has(q.id)) { db.questions.push(q); changed = true; }
   }
   const itemIds = new Set(db.shopItems.map((i) => i.id));
   for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
@@ -66,7 +74,12 @@ function syncSeeds(db: DB) {
   // The Question Bank is now managed only by the Super Admin. Questions that families
   // wrote earlier move into the shared bank switched OFF, so the owner can review them
   // before any child sees them (nothing is deleted, nothing is shown to other families).
-  for (const q of db.questions) if (q.ownerId) { q.ownerId = null; q.enabled = false; q.tier ??= "normal"; }
+  db.questions = db.questions.map((q) => {
+    if (!q.ownerId && q.tier) return q;
+    changed = true;
+    return q.ownerId ? { ...q, ownerId: null, enabled: false, tier: q.tier || "normal" } : { ...q, tier: "normal" as const };
+  });
+  if (changed) touchQuestions(db);
 }
 
 const PG_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
@@ -106,13 +119,18 @@ export function read<T>(fn: (db: DB) => T): T {
 /** Atomic, synchronous transaction. Throwing rolls back (in-memory snapshot). */
 export function tx<T>(fn: (db: DB) => T): T {
   const db = load();
-  const snapshot = JSON.stringify(db);
+  // The Question Bank can hold tens of thousands of questions, so it is not serialised
+  // for every transaction: question objects are never changed in place (changes replace
+  // them), so keeping the old array of references is enough to roll back.
+  const { questions, ...rest } = db;
+  const snapshot = JSON.stringify(rest);
+  const questionsBefore = questions.slice();
   try {
     const result = fn(db);
     persist(db);
     return result;
   } catch (e) {
-    g.__eduquestDb = JSON.parse(snapshot);
+    g.__eduquestDb = { ...JSON.parse(snapshot), questions: questionsBefore };
     throw e;
   }
 }
@@ -131,8 +149,32 @@ export const storageInfo = { mode: (PG_URL ? "postgres" : "local") as "postgres"
  * of serverless instances are fully serialised (same guarantees as local
  * mode). Only collections whose content changed are written back, and only
  * rows whose version changed are re-downloaded into the instance cache.
+ *
+ * The Question Bank has its own table, `eduquest_questions`: one row per
+ * question with subject, year and tier as indexed columns, so every bank
+ * (one subject in one school year) and every tier can be queried on its own
+ * and only the questions that change are written. The `questionsRev` row in
+ * eduquest_store tells other instances when to reload questions.
  * ------------------------------------------------------------------ */
-type PgState = { sql: postgres.Sql; ready?: Promise<unknown>; versions: Record<string, number>; saved: Record<string, string> };
+const SCHEMA = [
+  `create table if not exists eduquest_store (key text primary key, version bigint not null, data jsonb not null, updated_at timestamptz not null default now())`,
+  `create table if not exists eduquest_questions (
+     id text primary key,
+     subject text not null,
+     year smallint not null check (year >= 1),
+     tier text not null default 'normal' check (tier in ('normal', 'premium', 'pro')),
+     enabled boolean not null default true,
+     position bigint not null,
+     data jsonb not null,
+     updated_at timestamptz not null default now()
+   )`,
+  `create index if not exists eduquest_questions_bank_idx on eduquest_questions (subject, year, tier, position)`,
+];
+type PgState = {
+  sql: postgres.Sql; ready?: Promise<unknown>; versions: Record<string, number>; saved: Record<string, string>;
+  /** Last saved JSON of each question, and the order position of each, as stored in eduquest_questions. */
+  savedQ: Map<string, string>; pos: Map<string, number>; maxPos: number;
+};
 type G2 = typeof globalThis & { __eduquestPg?: PgState };
 const g2 = globalThis as G2;
 const LOCK_ID = 727274001;
@@ -155,10 +197,10 @@ function pg(): PgState {
     // prepare:false keeps it compatible with transaction-mode poolers (Supabase :6543, Neon pooler)
     const { url, ssl } = pgTarget(PG_URL);
     const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 20, connect_timeout: 15, ssl, onnotice: () => {} });
-    g2.__eduquestPg = { sql, versions: {}, saved: {} };
+    g2.__eduquestPg = { sql, versions: {}, saved: {}, savedQ: new Map(), pos: new Map(), maxPos: 0 };
   }
   const st = g2.__eduquestPg;
-  st.ready ??= st.sql`create table if not exists eduquest_store (key text primary key, version bigint not null, data jsonb not null, updated_at timestamptz not null default now())`
+  st.ready ??= (async () => { for (const q of SCHEMA) await st.sql.unsafe(q); })()
     .catch((e) => { st.ready = undefined; throw e; });
   return st;
 }
@@ -178,7 +220,8 @@ export async function withStore<T>(fn: () => Promise<T>): Promise<T> {
       const cold = !g.__eduquestDb;
       const stale = rows.map((r) => r.key).filter((k) => cold || st.versions[k] !== remote[k]);
       const db: DB = cold ? emptyDb() : g.__eduquestDb!;
-      if (cold) { st.versions = {}; st.saved = {}; }
+      if (cold) { st.versions = {}; st.saved = {}; st.savedQ = new Map(); st.pos = new Map(); st.maxPos = 0; }
+      const legacyBlob = stale.includes("questions"); // questions stored the old way (one JSON row)
       if (stale.length) {
         const fresh = await t<{ key: string; data: unknown }[]>`select key, data from eduquest_store where key in ${t(stale)}`;
         for (const r of fresh) {
@@ -187,13 +230,27 @@ export async function withStore<T>(fn: () => Promise<T>): Promise<T> {
           st.saved[r.key] = JSON.stringify(r.data);
         }
       }
+      if (legacyBlob) {
+        // One-time move from the old single JSON row into eduquest_questions (written below).
+        await t`delete from eduquest_store where key = 'questions'`;
+        delete st.saved.questions; delete st.versions.questions;
+        touchQuestions(db);
+      } else if (cold || stale.includes("questionsRev")) {
+        const qs = await t<{ id: string; position: string; data: Question }[]>`select id, position, data from eduquest_questions order by position`;
+        db.questions = qs.map((r) => r.data);
+        st.savedQ = new Map(qs.map((r) => [r.id, JSON.stringify(r.data)]));
+        st.pos = new Map(qs.map((r) => [r.id, Number(r.position)]));
+        st.maxPos = qs.reduce((m, r) => Math.max(m, Number(r.position)), 0);
+      }
       if (cold) syncSeeds(db);
       g.__eduquestDb = db;
 
       try { out = await fn(); } catch (e) { failed = e; } // keep committed in-memory changes (e.g. failed-login counters)
 
       const cur = g.__eduquestDb!; // tx() rollback may have swapped the object
+      if (JSON.stringify(cur.questionsRev) !== st.saved.questionsRev) await saveQuestions(t, st, cur.questions);
       for (const key of Object.keys(cur)) {
+        if (key === "questions") continue; // stored in eduquest_questions
         const json = JSON.stringify((cur as any)[key]);
         if (json === st.saved[key]) continue;
         const v = (remote[key] ?? 0) + 1;
@@ -210,3 +267,28 @@ export async function withStore<T>(fn: () => Promise<T>): Promise<T> {
   if (failed) throw failed;
   return out as T;
 }
+
+/** Write only the questions that were added, changed or deleted since the last save. */
+async function saveQuestions(t: postgres.TransactionSql, st: PgState, questions: Question[]) {
+  const seen = new Set<string>();
+  const rows: { id: string; subject: string; year: number; tier: string; enabled: boolean; position: number; data: Question }[] = [];
+  for (const q of questions) {
+    seen.add(q.id);
+    const json = JSON.stringify(q);
+    if (st.savedQ.get(q.id) === json) continue;
+    let position = st.pos.get(q.id);
+    if (position === undefined) { position = ++st.maxPos; st.pos.set(q.id, position); }
+    rows.push({ id: q.id, subject: q.subject, year: q.year, tier: q.tier || "normal", enabled: q.enabled, position, data: q });
+  }
+  const gone = [...st.savedQ.keys()].filter((id) => !seen.has(id));
+  for (let i = 0; i < rows.length; i += 500) {
+    const chunk = rows.slice(i, i + 500).map((r) => ({ ...r, data: t.json(r.data as any) }));
+    await t`insert into eduquest_questions ${t(chunk as any, "id", "subject", "year", "tier", "enabled", "position", "data")}
+            on conflict (id) do update set subject = excluded.subject, year = excluded.year, tier = excluded.tier,
+              enabled = excluded.enabled, position = excluded.position, data = excluded.data, updated_at = now()`;
+  }
+  for (let i = 0; i < gone.length; i += 1000) await t`delete from eduquest_questions where id in ${t(gone.slice(i, i + 1000))}`;
+  for (const r of rows) st.savedQ.set(r.id, JSON.stringify(r.data));
+  for (const id of gone) { st.savedQ.delete(id); st.pos.delete(id); }
+}
+
