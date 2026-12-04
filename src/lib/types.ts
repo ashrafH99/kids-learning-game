@@ -71,8 +71,6 @@ export interface Parent {
   ownerId?: string | null;
   /** Question Bank tier assigned by the Super Admin (main parent only; missing = "normal"). Children inherit it. */
   tier?: Tier;
-  /** School years the Super Admin allows this family's children to use. Missing/empty = each child's own year. */
-  allowedYears?: number[] | null;
   /** Filled in by requireParent(): the account actually logged in, and whether it is the main parent. */
   loginId?: string;
   isOwner?: boolean;
@@ -94,7 +92,7 @@ export interface Student {
   pinFails: number;
   lockedUntil: string | null;
   /** Per-child Question Bank access set by the Super Admin. Missing fields are inherited from the parent. */
-  accessOverride?: { tier?: Tier | null; years?: number[] | null };
+  accessOverride?: { tier?: Tier | null };
 }
 
 export interface RewardValues {

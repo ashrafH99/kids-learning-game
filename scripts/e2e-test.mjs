@@ -449,42 +449,41 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "normal" } });
   ok(await home() === 50, "owner can move a family back down at any time");
 
-  // ----- School-year access + per-child overrides -----
+  // ----- Tier per family + per-child tier override. The school year is the parent's choice (child profile). -----
   for (const [who, c] of [["parent", parent], ["child", ainaAgain]]) {
-    const x = await c(`/admin/students/${ainaRow.id}/access`, { method: "PATCH", body: { tier: "pro" } }), y = await c(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { years: [1] } });
-    ok(x.status === 401 && y.status === 401, `${who} cannot change school-year access or child overrides`);
+    const x = await c(`/admin/students/${ainaRow.id}/access`, { method: "PATCH", body: { tier: "pro" } });
+    ok(x.status === 401, `${who} cannot change a child's tier`);
   }
-  r = await owner(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { tier: "pro", years: [1] } });
-  ok(r.status === 200 && r.data.tier === "pro" && r.data.years.join() === "1", "owner assigns family A: Pro tier for Year 1");
+  r = await owner(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { years: [1] } });
+  ok(r.status === 404, "the owner has no school-year control any more (route removed)");
+  r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "pro" } });
+  ok(r.status === 200 && r.data.tier === "pro" && !("years" in r.data), "owner assigns family A: Pro tier");
   const famA = async () => (await owner("/admin/stats")).data.families.find((f) => f.id === fa.id);
   let A = await famA();
   const aina2 = A.children.find((c) => c.name.startsWith("Aina")), adam2 = A.children.find((c) => c.name.startsWith("Adam"));
   const enabledA = (await parent("/parent/settings")).data.enabledSubjects.length;
-  ok(aina2.access.tier === "pro" && aina2.access.years.join() === "1" && aina2.access.perSubject === 500 && aina2.access.entitled === enabledA * 500 && aina2.access.available === enabledA * 500, `Pro Year 1 = ${enabledA} subjects × 500 = ${aina2.access.entitled} questions, all of them in the bank (500 PER subject, not shared)`);
-  ok(adam2.access.tier === "pro" && adam2.access.years.join() === "1" && adam2.access.from.years === "parent", "every child of the parent inherits the tier and year (Adam too)");
+  ok(!("years" in A) && !("years" in aina2.access), "admin data has no school-year selection");
+  ok(aina2.access.tier === "pro" && aina2.access.perSubject === 500 && aina2.access.entitled === enabledA * 500 && aina2.access.available === enabledA * 500, `Pro = ${enabledA} subjects × 500 = ${aina2.access.entitled} questions for the child's year, all in the bank (500 PER subject)`);
+  ok(adam2.access.tier === "pro" && adam2.access.from.tier === "parent", "every child of the parent inherits the tier (Adam too)");
   r = await ainaAgain("/student/home");
-  ok(r.data.access.mainYear === 1 && r.data.access.years.join() === "1" && r.data.subjects.every((x) => x.total === 500), `child home shows the Year 1 banks: 500 questions in each subject`);
-  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", year: 3 } });
-  ok(r.status === 403, "child cannot practise a school year that was not assigned (backend 403)");
-  r = await ainaAgain("/student/topics?subject=mt&year=3");
-  ok(r.status === 403, "topics of a non-assigned year are refused too");
+  ok(r.data.access.mainYear === 3 && r.data.subjects.every((x) => x.total === 500), "the child plays her own year (Year 3, set by the parent): 500 questions in each subject");
+  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", year: 5 } });
+  ok(r.status === 403, "a child cannot practise a year above her own (backend 403)");
   r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "bm" } });
-  const y1q = sessionQids(r.data.id);
-  ok(r.status === 200 && db().questions.filter((q) => y1q.includes(q.id)).every((q) => q.year === 1 && q.subject === "bm"), "child plays Year 1 questions");
-  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: "normal", years: [5] } });
-  ok(r.status === 200, "owner sets an override for one child (Adam: Normal, Year 5)");
+  const y3q = sessionQids(r.data.id);
+  ok(r.status === 200 && db().questions.filter((q) => y3q.includes(q.id)).every((q) => q.year === 3 && q.subject === "bm"), "child plays Year 3 questions");
+  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: "normal" } });
+  ok(r.status === 200, "owner sets a tier override for one child (Adam: Normal)");
   A = await famA();
   const adam3 = A.children.find((c) => c.id === adam2.id), aina3 = A.children.find((c) => c.id === aina2.id);
-  ok(adam3.access.tier === "normal" && adam3.access.years.join() === "5" && adam3.access.from.tier === "child" && adam3.access.entitled === enabledA * 50, "the override applies to that child only");
-  ok(aina3.access.tier === "pro" && aina3.access.years.join() === "1", "siblings keep the parent's access");
-  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { years: [7] } });
-  ok(r.status === 400, "years outside Year 1–6 refused");
-  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: null, years: null } });
+  ok(adam3.access.tier === "normal" && adam3.access.from.tier === "child" && adam3.access.entitled === enabledA * 50, "the override applies to that child only");
+  ok(aina3.access.tier === "pro", "siblings keep the parent's tier");
+  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: "gold" } });
+  ok(r.status === 400, "unknown tier refused for a child");
+  r = await owner(`/admin/students/${adam2.id}/access`, { method: "PATCH", body: { tier: null } });
   A = await famA();
-  ok(A.children.find((c) => c.id === adam2.id).access.from.years === "parent" && !A.children.find((c) => c.id === adam2.id).override, "removing the override makes the child inherit again");
-  r = await owner(`/admin/parents/${fa.id}/access`, { method: "PATCH", body: { tier: "normal", years: null } });
-  r = await ainaAgain("/student/home");
-  ok(r.data.access.years.includes(3) && r.data.access.mainYear === 3, "'Each child's own year' restores the child's registered year");
+  ok(A.children.find((c) => c.id === adam2.id).access.from.tier === "parent" && !A.children.find((c) => c.id === adam2.id).override, "removing the override makes the child inherit again");
+  r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "normal" } });
   r = await owner(`/admin/questions/${proQ}`, { method: "DELETE" });
   r = await owner("/admin/questions?subject=mt&year=3&tier=pro");
   ok(r.status === 200 && !r.data.some((q) => q.id === proQ), "owner deletes a question");

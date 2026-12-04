@@ -139,8 +139,7 @@ const routes: Record<string, Handler> = {
   "GET /admin/stats": async () => { await requireAdmin(); return read((db) => ownerStats(db)); },
   // Question Bank + tiers: Super Admin only (parents and children have no route to these).
   "PATCH /admin/parents/:id/tier": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setFamilyTier(db, params.id, body.tier)); },
-  "PATCH /admin/parents/:id/access": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setFamilyAccess(db, params.id, body)); },
-  "PATCH /admin/students/:id/access": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setChildAccess(db, params.id, body)); },
+  "PATCH /admin/students/:id/access": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setChildTier(db, params.id, body.tier ?? null)); },
   "GET /admin/questions": async ({ url }) => {
     await requireAdmin();
     const year = Number(url.searchParams.get("year")) || undefined;

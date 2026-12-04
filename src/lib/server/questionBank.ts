@@ -4,7 +4,7 @@ import { SCHOOL_YEARS, SUBJECT_IDS } from "../subjects";
 import { newId, touchQuestions } from "./db";
 import { HttpError } from "./auth";
 import { buildQuestion } from "./content";
-import { TIERS, TIER_LIMIT, bank, cleanYears, isTier, tierRank, tierSlice } from "./family";
+import { TIERS, TIER_LIMIT, bank, isTier, tierRank, tierSlice } from "./family";
 
 /**
  * Question Bank management — SUPER ADMIN ONLY.
@@ -186,49 +186,25 @@ export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
   return { added, skipped, errors: errors.slice(0, 50), errorCount: errors.length };
 }
 
-function yearsInput(v: unknown): number[] | null {
-  if (v === null || (Array.isArray(v) && v.length === 0)) return null;
-  const ys = cleanYears(v);
-  if (!ys || (Array.isArray(v) && ys.length !== new Set(v.map(Number)).size)) throw new HttpError(400, `Years must be school years ${SCHOOL_YEARS[0]}–${SCHOOL_YEARS[SCHOOL_YEARS.length - 1]}`);
-  return ys;
-}
-
 function mainParent(db: DB, parentId: string) {
   const p = db.parents.find((x) => x.id === parentId);
   if (!p) throw new HttpError(404, "Parent not found");
   return p.ownerId ? db.parents.find((x) => x.id === p.ownerId) || p : p;
 }
 
-/**
- * Assign a family's Question Bank access: tier and allowed school years
- * (years: null/[] = each child's own year). Co-parents and children inherit it.
- */
-export function setFamilyAccess(db: DB, parentId: string, b: { tier?: unknown; years?: unknown }) {
-  const main = mainParent(db, parentId);
-  if (b.tier !== undefined) {
-    if (!isTier(b.tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
-    main.tier = b.tier;
-  }
-  if (b.years !== undefined) main.allowedYears = yearsInput(b.years);
-  return { id: main.id, name: main.name, tier: main.tier || "normal", years: main.allowedYears || null };
-}
-
-/** Kept for older clients: tier only. */
+/** Super Admin assigns a family's tier (all children inherit it). The school year is set by the parent on each child. */
 export function setFamilyTier(db: DB, parentId: string, tier: unknown) {
   if (!isTier(tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
-  return setFamilyAccess(db, parentId, { tier });
+  const main = mainParent(db, parentId);
+  main.tier = tier;
+  return { id: main.id, name: main.name, tier: main.tier };
 }
 
-/** Per-child override (null = inherit from the parent) for tier and/or years. */
-export function setChildAccess(db: DB, studentId: string, b: { tier?: unknown; years?: unknown }) {
+/** Per-child tier override (null = same as the parent). */
+export function setChildTier(db: DB, studentId: string, tier: unknown) {
   const s = db.students.find((x) => x.id === studentId);
   if (!s) throw new HttpError(404, "Child not found");
-  const ov = { ...(s.accessOverride || {}) };
-  if (b.tier !== undefined) {
-    if (b.tier !== null && !isTier(b.tier)) throw new HttpError(400, "Tier must be normal, premium, pro or null (inherit)");
-    ov.tier = b.tier as Tier | null;
-  }
-  if (b.years !== undefined) ov.years = yearsInput(b.years);
-  s.accessOverride = ov.tier || ov.years ? { tier: ov.tier || null, years: ov.years || null } : undefined;
+  if (tier !== null && !isTier(tier)) throw new HttpError(400, "Tier must be normal, premium, pro or null");
+  s.accessOverride = tier ? { tier } : undefined;
   return { id: s.id, override: s.accessOverride || null };
 }

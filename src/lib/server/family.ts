@@ -75,11 +75,6 @@ export function activeQuestions(db: DB, familyId: string, filter?: { subject?: s
 }
 
 /** Sorted, de-duplicated school years; null when the list is missing or empty. */
-export function cleanYears(v: unknown): number[] | null {
-  if (!Array.isArray(v)) return null;
-  const ys = [...new Set(v.map(Number))].filter((y) => SCHOOL_YEARS.includes(y)).sort((a, b) => a - b);
-  return ys.length ? ys : null;
-}
 
 export type ChildAccess = {
   tier: Tier;
@@ -88,28 +83,21 @@ export type ChildAccess = {
   /** The year used for exams, challenges, games, home and progress. */
   mainYear: number;
   perSubject: number;
-  from: { tier: "parent" | "child"; years: "own" | "parent" | "child" };
+  from: { tier: "parent" | "child" };
 };
 
 /**
- * The Question Bank access of one child. Resolution order for each part:
- * the child's own override (set by the Super Admin) → the parent's assignment → defaults
- * (Normal tier; the child's own school year, plus lower years if the parent allows revision).
+ * The Question Bank access of one child.
+ * Tier: the child's own override (set by the Super Admin) → the parent's tier → Normal.
+ * School year: always the child's own year, which the parent sets on the child's
+ * profile (plus lower years for revision if the parent allows it in Settings).
  */
 export function childAccess(db: DB, student: Student): ChildAccess {
   const parent = db.parents.find((p) => p.id === student.parentId);
-  const ov = student.accessOverride || {};
-  const tier: Tier = (isTier(ov.tier) && ov.tier) || parent?.tier || "normal";
-  const childYears = cleanYears(ov.years), parentYears = cleanYears(parent?.allowedYears);
-  let years: number[], from: ChildAccess["from"]["years"];
-  if (childYears) { years = childYears; from = "child"; }
-  else if (parentYears) { years = parentYears; from = "parent"; }
-  else {
-    from = "own";
-    years = getSettings(db, student.parentId).allowLowerYearPractice ? SCHOOL_YEARS.filter((y) => y <= student.year) : [student.year];
-  }
-  const mainYear = years.includes(student.year) ? student.year : years.filter((y) => y <= student.year).pop() ?? years[0];
-  return { tier, years, mainYear, perSubject: TIER_LIMIT[tier], from: { tier: isTier(ov.tier) ? "child" : "parent", years: from } };
+  const ovTier = student.accessOverride?.tier;
+  const tier: Tier = (isTier(ovTier) && ovTier) || parent?.tier || "normal";
+  const years = getSettings(db, student.parentId).allowLowerYearPractice ? SCHOOL_YEARS.filter((y) => y <= student.year) : [student.year];
+  return { tier, years, mainYear: student.year, perSubject: TIER_LIMIT[tier], from: { tier: isTier(ovTier) ? "child" : "parent" } };
 }
 
 /** Questions a child may be served: their tier, one or more allowed years. Every subject+year bank is limited separately. */

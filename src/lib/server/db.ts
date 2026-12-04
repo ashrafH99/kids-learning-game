@@ -73,6 +73,13 @@ function syncSeeds(db: DB) {
     return q.ownerId ? { ...q, ownerId: null, enabled: false, tier: q.tier || "normal" } : { ...q, tier: "normal" as const };
   });
   if (topUpBanks(db)) changed = true;
+  // School years are no longer chosen by the Super Admin: every child uses the year the
+  // parent set on the child's profile. Drop year settings saved by the earlier admin screen.
+  for (const p of db.parents as any[]) if ("allowedYears" in p) delete p.allowedYears;
+  for (const st of db.students) {
+    const ov = st.accessOverride as any;
+    if (ov && "years" in ov) st.accessOverride = ov.tier ? { tier: ov.tier } : undefined;
+  }
   const itemIds = new Set(db.shopItems.map((i) => i.id));
   for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
   db.vocab = loadVocab();
