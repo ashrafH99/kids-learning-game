@@ -47,6 +47,7 @@ function emptyDb(): DB {
     questClaims: [],
     vocab: [],
     deletedSeedIds: [],
+    signupLog: [],
   };
 }
 
@@ -60,6 +61,9 @@ function syncSeeds(db: DB) {
   const itemIds = new Set(db.shopItems.map((i) => i.id));
   for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
   db.vocab = loadVocab();
+  // Questions added before families were separated belong to the first family.
+  const firstFamily = db.parents.find((p) => !p.ownerId)?.id;
+  if (firstFamily) for (const q of db.questions) if (q.source !== "seed" && !q.ownerId) q.ownerId = firstFamily;
 }
 
 const PG_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";

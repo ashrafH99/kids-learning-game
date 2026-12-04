@@ -6,6 +6,8 @@ import { useLang } from "@/lib/client/i18n";
 import Avatar from "@/components/Avatar";
 import ExamReview from "@/components/parent/ExamReview";
 import ActivityTable from "@/components/parent/ActivityTable";
+import ChildForm from "@/components/parent/ChildForm";
+import { useRouter } from "next/navigation";
 import { Bar, Empty, Modal, Stat, dt, mins, subName } from "@/components/parent/ui";
 import { SUBJECTS } from "@/lib/subjects";
 
@@ -16,6 +18,7 @@ export default function ChildPage({ params }: { params: Promise<{ id: string }> 
   const [tab, setTab] = useState("progress");
   const [review, setReview] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
+  const router = useRouter();
   const load = () => api(`/parent/students/${id}`).then(setD);
   useEffect(() => { load(); }, [id]);
   if (!d) return <p>…</p>;
@@ -29,9 +32,9 @@ export default function ChildPage({ params }: { params: Promise<{ id: string }> 
         <div className="rounded-lg bg-indigo-50"><Avatar config={c.avatar} size={80} /></div>
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{c.fullName} {!c.active && <span className="rounded bg-slate-200 px-2 text-sm">{L("Tidak aktif", "Inactive")}</span>}</h1>
-          <p className="text-sm text-slate-500">@{c.username} · {L("Tahun", "Year")} {c.year} · Lv {c.level} · {c.xp} XP · 🔥 {c.streak.current} ({L("terbaik", "best")} {c.streak.best})</p>
+          <p className="text-sm text-slate-500">{L("Tahun", "Standard")} {c.year} · Lv {c.level} · {c.xp} XP · 🔥 {c.streak.current} ({L("terbaik", "best")} {c.streak.best})</p>
         </div>
-        <button className="p-btn-ghost" onClick={() => setEdit(true)}>✏️ {L("Urus profil / PIN", "Manage profile / PIN")}</button>
+        <button className="p-btn-ghost" onClick={() => setEdit(true)}>✏️ {L("Edit profil / PIN", "Edit profile / PIN")}</button>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Stat label={L("Syiling", "Coins")} value={c.coins} />
@@ -116,7 +119,7 @@ export default function ChildPage({ params }: { params: Promise<{ id: string }> 
       {tab === "rewards" && <Rewards d={d} id={id} reload={load} />}
 
       {review && <ExamReview id={review} onClose={() => setReview(null)} />}
-      {edit && <EditChild c={c} onClose={() => setEdit(false)} onDone={() => { setEdit(false); load(); }} />}
+      {edit && <ChildForm child={c} onClose={() => setEdit(false)} onDone={() => { setEdit(false); load(); }} onRemoved={() => router.replace("/parent")} />}
     </div>
   );
 }
@@ -170,25 +173,3 @@ function Rewards({ d, id, reload }: { d: any; id: string; reload: () => void }) 
   );
 }
 
-function EditChild({ c, onClose, onDone }: { c: any; onClose: () => void; onDone: () => void }) {
-  const { L } = useLang();
-  const [f, setF] = useState({ fullName: c.fullName, year: c.year, pin: "", active: c.active });
-  const [err, setErr] = useState("");
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    try { await api(`/parent/students/${c.id}`, { method: "PATCH", body: f }); onDone(); } catch (e: any) { setErr(e.message); }
-  }
-  return (
-    <Modal onClose={onClose}>
-      <form onSubmit={submit} className="space-y-3">
-        <h3 className="text-lg font-bold">{L("Urus profil", "Manage profile")}</h3>
-        <label className="block text-sm font-semibold">{L("Nama penuh", "Full name")}<input className="p-input mt-1" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} /></label>
-        <label className="block text-sm font-semibold">{L("Tahun sekolah", "School year")}<select className="p-input mt-1" value={f.year} onChange={(e) => setF({ ...f, year: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6].map((y) => <option key={y} value={y}>{y}</option>)}</select></label>
-        <label className="block text-sm font-semibold">{L("PIN baharu (kosongkan jika tidak tukar)", "New PIN (leave blank to keep)")}<input className="p-input mt-1" inputMode="numeric" maxLength={4} value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value.replace(/\D/g, "") })} /></label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> {L("Akaun aktif (boleh log masuk)", "Account active (can log in)")}</label>
-        {err && <p className="rounded bg-rose-50 p-2 text-sm text-rose-700">{err}</p>}
-        <div className="flex justify-end gap-2"><button type="button" className="p-btn-ghost" onClick={onClose}>{L("Batal", "Cancel")}</button><button className="p-btn">{L("Simpan", "Save")}</button></div>
-      </form>
-    </Modal>
-  );
-}

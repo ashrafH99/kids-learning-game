@@ -2,7 +2,7 @@
 import { SUBJECTS } from "@/lib/subjects";
 
 export const subName = (id: string, lang: string) => (id === "all" ? (lang === "ms" ? "Semua subjek" : "All subjects") : SUBJECTS[id as keyof typeof SUBJECTS]?.[lang === "ms" ? "ms" : "en"] ?? id);
-export const mins = (sec: number) => (sec >= 3600 ? `${Math.floor(sec / 3600)}j ${Math.round((sec % 3600) / 60)}m` : `${Math.round(sec / 60)}m`);
+export const mins = (sec: number) => (sec > 0 && sec < 60 ? "<1m" : sec >= 3600 ? `${Math.floor(sec / 3600)}j ${Math.round((sec % 3600) / 60)}m` : `${Math.round(sec / 60)}m`);
 export const dt = (s: string | null) => (s ? new Date(s).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" }) : "-");
 
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {

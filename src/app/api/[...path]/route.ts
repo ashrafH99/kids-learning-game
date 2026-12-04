@@ -10,7 +10,7 @@ import { getSettings } from "@/lib/server/economy";
 
 export const dynamic = "force-dynamic";
 
-type Ctx = { params: Record<string, string>; body: any; url: URL };
+type Ctx = { params: Record<string, string>; body: any; url: URL; ip: string };
 type Handler = (c: Ctx) => Promise<unknown> | unknown;
 
 const FAMILY_COOKIE = "eq_family";
@@ -28,29 +28,11 @@ const routes: Record<string, Handler> = {
   // ---------- auth ----------
   "GET /auth/status": async () => {
     const auth = await getAuth();
-    return { needsSetup: read((db) => db.parents.length === 0), auth, storage: storageInfo.mode, setupCodeRequired: !!process.env.EDUQUEST_SETUP_CODE || !!process.env.VERCEL };
+    return { needsSetup: read((db) => db.parents.length === 0), signupOpen: true, auth, storage: storageInfo.mode, setupCodeRequired: !!process.env.EDUQUEST_SETUP_CODE };
   },
-  "POST /auth/setup": async ({ body }) => {
-    // On a public URL anyone could claim the parent account first, so a setup code is mandatory there.
-    if (process.env.VERCEL && !process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Set the EDUQUEST_SETUP_CODE environment variable in Vercel, redeploy, then enter that code here.");
-    if (process.env.EDUQUEST_SETUP_CODE && body.setupCode !== process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Invalid setup code");
-    const name = String(body.name || "").trim();
-    const email = String(body.email || "").trim().toLowerCase();
-    const password = String(body.password || "");
-    if (name.length < 2) throw new HttpError(400, "Name is required");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "Valid email is required");
-    if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
-    const id = tx((db) => {
-      if (db.parents.length) throw new HttpError(403, "Setup already completed");
-      const p = { id: newId("p_"), name, email, passwordHash: hashSecret(password), createdAt: new Date().toISOString(), failedLogins: 0, lockedUntil: null };
-      db.parents.push(p);
-      getSettings(db, p.id);
-      return p.id;
-    });
-    await setSession("parent", id);
-    await rememberFamily(id);
-    return { ok: true };
-  },
+  // Parent registration (open to any parent). /auth/setup kept as an alias for older clients.
+  "POST /auth/signup": (c) => signup(c),
+  "POST /auth/setup": (c) => signup(c),
   "POST /auth/parent": async ({ body }) => {
     const email = String(body.email || "").trim().toLowerCase();
     const res = tx((db) => {
@@ -71,18 +53,30 @@ const routes: Record<string, Handler> = {
     return { ok: true };
   },
   "GET /auth/family": async () => {
-    // Children's first names/avatars are only shown on devices where a parent has logged in.
-    const raw = (await cookies()).get(FAMILY_COOKIE)?.value;
-    if (!raw) return { students: [] };
-    const [pid, sig] = raw.split(".");
-    if (!pid || sig !== familySig(pid)) return { students: [] };
-    return { students: read((db) => db.students.filter((s) => s.parentId === pid && s.active).map((s) => ({ username: s.username, name: s.fullName.split(" ")[0], avatar: s.avatar, year: s.year }))) };
+    // Child profiles are only listed on devices where a parent of that family has logged in.
+    const pid = await deviceFamily();
+    if (!pid) return { linked: false, students: [] };
+    return {
+      linked: true,
+      students: read((db) => db.students.filter((s) => s.parentId === pid && s.active)
+        .map((s) => ({ id: s.id, username: s.username, name: s.fullName.split(" ")[0], avatar: s.avatar, year: s.year }))),
+    };
+  },
+  "POST /auth/forget-device": async () => {
+    (await cookies()).delete(FAMILY_COOKIE);
+    return { ok: true };
   },
   "POST /auth/student": async ({ body }) => {
+    const studentId = String(body.studentId || "");
     const username = String(body.username || "").trim().toLowerCase();
     const pin = String(body.pin || "");
+    // Profile + PIN login only works for the family linked to this device.
+    const family = studentId ? await deviceFamily() : null;
+    if (studentId && !family) throw new HttpError(401, "This device is not linked to a family. A parent must log in on this device first.", "device_not_linked");
     const res = tx((db) => {
-      const s = db.students.find((x) => x.username === username && x.active);
+      const s = studentId
+        ? db.students.find((x) => x.id === studentId && x.parentId === family && x.active)
+        : db.students.find((x) => x.username === username && x.active);
       if (!s) return { ok: false as const };
       if (s.lockedUntil && new Date(s.lockedUntil).getTime() > Date.now()) throw new HttpError(429, lockMsg(s.lockedUntil));
       if (!/^\d{4}$/.test(pin) || !verifySecret(pin, s.pinHash)) {
@@ -93,7 +87,7 @@ const routes: Record<string, Handler> = {
       s.pinFails = 0; s.lockedUntil = null;
       return { ok: true as const, id: s.id };
     });
-    if (!res.ok) throw new HttpError(401, "Wrong username or PIN");
+    if (!res.ok) throw new HttpError(401, "Wrong PIN");
     await setSession("student", res.id);
     return { ok: true };
   },
@@ -124,6 +118,7 @@ const routes: Record<string, Handler> = {
   "GET /parent/overview": async () => { const p = await requireParent(); return read((db) => P.overview(db, p)); },
   "POST /parent/students": async ({ body }) => { const p = await requireParent(); return tx((db) => P.createStudent(db, p, body)); },
   "PATCH /parent/students/:id": async ({ params, body }) => { const p = await requireParent(); return tx((db) => P.updateStudent(db, p, params.id, body)); },
+  "DELETE /parent/students/:id": async ({ params, url }) => { const p = await requireParent(); return tx((db) => P.deleteStudent(db, p, params.id, url.searchParams.get("confirm") || "")); },
   "GET /parent/students/:id": async ({ params }) => { const p = await requireParent(); return read((db) => P.childAnalytics(db, p, params.id)); },
   "POST /parent/students/:id/coins": async ({ params, body }) => { const p = await requireParent(); return tx((db) => P.adjustCoins(db, p, params.id, body)); },
   "GET /parent/exams": async () => { const p = await requireParent(); return read((db) => P.allExams(db, p)); },
@@ -181,16 +176,16 @@ const routes: Record<string, Handler> = {
   "GET /parent/settings": async () => { const p = await requireParent(); return tx((db) => getSettings(db, p.id)); },
   "PATCH /parent/settings": async ({ body }) => { const p = await requireParent(); return tx((db) => P.updateSettings(db, p, body)); },
   "GET /parent/questions": async ({ url }) => {
-    await requireParent();
+    const p = await requireParent();
     const year = Number(url.searchParams.get("year")) || undefined;
-    return read((db) => P.listQuestions(db, { year, subject: url.searchParams.get("subject") || undefined, q: url.searchParams.get("q") || undefined }));
+    return read((db) => P.listQuestions(db, p, { year, subject: url.searchParams.get("subject") || undefined, q: url.searchParams.get("q") || undefined }));
   },
-  "POST /parent/questions": async ({ body }) => { await requireParent(); return tx((db) => P.createQuestion(db, body)); },
-  "PATCH /parent/questions/:id": async ({ params, body }) => { await requireParent(); return tx((db) => P.updateQuestion(db, params.id, body)); },
-  "DELETE /parent/questions/:id": async ({ params }) => { await requireParent(); tx((db) => P.deleteQuestion(db, params.id)); return { ok: true }; },
-  "POST /parent/questions/import": async ({ body }) => { await requireParent(); return tx((db) => P.importCsv(db, String(body.csv || ""))); },
-  "GET /parent/shop": async () => { await requireParent(); return read((db) => db.shopItems); },
-  "PATCH /parent/shop/:id": async ({ params, body }) => { await requireParent(); return tx((db) => P.updateShopItem(db, params.id, body)); },
+  "POST /parent/questions": async ({ body }) => { const p = await requireParent(); return tx((db) => P.createQuestion(db, p, body)); },
+  "PATCH /parent/questions/:id": async ({ params, body }) => { const p = await requireParent(); return tx((db) => P.updateQuestion(db, p, params.id, body)); },
+  "DELETE /parent/questions/:id": async ({ params }) => { const p = await requireParent(); tx((db) => P.deleteQuestion(db, p, params.id)); return { ok: true }; },
+  "POST /parent/questions/import": async ({ body }) => { const p = await requireParent(); return tx((db) => P.importCsv(db, p, String(body.csv || ""))); },
+  "GET /parent/shop": async () => { const p = await requireParent(); return read((db) => P.shopForParent(db, p)); },
+  "PATCH /parent/shop/:id": async ({ params, body }) => { const p = await requireParent(); return tx((db) => P.updateShopItem(db, p, params.id, body)); },
   "GET /parent/reports": async ({ url }) => {
     const p = await requireParent();
     return read((db) => P.report(db, p, url.searchParams.get("type") || "weekly", url.searchParams.get("student") || undefined));
@@ -201,6 +196,42 @@ function me(db: Parameters<Parameters<typeof tx>[0]>[0], id: string) {
   const s = db.students.find((x) => x.id === id);
   if (!s) throw new HttpError(401, "Student login required");
   return s;
+}
+
+async function signup({ body, ip }: Ctx) {
+  if (process.env.EDUQUEST_SETUP_CODE && body.setupCode !== process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Invalid sign-up code");
+  const name = String(body.name || "").trim();
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = String(body.password || "");
+  if (name.length < 2 || name.length > 60) throw new HttpError(400, "Name is required");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) throw new HttpError(400, "Valid email is required");
+  if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
+  if (password.length > 200) throw new HttpError(400, "Password is too long");
+  const ipHash = crypto.createHash("sha256").update(ip + read((db) => db.secret)).digest("base64url").slice(0, 16);
+  const id = tx((db) => {
+    const hourAgo = Date.now() - 3600_000;
+    db.signupLog = (db.signupLog || []).filter((x) => new Date(x.at).getTime() > Date.now() - 86400_000);
+    if (db.signupLog.filter((x) => x.ip === ipHash && new Date(x.at).getTime() > hourAgo).length >= 5) throw new HttpError(429, "Too many sign-ups from this network. Try again in an hour.");
+    if (db.parents.some((x) => x.email === email)) throw new HttpError(409, "An account with this email already exists. Please log in.", "email_taken");
+    const p = { id: newId("p_"), name, email, passwordHash: hashSecret(password), createdAt: new Date().toISOString(), failedLogins: 0, lockedUntil: null };
+    db.parents.push(p);
+    db.signupLog.push({ ip: ipHash, at: new Date().toISOString() });
+    getSettings(db, p.id);
+    return p.id;
+  });
+  await setSession("parent", id);
+  await rememberFamily(id);
+  return { ok: true };
+}
+
+async function deviceFamily(): Promise<string | null> {
+  const raw = (await cookies()).get(FAMILY_COOKIE)?.value;
+  if (!raw) return null;
+  const [pid, sig] = raw.split(".");
+  if (!pid || !sig) return null;
+  const expected = familySig(pid);
+  if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  return read((db) => db.parents.some((p) => p.id === pid && !p.ownerId)) ? pid : null;
 }
 
 async function rememberFamily(parentId: string) {
@@ -240,12 +271,18 @@ async function handle(req: NextRequest) {
       if (text.length > 2_000_000) throw new HttpError(413, "Request too large");
       body = text ? JSON.parse(text) : {};
     }
-    const data = await withStore(() => Promise.resolve(m.h({ params: m.params, body, url })));
+    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+    const data = await withStore(() => Promise.resolve(m.h({ params: m.params, body, url, ip })));
     return NextResponse.json(data ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof HttpError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status });
     if (e instanceof SyntaxError) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     console.error(e);
+    const msg = e instanceof Error ? e.message : String(e);
+    const code = (e as any)?.code as string | undefined;
+    if (msg.startsWith("No database configured")) return NextResponse.json({ error: msg, code: "no_database" }, { status: 503 });
+    if (storageInfo.mode === "postgres" && (code && /^(ECONN|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|28|3D|08|CONNECT_TIMEOUT|57P)/.test(code) || /password authentication|getaddrinfo|connect|SSL|Tenant or user not found/i.test(msg)))
+      return NextResponse.json({ error: `Cannot connect to the database. Check DATABASE_URL in Vercel. (${code || msg.slice(0, 120)})`, code: "db_unreachable" }, { status: 503 });
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

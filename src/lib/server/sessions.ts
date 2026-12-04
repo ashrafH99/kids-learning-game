@@ -5,6 +5,7 @@ import { XP, myDate, levelInfo } from "../game";
 import { newId } from "./db";
 import { HttpError } from "./auth";
 import { awardCoins, awardXp, checkAchievements, getSettings, touchStreak } from "./economy";
+import { activeQuestions } from "./family";
 
 // ---------- helpers ----------
 function shuffle<T>(arr: T[]): T[] {
@@ -167,7 +168,8 @@ export function startSession(db: DB, student: Student, p: StartParams) {
   if (subject !== "all" && (!SUBJECT_IDS.includes(subject) || !enabled.includes(subject))) throw new HttpError(403, "Subject is disabled");
 
   // Only questions from ONE school year, enabled subjects, enabled questions.
-  let pool = db.questions.filter((q) => q.enabled && q.year === year && enabled.includes(q.subject) && (subject === "all" || q.subject === subject));
+  const familyPool = activeQuestions(db, student.parentId);
+  let pool = familyPool.filter((q) => q.year === year && enabled.includes(q.subject) && (subject === "all" || q.subject === subject));
   let kind = mode as string;
   let count = 10;
   let time: number | null = null;
@@ -215,7 +217,7 @@ export function startSession(db: DB, student: Student, p: StartParams) {
       });
     } else if (game === "science") {
       if (!enabled.includes("sn")) throw new HttpError(403, "Subject is disabled");
-      pool = db.questions.filter((q) => q.enabled && q.year === year && q.subject === "sn");
+      pool = familyPool.filter((q) => q.year === year && q.subject === "sn");
       count = 10; time = 150;
     } else if (game === "tf_speed") {
       pool = pool.filter((q) => q.type === "tf");

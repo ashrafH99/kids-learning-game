@@ -44,6 +44,7 @@ export default function Reports() {
       <div className="p-card flex flex-wrap items-end gap-2">
         <label className="text-sm font-semibold">{L("Jenis laporan", "Report type")}
           <select className="p-input mt-1" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="daily">{L("Kemajuan harian (hari ini)", "Daily progress (today)")}</option>
             <option value="weekly">{L("Kemajuan mingguan", "Weekly progress")}</option>
             <option value="monthly">{L("Kemajuan bulanan", "Monthly progress")}</option>
             <option value="exams">{L("Laporan peperiksaan", "Examination report")}</option>

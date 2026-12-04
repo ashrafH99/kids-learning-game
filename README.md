@@ -3,7 +3,7 @@
 
 A family-only, gamified learning RPG for Malaysian primary school children (KSSR Year 1–6), with a parent monitoring dashboard. Bahasa Melayu is the default interface language, with a one-tap switch to English.
 
-> Built for **one family**. There is no public registration, no chat, no ads, no real-money purchases and no public leaderboard.
+> Every family is private: parents only ever see their own children. There is no chat, no ads, no real-money purchases and no public leaderboard (the leaderboard is siblings-only).
 
 ---
 
@@ -29,12 +29,13 @@ To use it from tablets and phones on your home Wi-Fi, open `http://<your-compute
 
 For development with hot reload, use `npm run dev`.
 
-### First steps
-1. **Parent sign up:** on a new site, the home page and the parent login page show a green **Sign up as parent** button (`/setup`). This works once; after that the family is locked and nobody else can sign up.
-2. **Overview → Add child**: give each child a name, username, 4-digit PIN and school year.
-3. On each child's device, **log in once as the parent**. That device then shows the children's names and avatars on the student login screen. Other devices require typing the username.
-4. Children log in with their username and PIN. Children never sign up themselves; the parent creates their accounts.
-5. **Second parent (optional):** the main parent opens **Settings → Parents**, enters the other parent's name, email and a temporary password. They log in, see the same children, and can change their password under **Settings → Change my password**.
+### How accounts work
+1. **Parent signs up** (home page → *Sign up free*, or `/setup`) with name, email and password. Any parent can register; every family's data is private.
+2. **Parent adds children** (*Overview → Add child*): child's name, school level (Standard 1–6), avatar (character, skin tone, hairstyle, hair colour), and a **4-digit PIN typed twice**. Siblings must have different PINs. Edit a child, reset a PIN, deactivate or **remove** a child (removal deletes all of that child's progress; you type the child's name to confirm) from the child's page → *Edit profile / PIN*.
+3. **Link each family device once:** log in as the parent on the tablet/phone/computer the children use. From then on, opening the game shows **“Who's playing?”** with each child's avatar, name and level.
+4. **Child taps their profile → enters their PIN → plays.** No email, no password, no username. 5 wrong PINs lock that profile for 5 minutes. A child's PIN only works for their own profile and only on a device linked to their family.
+5. **Second parent (optional):** *Settings → Parents* adds another parent login that sees the same children. *Settings → Change my password* for every parent.
+6. Shared device that isn't yours? *“Not your family's device? Unlink”* at the bottom of the profile screen removes the link.
 
 ---
 
@@ -52,9 +53,8 @@ Vercel can't keep files between requests, so on Vercel the app stores its data i
    |---|---|
    | `DATABASE_URL` | the connection string from step 1 (skip if Neon added it) |
    | `EDUQUEST_SECRET` | a long random string, e.g. output of `openssl rand -hex 32` |
-   | `EDUQUEST_SETUP_CODE` | a code only you know, asked once when creating the parent account |
-
-4. **Deploy**, open the site, go to **/setup**, enter your setup code and create the parent account. The table `eduquest_store` is created automatically on first request.
+   
+4. **Deploy**, open the site and press **Sign up free**. The table `eduquest_store` is created automatically on first request.
 
 No Supabase API keys are needed: the app talks to Postgres only from the server, so nothing secret ever reaches the browser.
 
@@ -74,7 +74,7 @@ No Supabase API keys are needed: the app talks to Postgres only from the server,
 | Sessions | Signed, HttpOnly cookies (HMAC-SHA256); `Secure` automatically on Vercel |
 | Marking | Server-side only. Students never receive answer keys, and exams reveal nothing until submitted |
 | Coins | Server-side ledger with idempotency keys, a daily limit, once-per-question-per-day payouts and no negative balances |
-| Isolation | Every student query is scoped to the logged-in student. Parents only see their own children |
+| Isolation | Every student query is scoped to the logged-in student. Every parent query is scoped to that parent's family: children, reports, settings, shop prices and the family's own questions. Sample questions are shared read-only; editing one creates a family copy |
 
 `supabase/schema.sql` is an optional, fully normalised schema with Row Level Security for a future move to Supabase tables and APIs (see [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md)); it is **not required** for Vercel.
 
@@ -83,7 +83,7 @@ No Supabase API keys are needed: the app talks to Postgres only from the server,
 |---|---|
 | `DATABASE_URL` (or `POSTGRES_URL`) | Use Postgres storage. Required on Vercel |
 | `EDUQUEST_SECRET` | Cookie-signing secret (default: random, stored in the database) |
-| `EDUQUEST_SETUP_CODE` | Code required to create the parent account. Required on Vercel |
+| `EDUQUEST_SETUP_CODE` | Optional. If set, parents must enter this code to sign up (invite-only site) |
 | `EDUQUEST_DATA_DIR` | Local mode: where to store the database (default `./data`) |
 | `EDUQUEST_SECURE_COOKIES=1` | Local mode: mark cookies `Secure` when serving over HTTPS |
 
@@ -154,7 +154,7 @@ BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 
 To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
-The E2E script covers your 16-step family journey plus security checks: 71 assertions. These include no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, PIN lockout and CSV import. Use an empty data dir for each run.
+The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 105 assertions. These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, PIN lockout and CSV import. Use an empty data dir for each run.
 
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.

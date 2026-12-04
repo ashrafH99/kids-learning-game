@@ -1,10 +1,12 @@
 import "server-only";
-import type { DB, Parent, Question, Session, Settings, Student, SubjectId } from "../types";
+import type { AvatarConfig, DB, Parent, Question, Session, Settings, Student, SubjectId } from "../types";
 import { SUBJECT_IDS } from "../subjects";
 import { CATEGORIES } from "../shopCatalog";
 import { levelInfo, myDate } from "../game";
 import { newId } from "./db";
-import { HttpError, hashSecret } from "./auth";
+import { HttpError, hashSecret, verifySecret } from "./auth";
+import { familyQuestionList, familyShopItems, activeQuestions } from "./family";
+import { BASES, HAIR_COLORS, SKIN_TONES, SHOP_ITEMS } from "../shopCatalog";
 import { getSettings, parentAdjust, studentStats } from "./economy";
 import { defaultAvatar, publicStudent, ownedItemIds } from "./student";
 import { sessionResult } from "./sessions";
@@ -18,43 +20,94 @@ export function ownChild(db: DB, parent: Parent, studentId: string): Student {
 
 const USERNAME = /^[a-zA-Z0-9_]{2,20}$/;
 const PIN = /^\d{4}$/;
+const STARTER_HAIR = SHOP_ITEMS.filter((i) => i.starter && i.slot === "hair").map((i) => i.id);
+const STARTER_BOTTOM = SHOP_ITEMS.filter((i) => i.starter && i.slot === "bottom").map((i) => i.id);
 
-export function createStudent(db: DB, parent: Parent, b: { fullName?: string; username?: string; pin?: string; year?: number }) {
+/** Look chosen by the parent: character type, skin, hair colour and a starter hairstyle. */
+function avatarFrom(base: AvatarConfig, a: any): AvatarConfig {
+  if (!a || typeof a !== "object") return base;
+  const next = { ...base };
+  if (a.base !== undefined) { if (!BASES.some((b) => b.id === a.base)) throw new HttpError(400, "Invalid avatar"); next.base = a.base; }
+  if (a.skin !== undefined) { if (!Number.isInteger(a.skin) || a.skin < 0 || a.skin >= SKIN_TONES.length) throw new HttpError(400, "Invalid avatar"); next.skin = a.skin; }
+  if (a.hairColor !== undefined) { if (!HAIR_COLORS.includes(a.hairColor)) throw new HttpError(400, "Invalid avatar"); next.hairColor = a.hairColor; }
+  if (a.hair !== undefined) { if (a.hair !== null && !STARTER_HAIR.includes(a.hair)) throw new HttpError(400, "Invalid avatar"); next.hair = a.hair; }
+  // Only starter outfits can be chosen here (bought items stay the child's choice in the game).
+  if (a.bottom !== undefined && STARTER_BOTTOM.includes(a.bottom) && (!next.bottom || STARTER_BOTTOM.includes(next.bottom))) next.bottom = a.bottom;
+  return next;
+}
+
+/** PINs must differ between siblings, so a child can't open a sibling's profile with their own PIN. */
+function assertPinUnique(db: DB, parent: Parent, pin: string, exceptId?: string) {
+  const clash = db.students.some((x) => x.parentId === parent.id && x.id !== exceptId && verifySecret(pin, x.pinHash));
+  if (clash) throw new HttpError(409, "Another child in your family already uses this PIN. Please choose a different PIN.", "pin_taken");
+}
+
+function checkPin(pin: unknown, confirm: unknown) {
+  if (!PIN.test(String(pin || ""))) throw new HttpError(400, "PIN must be exactly 4 digits");
+  if (confirm !== undefined && String(confirm) !== String(pin)) throw new HttpError(400, "PINs do not match", "pin_mismatch");
+}
+
+export function createStudent(db: DB, parent: Parent, b: { fullName?: string; username?: string; pin?: string; pinConfirm?: string; year?: number; avatar?: Partial<AvatarConfig> }) {
   const fullName = (b.fullName || "").trim();
-  const username = (b.username || "").trim().toLowerCase();
-  if (fullName.length < 2 || fullName.length > 60) throw new HttpError(400, "Full name is required (2–60 characters)");
-  if (!USERNAME.test(username)) throw new HttpError(400, "Username: 2–20 letters/numbers, no spaces");
-  if (db.students.some((s) => s.username === username)) throw new HttpError(409, "Username already used");
-  if (!PIN.test(b.pin || "")) throw new HttpError(400, "PIN must be exactly 4 digits");
+  if (fullName.length < 2 || fullName.length > 60) throw new HttpError(400, "Child's name is required (2–60 characters)");
+  // Children log in by choosing their profile + PIN. A username is optional (kept for older clients).
+  let username = (b.username || "").trim().toLowerCase();
+  if (username) {
+    if (!USERNAME.test(username)) throw new HttpError(400, "Username: 2–20 letters/numbers, no spaces");
+    if (db.students.some((s) => s.username === username)) throw new HttpError(409, "Username already used");
+  } else {
+    do username = "u_" + newId().slice(0, 10); while (db.students.some((s) => s.username === username));
+  }
+  checkPin(b.pin, b.pinConfirm);
   const year = Number(b.year);
-  if (!(year >= 1 && year <= 6)) throw new HttpError(400, "School year must be 1–6");
+  if (!(year >= 1 && year <= 6)) throw new HttpError(400, "School level must be Standard 1–6");
+  if (db.students.filter((s) => s.parentId === parent.id).length >= 12) throw new HttpError(400, "Maximum 12 children per family");
+  assertPinUnique(db, parent, b.pin!);
   const count = db.students.filter((s) => s.parentId === parent.id).length;
   const s: Student = {
-    id: newId("st_"), parentId: parent.id, fullName, username, pinHash: hashSecret(b.pin!), year, avatar: defaultAvatar(count),
+    id: newId("st_"), parentId: parent.id, fullName, username, pinHash: hashSecret(b.pin!), year, avatar: avatarFrom(defaultAvatar(count), b.avatar),
     xp: 0, coins: 0, streak: { current: 0, best: 0, lastDate: null }, active: true, createdAt: new Date().toISOString(), pinFails: 0, lockedUntil: null,
   };
   db.students.push(s);
   return publicStudent(s);
 }
 
-export function updateStudent(db: DB, parent: Parent, id: string, b: { fullName?: string; year?: number; pin?: string; active?: boolean }) {
+export function updateStudent(db: DB, parent: Parent, id: string, b: { fullName?: string; year?: number; pin?: string; pinConfirm?: string; active?: boolean; avatar?: Partial<AvatarConfig> }) {
   const s = ownChild(db, parent, id);
   if (b.fullName !== undefined) {
-    if (b.fullName.trim().length < 2) throw new HttpError(400, "Invalid name");
+    if (b.fullName.trim().length < 2 || b.fullName.trim().length > 60) throw new HttpError(400, "Invalid name");
     s.fullName = b.fullName.trim();
   }
   if (b.year !== undefined) {
-    if (!(b.year >= 1 && b.year <= 6)) throw new HttpError(400, "Invalid year");
+    if (!(b.year >= 1 && b.year <= 6)) throw new HttpError(400, "Invalid school level");
     s.year = b.year;
   }
   if (b.pin !== undefined && b.pin !== "") {
-    if (!PIN.test(b.pin)) throw new HttpError(400, "PIN must be exactly 4 digits");
+    checkPin(b.pin, b.pinConfirm);
+    assertPinUnique(db, parent, b.pin, s.id);
     s.pinHash = hashSecret(b.pin);
     s.pinFails = 0;
     s.lockedUntil = null;
   }
+  if (b.avatar !== undefined) s.avatar = avatarFrom(s.avatar, b.avatar);
   if (b.active !== undefined) s.active = !!b.active;
   return publicStudent(s);
+}
+
+/** Permanently remove a child and all of their learning data. */
+export function deleteStudent(db: DB, parent: Parent, id: string, confirmName: string) {
+  const s = ownChild(db, parent, id);
+  if (confirmName.trim().toLowerCase() !== s.fullName.trim().toLowerCase()) throw new HttpError(400, "Type the child's full name to confirm removal", "confirm_name");
+  const keep = <T extends { studentId: string }>(arr: T[]) => arr.filter((x) => x.studentId !== id);
+  db.students = db.students.filter((x) => x.id !== id);
+  db.sessions = keep(db.sessions);
+  db.attempts = keep(db.attempts);
+  db.coinTx = keep(db.coinTx);
+  db.xpTx = keep(db.xpTx);
+  db.inventory = keep(db.inventory);
+  db.achievements = keep(db.achievements);
+  db.questClaims = keep(db.questClaims);
+  return { ok: true };
 }
 
 function durationSec(s: Session) {
@@ -85,7 +138,7 @@ export function overview(db: DB, parent: Parent) {
   // Overall progress = distinct own-year questions mastered / own-year questions available.
   let mastered = 0, total = 0;
   for (const k of db.students.filter((s) => s.parentId === parent.id)) {
-    const bank = db.questions.filter((q) => q.enabled && q.year === k.year).length;
+    const bank = activeQuestions(db, parent.id).filter((q) => q.year === k.year).length;
     total += bank;
     mastered += new Set(db.attempts.filter((a) => a.studentId === k.id && a.correct && a.year === k.year && a.qid).map((a) => a.qid)).size;
   }
@@ -126,7 +179,8 @@ export function childAnalytics(db: DB, parent: Parent, id: string) {
   }
   const coinTx = db.coinTx.filter((t) => t.studentId === s.id);
   const owned = ownedItemIds(db, s);
-  const inv = db.inventory.filter((i) => i.studentId === s.id).map((i) => ({ ...i, item: db.shopItems.find((x) => x.id === i.itemId) }));
+  const shop = familyShopItems(db, parent.id);
+  const inv = db.inventory.filter((i) => i.studentId === s.id).map((i) => ({ ...i, item: shop.find((x) => x.id === i.itemId) }));
   return {
     child: childSummary(db, s),
     subjects, topics, weak, days,
@@ -224,8 +278,10 @@ export function updateSettings(db: DB, parent: Parent, b: Partial<Settings>) {
 }
 
 // ---------- Question bank ----------
-export function listQuestions(db: DB, f: { year?: number; subject?: string; q?: string }) {
-  return db.questions.filter((x) => (!f.year || x.year === f.year) && (!f.subject || x.subject === f.subject) && (!f.q || (x.question + " " + x.topic).toLowerCase().includes(f.q.toLowerCase())));
+export function listQuestions(db: DB, parent: Parent, f: { year?: number; subject?: string; q?: string }) {
+  return familyQuestionList(db, parent.id)
+    .filter((x) => (!f.year || x.year === f.year) && (!f.subject || x.subject === f.subject) && (!f.q || (x.question + " " + x.topic).toLowerCase().includes(f.q.toLowerCase())))
+    .map((x) => ({ ...x, shared: !x.ownerId }));
 }
 
 type QIn = Partial<Omit<Question, "options">> & { options?: string[] | string };
@@ -234,32 +290,65 @@ function fieldsFrom(b: QIn): string[] {
   return [String(b.year ?? ""), b.topic || "", b.subtopic || "", String(b.difficulty ?? 1), b.type || "mcq", b.question || "", opts, b.answer || "", b.explanation || ""];
 }
 
-export function createQuestion(db: DB, b: QIn) {
-  const q = buildQuestion(b.subject as SubjectId, fieldsFrom(b), "custom");
-  if (typeof q === "string") throw new HttpError(400, q);
-  if (b.lang === "en" || b.lang === "ms") q.lang = b.lang;
-  if (b.reference) { q.reference = b.reference; q.verified = !!b.verified; }
-  if (db.questions.some((x) => x.id === q.id)) throw new HttpError(409, "Duplicate question");
+/** Family-owned questions get their own ids, so two families can write the same question independently. */
+function ownQuestion(db: DB, parent: Parent, q: Question, source: Question["source"]): Question | null {
+  const dupe = db.questions.some((x) => x.ownerId === parent.id && x.subject === q.subject && x.year === q.year && x.question.trim().toLowerCase() === q.question.trim().toLowerCase());
+  if (dupe) return null;
+  return { ...q, id: newId("q_"), source, ownerId: parent.id };
+}
+
+export function createQuestion(db: DB, parent: Parent, b: QIn) {
+  const built = buildQuestion(b.subject as SubjectId, fieldsFrom(b), "custom");
+  if (typeof built === "string") throw new HttpError(400, built);
+  if (b.lang === "en" || b.lang === "ms") built.lang = b.lang;
+  if (b.reference) { built.reference = b.reference; built.verified = !!b.verified; }
+  const q = ownQuestion(db, parent, built, "custom");
+  if (!q) throw new HttpError(409, "Duplicate question");
   db.questions.push(q);
   return q;
 }
 
-export function updateQuestion(db: DB, id: string, b: QIn) {
-  const old = db.questions.find((x) => x.id === id);
-  if (!old) throw new HttpError(404, "Not found");
-  if (Object.keys(b).length === 1 && b.enabled !== undefined) { old.enabled = !!b.enabled; return old; }
+function familyQuestion(db: DB, parent: Parent, id: string) {
+  const q = db.questions.find((x) => x.id === id && (!x.ownerId || x.ownerId === parent.id));
+  if (!q) throw new HttpError(404, "Not found");
+  return q;
+}
+
+export function updateQuestion(db: DB, parent: Parent, id: string, b: QIn) {
+  const old = familyQuestion(db, parent, id);
+  const settings = getSettings(db, parent.id);
+  const onlyToggle = Object.keys(b).length === 1 && b.enabled !== undefined;
+  if (!old.ownerId) {
+    // Shared sample question: switching it off only affects this family; editing makes a family copy.
+    if (onlyToggle) {
+      settings.hiddenQuestionIds = settings.hiddenQuestionIds.filter((x) => x !== id);
+      if (!b.enabled) settings.hiddenQuestionIds.push(id);
+      return { ...old, enabled: !!b.enabled };
+    }
+    const merged = { ...old, ...b } as QIn;
+    const built = buildQuestion(merged.subject as SubjectId, fieldsFrom(merged), "custom");
+    if (typeof built === "string") throw new HttpError(400, built);
+    const copy: Question = { ...built, id: newId("q_"), source: "custom", ownerId: parent.id, enabled: b.enabled ?? true, lang: merged.lang || built.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified, updatedAt: new Date().toISOString() };
+    db.questions.push(copy);
+    if (!settings.hiddenQuestionIds.includes(id)) settings.hiddenQuestionIds.push(id);
+    return copy;
+  }
+  if (onlyToggle) { old.enabled = !!b.enabled; return old; }
   const merged = { ...old, ...b } as QIn;
   const q = buildQuestion(merged.subject as SubjectId, fieldsFrom(merged), old.source);
   if (typeof q === "string") throw new HttpError(400, q);
-  Object.assign(old, { ...q, id: old.id, enabled: b.enabled ?? old.enabled, lang: merged.lang || q.lang, reference: merged.reference || q.reference, verified: merged.verified ?? old.verified, updatedAt: new Date().toISOString() });
+  Object.assign(old, { ...q, id: old.id, ownerId: old.ownerId, enabled: b.enabled ?? old.enabled, lang: merged.lang || q.lang, reference: merged.reference || q.reference, verified: merged.verified ?? old.verified, updatedAt: new Date().toISOString() });
   return old;
 }
 
-export function deleteQuestion(db: DB, id: string) {
-  const i = db.questions.findIndex((x) => x.id === id);
-  if (i < 0) throw new HttpError(404, "Not found");
-  if (db.questions[i].source === "seed") db.deletedSeedIds.push(id);
-  db.questions.splice(i, 1);
+export function deleteQuestion(db: DB, parent: Parent, id: string) {
+  const q = familyQuestion(db, parent, id);
+  if (!q.ownerId) {
+    const settings = getSettings(db, parent.id);
+    if (!settings.hiddenQuestionIds.includes(id)) settings.hiddenQuestionIds.push(id);
+    return;
+  }
+  db.questions = db.questions.filter((x) => x.id !== id);
 }
 
 /** Minimal RFC-4180 CSV parser (quotes, escaped quotes, newlines in quotes). */
@@ -285,7 +374,7 @@ export function parseCsv(text: string): string[][] {
 
 export const CSV_HEADER = ["year", "subject", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"];
 
-export function importCsv(db: DB, text: string) {
+export function importCsv(db: DB, parent: Parent, text: string) {
   const rows = parseCsv(text);
   if (!rows.length) throw new HttpError(400, "Empty CSV");
   const header = rows[0].map((h) => h.trim().toLowerCase());
@@ -298,30 +387,39 @@ export function importCsv(db: DB, text: string) {
     const subject = col(r, "subject").trim().toLowerCase() as SubjectId;
     const q = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), col(r, "difficulty"), col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
     if (typeof q === "string") { errors.push(`Row ${i + 2}: ${q}`); return; }
-    if (db.questions.some((x) => x.id === q.id)) { skipped++; return; }
-    db.questions.push(q);
+    const own = ownQuestion(db, parent, q, "import");
+    if (!own) { skipped++; return; }
+    db.questions.push(own);
     added++;
   });
   return { added, skipped, errors: errors.slice(0, 50), errorCount: errors.length };
 }
 
-export function updateShopItem(db: DB, id: string, b: { price?: number; available?: boolean }) {
+export function updateShopItem(db: DB, parent: Parent, id: string, b: { price?: number; available?: boolean }) {
   const it = db.shopItems.find((x) => x.id === id);
   if (!it) throw new HttpError(404, "Not found");
+  const settings = getSettings(db, parent.id);
+  const ov = { ...(settings.shopOverrides[id] || {}) };
   if (b.price !== undefined) {
     const n = Number(b.price);
     if (!Number.isInteger(n) || n < 0 || n > 100000) throw new HttpError(400, "Invalid price");
     if (it.starter || it.unlockAchievement) throw new HttpError(400, "Price of starter/achievement items is fixed");
-    it.price = n;
+    ov.price = n;
   }
-  if (b.available !== undefined) it.available = !!b.available;
-  return it;
+  if (b.available !== undefined) ov.available = !!b.available;
+  settings.shopOverrides[id] = ov;
+  return { ...it, ...ov };
+}
+
+export function shopForParent(db: DB, parent: Parent) {
+  return familyShopItems(db, parent.id);
 }
 
 export function report(db: DB, parent: Parent, type: string, studentId?: string) {
   const kids = db.students.filter((s) => s.parentId === parent.id && (!studentId || s.id === studentId));
   const days = type === "monthly" ? 30 : 7;
-  const since = Date.now() - days * 86400000;
+  // Daily = since midnight Malaysia time (UTC+8).
+  const since = type === "daily" ? Date.parse(myDate() + "T00:00:00+08:00") : Date.now() - days * 86400000;
   if (type === "exams") return { title: "Examination Report", rows: examList(db, kids).map((e) => ({ Date: e.finishedAt?.slice(0, 16).replace("T", " "), Child: e.student, Year: e.year, Subject: e.subject, Marks: `${e.correct}/${e.total}`, Percentage: `${e.score}%`, Correct: e.correct, Incorrect: e.incorrect, "Time (min)": Math.round(e.durationSec / 60) })) };
   if (type === "subjects") {
     const rows: Record<string, string | number>[] = [];
@@ -350,5 +448,5 @@ export function report(db: DB, parent: Parent, type: string, studentId?: string)
       "Current streak": k.streak.current,
     };
   });
-  return { title: type === "monthly" ? "Monthly Progress Report (30 days)" : "Weekly Progress Report (7 days)", rows };
+  return { title: type === "monthly" ? "Monthly Progress Report (30 days)" : type === "daily" ? `Daily Progress Report (${myDate()})` : "Weekly Progress Report (7 days)", rows };
 }

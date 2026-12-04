@@ -22,6 +22,8 @@ export interface Question {
   enabled: boolean;
   source: "seed" | "custom" | "import";
   updatedAt: string;
+  /** null/undefined = shared sample question (seed); otherwise the family (main parent id) that owns it. */
+  ownerId?: string | null;
 }
 
 /** Question as sent to students: never contains the answer key. */
@@ -102,6 +104,10 @@ export interface Settings {
   rewards: RewardValues;
   disabledShopCategories: string[];
   allowLowerYearPractice: boolean;
+  /** Shared sample questions this family has switched off or replaced with its own copy. */
+  hiddenQuestionIds: string[];
+  /** This family's shop price / availability changes (the catalogue itself is shared). */
+  shopOverrides: Record<string, { price?: number; available?: boolean }>;
 }
 
 export type ItemSlot = "hair" | "top" | "bottom" | "shoes" | "hat" | "glasses" | "accessory" | "costume";
@@ -228,6 +234,8 @@ export interface DB {
   questClaims: QuestClaim[];
   vocab: VocabWord[];
   deletedSeedIds: string[];
+  /** Recent parent sign-ups (hashed IP), for rate limiting. */
+  signupLog: { ip: string; at: string }[];
 }
 
 export interface VocabWord {

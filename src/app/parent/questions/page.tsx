@@ -36,6 +36,7 @@ export default function Questions() {
         <div>
           <h1 className="text-2xl font-bold">{L("Bank Soalan", "Question Bank")}</h1>
           <p className="text-sm text-slate-500">{L("Semua soalan sampel ditanda ‘belum disahkan’ — rujukan DSKP perlu disemak oleh guru.", "All sample questions are flagged ‘unverified’ — DSKP references need teacher verification.")}</p>
+          <p className="text-xs text-slate-500">{L("Soalan sampel dikongsi oleh semua keluarga: mengedit akan mencipta salinan untuk keluarga anda; memadam/mematikan hanya menyembunyikannya untuk anak-anak anda. Soalan yang anda tambah adalah peribadi.", "Sample questions are shared by all families: editing one makes your family's own copy; deleting or switching off only hides it for your children. Questions you add are private to your family.")}</p>
         </div>
         <div className="flex gap-2">
           <button className="p-btn-ghost" onClick={() => setImporting(true)}>⬆ {L("Import CSV", "Import CSV")}</button>
@@ -53,7 +54,7 @@ export default function Questions() {
           <table className="w-full"><thead><tr><th className="p-th">{L("Tahun", "Yr")}</th><th className="p-th">{L("Subjek", "Subject")}</th><th className="p-th">{L("Topik", "Topic")}</th><th className="p-th">{L("Soalan", "Question")}</th><th className="p-th">{L("Jenis", "Type")}</th><th className="p-th">{L("Aras", "Diff")}</th><th className="p-th">{L("Rujukan", "Ref")}</th><th className="p-th">{L("Aktif", "On")}</th><th className="p-th"></th></tr></thead>
             <tbody>{rows.slice(0, 300).map((q) => (
               <tr key={q.id} className={`border-t border-slate-100 ${q.enabled ? "" : "opacity-50"}`}>
-                <td className="p-td">{q.year}</td><td className="p-td whitespace-nowrap">{subName(q.subject, lang)}</td><td className="p-td">{q.topic}<div className="text-xs text-slate-400">{q.subtopic}</div></td>
+                <td className="p-td">{q.year}</td><td className="p-td whitespace-nowrap">{subName(q.subject, lang)}</td><td className="p-td">{q.topic}<div className="text-xs text-slate-400">{q.subtopic}</div><span className={`mt-1 inline-block rounded px-1 text-[10px] font-semibold ${q.shared ? "bg-slate-100 text-slate-500" : "bg-indigo-100 text-indigo-700"}`}>{q.shared ? L("Sampel", "Sample") : L("Keluarga anda", "Your family")}</span></td>
                 <td className="p-td max-w-md">{q.question}<div className="text-xs text-emerald-700">✓ {q.type === "tf" ? q.answer : q.type === "match" ? q.options.join(", ") : q.answer.split("~").join(" / ")}</div></td>
                 <td className="p-td text-xs">{typeName[q.type]}</td><td className="p-td">{"⭐".repeat(q.difficulty)}</td>
                 <td className="p-td text-xs">{q.verified ? <span className="text-emerald-600">✔ {L("Disahkan", "Verified")}</span> : <span className="text-amber-600" title={q.reference}>⚠ {L("Belum disahkan", "Unverified")}</span>}</td>

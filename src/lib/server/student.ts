@@ -6,6 +6,7 @@ import { BASES, HAIR_COLORS, SKIN_TONES } from "../shopCatalog";
 import { HttpError } from "./auth";
 import { awardCoins, awardXp, checkAchievements, getSettings, spendCoins, earnedOn } from "./economy";
 import { summary } from "./sessions";
+import { activeQuestions, familyShopItem, familyShopItems } from "./family";
 
 export function ownedItemIds(db: DB, student: Student): Set<string> {
   const ids = new Set(db.shopItems.filter((i) => i.starter).map((i) => i.id));
@@ -48,7 +49,7 @@ export function claimQuest(db: DB, student: Student, questId: string) {
 export function studentHome(db: DB, student: Student) {
   const settings = getSettings(db, student.parentId);
   const mine = db.attempts.filter((a) => a.studentId === student.id);
-  const ownYear = db.questions.filter((q) => q.enabled && q.year === student.year && settings.enabledSubjects.includes(q.subject));
+  const ownYear = activeQuestions(db, student.parentId).filter((q) => q.year === student.year && settings.enabledSubjects.includes(q.subject));
   const subjects = settings.enabledSubjects.map((sub) => {
     const total = ownYear.filter((q) => q.subject === sub).length;
     const mastered = new Set(mine.filter((a) => a.correct && a.subject === sub && a.year === student.year && a.qid).map((a) => a.qid)).size;
@@ -83,7 +84,7 @@ export function publicStudent(s: Student) {
 
 export function topicsFor(db: DB, student: Student, year: number, subject: string) {
   const map = new Map<string, number>();
-  for (const q of db.questions) if (q.enabled && q.year === year && q.subject === subject) map.set(q.topic, (map.get(q.topic) || 0) + 1);
+  for (const q of activeQuestions(db, student.parentId)) if (q.year === year && q.subject === subject) map.set(q.topic, (map.get(q.topic) || 0) + 1);
   const mine = db.attempts.filter((a) => a.studentId === student.id && a.year === year && a.subject === subject);
   return [...map.entries()].map(([topic, count]) => {
     const att = mine.filter((a) => a.topic === topic);
@@ -97,7 +98,7 @@ export function shopView(db: DB, student: Student) {
   return {
     coins: student.coins,
     disabledCategories: settings.disabledShopCategories,
-    items: db.shopItems
+    items: familyShopItems(db, student.parentId)
       .filter((i) => i.available || owned.has(i.id))
       .map((i) => ({ ...i, owned: owned.has(i.id), purchasable: !i.starter && !i.unlockAchievement && i.available && !settings.disabledShopCategories.includes(i.category) })),
     avatar: student.avatar,
@@ -105,7 +106,7 @@ export function shopView(db: DB, student: Student) {
 }
 
 export function buyItem(db: DB, student: Student, itemId: string) {
-  const item = db.shopItems.find((i) => i.id === itemId);
+  const item = familyShopItem(db, student.parentId, itemId);
   if (!item || !item.available) throw new HttpError(404, "Item not available");
   const settings = getSettings(db, student.parentId);
   if (settings.disabledShopCategories.includes(item.category)) throw new HttpError(403, "Category disabled");

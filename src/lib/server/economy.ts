@@ -16,9 +16,13 @@ export function getSettings(db: DB, parentId: string): Settings {
       rewards: { ...DEFAULT_REWARDS },
       disabledShopCategories: [],
       allowLowerYearPractice: true,
+      hiddenQuestionIds: [],
+      shopOverrides: {},
     };
     db.settings.push(s);
   }
+  s.hiddenQuestionIds ??= [];
+  s.shopOverrides ??= {};
   return s;
 }
 

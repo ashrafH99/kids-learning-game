@@ -6,7 +6,8 @@ import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cart
 import { api } from "@/lib/client/api";
 import { useLang } from "@/lib/client/i18n";
 import Avatar from "@/components/Avatar";
-import { Empty, Modal, Stat, mins } from "@/components/parent/ui";
+import { Empty, Stat, mins } from "@/components/parent/ui";
+import ChildForm from "@/components/parent/ChildForm";
 
 function Overview() {
   const { L } = useLang();
@@ -45,7 +46,7 @@ function Overview() {
                 <div className="rounded-lg bg-indigo-50"><Avatar config={c.avatar} size={70} /></div>
                 <div className="min-w-0 flex-1 text-sm">
                   <div className="flex items-center gap-2"><span className="truncate text-base font-bold">{c.fullName}</span>{!c.active && <span className="rounded bg-slate-200 px-1 text-xs">{L("Tidak aktif", "Inactive")}</span>}</div>
-                  <div className="text-slate-500">@{c.username} · {L("Tahun", "Year")} {c.year} · Lv {c.level} · {c.xp} XP</div>
+                  <div className="text-slate-500">{L("Tahun", "Standard")} {c.year} · Lv {c.level} · {c.xp} XP</div>
                   <div className="mt-2 grid grid-cols-3 gap-1 text-center">
                     <div className="rounded bg-amber-50 p-1"><div className="font-bold">{c.coins}</div><div className="text-[10px] text-slate-500">{L("Syiling", "Coins")}</div></div>
                     <div className="rounded bg-emerald-50 p-1"><div className="font-bold">{c.correct}/{c.answered}</div><div className="text-[10px] text-slate-500">{L("Betul", "Correct")}</div></div>
@@ -71,38 +72,11 @@ function Overview() {
           </div>
         </>
       )}
-      {adding && <AddChild onClose={() => setAdding(false)} onDone={() => { setAdding(false); load(); }} />}
+      {adding && <ChildForm onClose={() => setAdding(false)} onDone={() => { setAdding(false); load(); }} />}
     </div>
   );
 }
 
-function AddChild({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const { L } = useLang();
-  const [f, setF] = useState({ fullName: "", username: "", pin: "", year: 1 });
-  const [err, setErr] = useState("");
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    try { await api("/parent/students", { body: f }); onDone(); } catch (e: any) { setErr(e.message); }
-  }
-  return (
-    <Modal onClose={onClose}>
-      <form onSubmit={submit} className="space-y-3">
-        <h3 className="text-lg font-bold">{L("Tambah akaun anak", "Add child account")}</h3>
-        <label className="block text-sm font-semibold">{L("Nama penuh", "Full name")}<input className="p-input mt-1" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} required /></label>
-        <label className="block text-sm font-semibold">{L("Nama pengguna (untuk log masuk)", "Username (for login)")}<input className="p-input mt-1" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, "") })} required placeholder="aina" /></label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-semibold">{L("PIN 4 digit", "4-digit PIN")}<input className="p-input mt-1 tracking-widest" inputMode="numeric" maxLength={4} pattern="\d{4}" value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value.replace(/\D/g, "") })} required /></label>
-          <label className="block text-sm font-semibold">{L("Tahun sekolah", "School year")}
-            <select className="p-input mt-1" value={f.year} onChange={(e) => setF({ ...f, year: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6].map((y) => <option key={y} value={y}>{L("Tahun", "Year")} {y}</option>)}</select>
-          </label>
-        </div>
-        <p className="text-xs text-slate-500">{L("PIN disimpan dalam bentuk hash yang selamat. Anda boleh menetapkan semula PIN pada bila-bila masa.", "PINs are stored securely hashed. You can reset a PIN at any time.")}</p>
-        {err && <p className="rounded bg-rose-50 p-2 text-sm text-rose-700">{err}</p>}
-        <div className="flex justify-end gap-2"><button type="button" className="p-btn-ghost" onClick={onClose}>{L("Batal", "Cancel")}</button><button className="p-btn">{L("Cipta", "Create")}</button></div>
-      </form>
-    </Modal>
-  );
-}
 
 export default function ParentHome() {
   return <Suspense fallback={<p>…</p>}><Overview /></Suspense>;

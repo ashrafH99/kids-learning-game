@@ -16,7 +16,9 @@ export default function Home() {
       setStatus(s);
       if (s.auth?.role === "student") router.replace("/play");
       else if (s.auth?.role === "parent") router.replace("/parent");
-    });
+      // Device already linked to a family with children: go straight to "Who's playing?"
+      else api("/auth/family").then((f) => { if (f.students?.length) router.replace("/student/login"); }).catch(() => {});
+    }).catch((e) => setStatus({ error: e.message }));
   }, [router]);
 
   return (
@@ -34,22 +36,21 @@ export default function Home() {
         <Avatar config={{ ...defaultLook(1), base: "cat", hat: "hat_cap" }} size={130} animate />
         <Avatar config={{ ...defaultLook(2), base: "robot", accessory: "acc_cape" }} size={110} animate />
       </div>
-      {status?.needsSetup && (
-        <Link href="/setup" className="mb-4 w-full max-w-2xl rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-center text-white shadow-lg transition hover:-translate-y-1">
-          <div className="text-2xl font-black">✨ {L("Mula di sini: Daftar akaun ibu bapa", "Start here: Parent sign up")}</div>
-          <div className="text-sm font-bold opacity-90">{L("Kemudian tambah akaun anak-anak anda", "Then add your children's accounts")}</div>
-        </Link>
-      )}
+      {status?.error && <p className="mb-4 w-full max-w-2xl rounded-2xl bg-rose-100 p-4 text-center font-bold text-rose-700">⚠️ {status.error}</p>}
+      <Link href="/setup" className="mb-4 w-full max-w-2xl rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-center text-white shadow-lg transition hover:-translate-y-1">
+        <div className="text-2xl font-black">✨ {L("Ibu bapa baharu? Daftar percuma", "New parent? Sign up free")}</div>
+        <div className="text-sm font-bold opacity-90">{L("Daftar → tambah anak → setiap anak log masuk dengan PIN sendiri", "Sign up → add your children → each child logs in with their own PIN")}</div>
+      </Link>
       <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
         <Link href="/student/login" className="card group flex flex-col items-center p-6 text-center transition hover:-translate-y-1">
           <div className="text-6xl transition group-hover:scale-110">🎒</div>
           <div className="mt-2 text-2xl font-black">{L("Saya Pelajar", "I'm a Student")}</div>
-          <div className="text-slate-500">{L("Log masuk dengan PIN 4 digit", "Log in with your 4-digit PIN")}</div>
+          <div className="text-slate-500">{L("Pilih profil & masukkan PIN", "Pick your profile & enter your PIN")}</div>
         </Link>
         <Link href="/parent/login" className="card group flex flex-col items-center p-6 text-center transition hover:-translate-y-1">
           <div className="text-6xl transition group-hover:scale-110">👨‍👩‍👧</div>
           <div className="mt-2 text-2xl font-black">{L("Ibu Bapa", "Parent")}</div>
-          <div className="text-slate-500">{L("Pantau kemajuan anak-anak", "Monitor your children's progress")}</div>
+          <div className="text-slate-500">{L("Log masuk & pantau kemajuan anak-anak", "Log in & monitor your children's progress")}</div>
         </Link>
       </div>
       {status && status.storage === "local" && (
