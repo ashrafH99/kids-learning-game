@@ -134,10 +134,24 @@ type G2 = typeof globalThis & { __eduquestPg?: PgState };
 const g2 = globalThis as G2;
 const LOCK_ID = 727274001;
 
+/**
+ * Vercel's Neon/Supabase integrations add URL options (sslmode, channel_binding,
+ * supa, pgbouncer...) that the driver would otherwise forward to the server as
+ * unknown settings. Keep the URL clean and use SSL for every non-local host.
+ */
+function pgTarget(raw: string): { url: string; ssl: false | "require" } {
+  const u = new URL(raw.replace(/^postgresql:/, "postgres:"));
+  const mode = u.searchParams.get("sslmode");
+  u.search = "";
+  const local = ["localhost", "127.0.0.1", "::1"].includes(u.hostname);
+  return { url: u.toString(), ssl: mode === "disable" || (local && !mode) ? false : "require" };
+}
+
 function pg(): PgState {
   if (!g2.__eduquestPg) {
     // prepare:false keeps it compatible with transaction-mode poolers (Supabase :6543, Neon pooler)
-    const sql = postgres(PG_URL, { max: 1, prepare: false, idle_timeout: 20, connect_timeout: 15, onnotice: () => {} });
+    const { url, ssl } = pgTarget(PG_URL);
+    const sql = postgres(url, { max: 1, prepare: false, idle_timeout: 20, connect_timeout: 15, ssl, onnotice: () => {} });
     g2.__eduquestPg = { sql, versions: {}, saved: {} };
   }
   const st = g2.__eduquestPg;
