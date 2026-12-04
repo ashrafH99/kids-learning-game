@@ -1,0 +1,75 @@
+# MATEMATIK — format: year|topic|subtopic|difficulty|type|question|options|answer|explanation
+# Sampel selaras KSSR. Rujukan DSKP perlu disahkan oleh guru.
+1|Nombor Bulat hingga 100|Nilai nombor|1|mcq|Nombor manakah paling besar?|45;54;39;50|54|54 mempunyai 5 puluh dan 4 sa. Ia lebih besar daripada 50, 45 dan 39.
+1|Nombor Bulat hingga 100|Membilang|1|fill|Apakah nombor selepas 69?||70|Selepas 69 ialah 70 (6 puluh 9 sa + 1 = 7 puluh).
+1|Tambah dalam 100|Tambah tanpa mengumpul semula|1|mcq|23 + 15 = ?|38;37;48;28|38|3 + 5 = 8 sa, 2 + 1 = 3 puluh. Jawapannya 38.
+1|Tolak dalam 100|Tolak tanpa mengumpul semula|1|mcq|58 − 26 = ?|32;34;22;84|32|8 − 6 = 2 sa, 5 − 2 = 3 puluh. Jawapannya 32.
+1|Tambah dalam 100|Tambah dengan mengumpul semula|2|fill|47 + 8 = ?||55|47 + 3 = 50, kemudian tambah 5 lagi = 55.
+1|Pecahan|Separuh dan suku|1|mcq|Sebiji kek dipotong kepada 2 bahagian sama besar. Satu bahagian ialah ...|separuh;suku;satu pertiga;penuh|separuh|Dua bahagian sama besar — setiap bahagian ialah separuh (1/2).
+1|Wang|Duit syiling dan wang kertas|1|mcq|Ali ada RM2 dan RM5. Berapakah jumlah wangnya?|RM7;RM3;RM10;RM25|RM7|RM2 + RM5 = RM7.
+1|Masa dan Waktu|Hari dalam seminggu|1|tf|Seminggu ada 7 hari.||true|Isnin hingga Ahad — ada 7 hari dalam seminggu.
+1|Masa dan Waktu|Bulan dalam setahun|1|mcq|Bulan manakah selepas Mac?|April;Februari;Mei;Jun|April|Januari, Februari, Mac, April...
+1|Ruang|Bentuk 3D|1|mcq|Bentuk manakah seperti bola?|sfera;kubus;kon;silinder|sfera|Bola berbentuk sfera — bulat di semua arah.
+1|Ruang|Bentuk 2D|1|match|Padankan bentuk dengan bilangan sisinya.|segi tiga=3 sisi;segi empat sama=4 sisi;bulatan=tiada sisi lurus|| Segi tiga ada 3 sisi, segi empat sama ada 4 sisi, bulatan tiada sisi lurus.
+1|Nombor Bulat hingga 100|Pola nombor|2|mcq|Lengkapkan pola: 10, 20, 30, __, 50|40;35;45;60|40|Pola bertambah 10 setiap kali. 30 + 10 = 40.
+1|Ukuran|Panjang|1|tf|Pensel lebih panjang daripada pembaris 30 cm.||false|Pensel biasa lebih pendek daripada pembaris 30 cm.
+2|Nombor Bulat hingga 1000|Nilai tempat|1|mcq|Apakah nilai digit 7 dalam 375?|70;7;700;75|70|Digit 7 berada di tempat puluh, maka nilainya 70.
+2|Tambah dalam 1000|Tambah dengan mengumpul semula|2|mcq|268 + 145 = ?|413;403;313;423|413|8+5 = 13 (tulis 3, kumpul 1), 6+4+1 = 11 (tulis 1, kumpul 1), 2+1+1 = 4. Jawapan 413.
+2|Tolak dalam 1000|Tolak dengan mengumpul semula|2|fill|500 − 125 = ?||375|500 − 100 = 400, 400 − 25 = 375.
+2|Darab|Sifir 2, 5 dan 10|1|mcq|5 × 6 = ?|30;11;25;35|30|Sifir 5: 5, 10, 15, 20, 25, 30. Jadi 5 × 6 = 30.
+2|Bahagi|Bahagi dengan 2, 5 dan 10|1|mcq|40 ÷ 10 = ?|4;10;30;400|4|10 × 4 = 40, jadi 40 ÷ 10 = 4.
+2|Darab|Sifir 3 dan 4|1|fill|4 × 7 = ?||28|Sifir 4: 4, 8, 12, 16, 20, 24, 28.
+2|Pecahan|Pecahan wajar|1|mcq|Sebuah pizza dibahagi 4 sama besar. Aminah makan 1 bahagian. Pecahan yang dimakan ialah ...|1/4;1/2;4/1;3/4|1/4|1 daripada 4 bahagian sama besar ialah 1/4 (satu perempat).
+2|Wang|Wang hingga RM100|1|mcq|Sebuah buku berharga RM12 dan pen RM3. Jumlah harganya?|RM15;RM9;RM36;RM14|RM15|RM12 + RM3 = RM15.
+2|Masa dan Waktu|Jam dan minit|1|tf|1 jam bersamaan 60 minit.||true|Satu jam = 60 minit.
+2|Ukuran|Unit ukuran|1|match|Padankan objek dengan unit ukuran yang sesuai.|panjang meja=meter (m);jisim beras=kilogram (kg);isi padu air=liter (l)||Panjang diukur dalam meter, jisim dalam kilogram, isi padu cecair dalam liter.
+2|Ruang|Bentuk 3D|1|mcq|Bentuk manakah mempunyai 6 permukaan segi empat sama?|kubus;kon;sfera;piramid|kubus|Kubus mempunyai 6 permukaan rata yang sama — semuanya segi empat sama.
+2|Data|Piktograf|2|tf|Dalam piktograf, satu simbol boleh mewakili lebih daripada satu objek.||true|Contohnya 1 gambar epal boleh mewakili 2 biji epal, mengikut petunjuk.
+3|Nombor Bulat hingga 10 000|Nilai tempat|1|mcq|Apakah nombor bagi 4 ribu, 3 ratus, 0 puluh dan 8 sa?|4308;4380;438;4038|4308|4 ribu = 4000, 3 ratus = 300, 0 puluh, 8 sa: 4000 + 300 + 8 = 4308.
+3|Darab|Sifir 6 hingga 9|1|mcq|7 × 8 = ?|56;54;48;63|56|Sifir 7: 7 × 8 = 56.
+3|Bahagi|Bahagi dengan baki|2|mcq|Berapakah baki bagi 29 ÷ 4?|1;3;2;0|1|4 × 7 = 28. 29 − 28 = 1. Jadi bakinya 1.
+3|Pecahan|Pecahan setara|2|mcq|Pecahan manakah setara dengan 1/2?|2/4;1/3;2/3;3/4|2/4|2/4 dipermudahkan menjadi 1/2 (bahagi atas dan bawah dengan 2).
+3|Perpuluhan|Perpuluhan satu tempat|2|fill|Tuliskan 7/10 dalam perpuluhan.||0.7~0,7|7/10 = 7 persepuluh = 0.7.
+3|Peratus|Mengenal peratus|2|mcq|50% sama dengan ...|1/2;1/4;1/5;5/100|1/2|50% bermaksud 50 daripada 100, iaitu separuh (1/2).
+3|Wang|Wang hingga RM1000|2|mcq|Ibu membeli kasut RM89 dan beg RM65. Berapakah jumlahnya?|RM154;RM144;RM164;RM24|RM154|RM89 + RM65 = RM154.
+3|Masa dan Waktu|Tempoh masa|2|mcq|Kelas bermula 8:00 pagi dan tamat 9:30 pagi. Berapa lama?|1 jam 30 minit;1 jam;30 minit;2 jam|1 jam 30 minit|Dari 8:00 ke 9:00 = 1 jam, dari 9:00 ke 9:30 = 30 minit.
+3|Ukuran|Penukaran unit|2|fill|2 m = ___ cm||200|1 m = 100 cm, jadi 2 m = 200 cm.
+3|Ruang|Garis dan sudut|2|tf|Sudut tegak ialah 90 darjah.||true|Sudut tegak (seperti bucu buku) ialah 90°.
+3|Darab|Darab dua digit|2|match|Padankan soalan dengan jawapannya.|6 × 7=42;9 × 4=36;8 × 8=64;6 × 9=54||Gunakan sifir: 6×7=42, 9×4=36, 8×8=64, 6×9=54.
+3|Data|Carta palang|1|tf|Palang yang paling tinggi dalam carta palang menunjukkan nilai paling kecil.||false|Palang paling tinggi menunjukkan nilai paling BESAR.
+4|Nombor Bulat hingga 100 000|Membundar|2|mcq|Bundarkan 45 678 kepada ribu yang terdekat.|46 000;45 000;45 700;50 000|46 000|Digit ratus ialah 6 (≥5), maka digit ribu dibundarkan ke atas: 46 000.
+4|Operasi Asas|Darab|2|mcq|234 × 6 = ?|1404;1204;1406;1394|1404|200×6 = 1200, 30×6 = 180, 4×6 = 24. Jumlah 1404.
+4|Operasi Asas|Bahagi|2|fill|864 ÷ 8 = ?||108|8 × 100 = 800, baki 64 ÷ 8 = 8. Jawapan 108.
+4|Pecahan|Tambah pecahan|2|mcq|1/5 + 2/5 = ?|3/5;3/10;2/5;1/5|3/5|Penyebut sama, tambah pengangka sahaja: 1 + 2 = 3. Jawapan 3/5.
+4|Perpuluhan|Tambah perpuluhan|2|mcq|2.35 + 1.4 = ?|3.75;3.39;2.75;3.49|3.75|Susun ikut titik perpuluhan: 2.35 + 1.40 = 3.75.
+4|Peratus|Pecahan kepada peratus|2|mcq|3/4 dalam peratus ialah ...|75%;34%;43%;25%|75%|3/4 = 75/100 = 75%.
+4|Wang|Untung dan rugi|3|mcq|Pak Ali membeli durian RM20 dan menjualnya RM28. Berapakah untungnya?|RM8;RM48;RM18;RM6|RM8|Untung = harga jual − harga kos = RM28 − RM20 = RM8.
+4|Masa dan Waktu|Sistem 24 jam|2|mcq|3:45 petang dalam sistem 24 jam ialah ...|1545;0345;1345;1745|1545|Waktu petang: tambah 12 jam. 3 + 12 = 15, jadi jam 1545.
+4|Ukuran dan Sukatan|Perimeter|2|fill|Sebuah segi empat sama bersisi 6 cm. Berapakah perimeternya (cm)?||24~24 cm|Perimeter = 4 × 6 cm = 24 cm.
+4|Ruang|Luas|2|mcq|Luas segi empat tepat 8 cm × 5 cm ialah ...|40 cm²;13 cm²;26 cm²;45 cm²|40 cm²|Luas = panjang × lebar = 8 × 5 = 40 cm².
+4|Koordinat|Paksi|2|tf|Dalam koordinat (3, 5), nombor 3 ialah jarak mengufuk.||true|Koordinat ditulis (mengufuk, mencancang). Jadi 3 ialah jarak mengufuk.
+4|Data|Mod|2|match|Padankan istilah dengan maksudnya.|mod=nilai paling kerap;julat=nilai terbesar tolak terkecil;median=nilai di tengah||Mod paling kerap muncul; julat = terbesar − terkecil; median = nilai tengah selepas disusun.
+5|Nombor Bulat hingga 1 000 000|Nilai digit|2|mcq|Apakah nilai digit 8 dalam 586 214?|80 000;8000;800 000;800|80 000|Digit 8 di tempat puluh ribu, nilainya 80 000.
+5|Nombor Bulat|Nombor perdana|2|mcq|Nombor manakah nombor perdana?|13;15;21;27|13|13 hanya boleh dibahagi dengan 1 dan 13 sahaja. 15, 21, 27 ada faktor lain.
+5|Pecahan|Darab pecahan|3|mcq|2/3 × 12 = ?|8;6;4;18|8|12 ÷ 3 = 4, kemudian 4 × 2 = 8.
+5|Pecahan|Nombor bercampur|2|fill|Tukarkan 7/2 kepada nombor bercampur.||3 1/2~3½|7 ÷ 2 = 3 baki 1, jadi 3 1/2.
+5|Perpuluhan|Darab perpuluhan|2|mcq|0.25 × 4 = ?|1;0.1;100;1.25|1|0.25 × 4 = 1.00 = 1.
+5|Peratus|Peratus daripada kuantiti|2|mcq|20% daripada 150 ialah ...|30;20;15;300|30|20/100 × 150 = 30.
+5|Wang|Diskaun|3|mcq|Harga asal baju RM80. Diskaun 25%. Berapakah harga baharu?|RM60;RM20;RM55;RM75|RM60|Diskaun = 25% × 80 = RM20. Harga baharu = 80 − 20 = RM60.
+5|Masa dan Waktu|Dekad dan abad|1|match|Padankan unit masa.|1 dekad=10 tahun;1 abad=100 tahun;1 milenium=1000 tahun||Dekad 10 tahun, abad 100 tahun, milenium 1000 tahun.
+5|Ukuran dan Sukatan|Isi padu cecair|2|fill|2.5 liter = ___ ml||2500|1 liter = 1000 ml, jadi 2.5 × 1000 = 2500 ml.
+5|Ruang|Isi padu|2|mcq|Isi padu kuboid 5 cm × 4 cm × 3 cm ialah ...|60 cm³;12 cm³;47 cm³;20 cm³|60 cm³|Isi padu = panjang × lebar × tinggi = 5 × 4 × 3 = 60 cm³.
+5|Data|Purata|2|mcq|Purata bagi 4, 6 dan 8 ialah ...|6;18;8;5|6|Jumlah = 18. Purata = 18 ÷ 3 = 6.
+5|Nombor Bulat|Faktor|2|tf|5 ialah faktor bagi 35.||true|35 ÷ 5 = 7 tanpa baki, jadi 5 ialah faktor 35.
+6|Nombor Bulat|Operasi bergabung|3|mcq|20 + 6 × 5 = ?|50;130;31;56|50|Darab dahulu: 6 × 5 = 30, kemudian 20 + 30 = 50.
+6|Nombor Bulat|Nombor perdana|2|mcq|Berapakah bilangan nombor perdana antara 1 dan 20?|8;7;9;10|8|2, 3, 5, 7, 11, 13, 17, 19 — ada 8 nombor perdana.
+6|Pecahan|Bahagi pecahan|3|mcq|3/4 ÷ 3 = ?|1/4;9/4;1/3;4/3|1/4|3/4 ÷ 3 = 3/4 × 1/3 = 3/12 = 1/4.
+6|Perpuluhan|Bahagi perpuluhan|2|fill|4.8 ÷ 4 = ?||1.2|4.8 ÷ 4 = 1.2.
+6|Peratus|Peratus tambahan|3|mcq|Gaji RM2000 naik 10%. Gaji baharu ialah ...|RM2200;RM2010;RM2100;RM200|RM2200|10% daripada 2000 = RM200. 2000 + 200 = RM2200.
+6|Wang|Faedah ringkas|3|mcq|Simpanan RM1000 dengan faedah 4% setahun. Faedah selepas 1 tahun ialah ...|RM40;RM4;RM400;RM104|RM40|4/100 × 1000 = RM40.
+6|Masa dan Waktu|Tempoh masa|2|mcq|Bas bertolak 2130 dan tiba 0115 keesokan hari. Berapa lama perjalanannya?|3 jam 45 minit;4 jam 15 minit;3 jam 15 minit;20 jam|3 jam 45 minit|2130 → 0030 = 3 jam, 0030 → 0115 = 45 minit.
+6|Ruang|Sudut|2|mcq|Jumlah sudut dalam sebuah segi tiga ialah ...|180°;360°;90°;270°|180°|Jumlah sudut pedalaman segi tiga sentiasa 180°.
+6|Nisbah dan Kadaran|Nisbah|2|mcq|Ada 12 budak lelaki dan 8 budak perempuan. Nisbah lelaki kepada perempuan dalam bentuk termudah ialah ...|3 : 2;12 : 8;2 : 3;4 : 3|3 : 2|12 : 8 dibahagi 4 menjadi 3 : 2.
+6|Koordinat|Jarak|2|fill|Berapakah jarak mengufuk antara titik (2, 3) dan (7, 3)?||5~5 unit|7 − 2 = 5 unit.
+6|Data|Carta pai|2|tf|Jumlah semua sektor dalam carta pai ialah 100%.||true|Carta pai mewakili keseluruhan, iaitu 100% (atau 360°).
+6|Ukuran dan Sukatan|Penukaran unit|2|match|Padankan penukaran.|1 km=1000 m;1 kg=1000 g;1 jam=60 minit;1 tahun=12 bulan||Hafal penukaran asas: km→m, kg→g, jam→minit, tahun→bulan.

@@ -1,0 +1,63 @@
+# PENDIDIKAN ISLAM — sampel selaras KSSR. Rujukan DSKP perlu disahkan guru/ustaz/ustazah.
+1|Akidah|Rukun Islam|1|fill|Berapakah bilangan Rukun Islam?||5~lima|Rukun Islam ada 5 perkara.
+1|Akidah|Rukun Iman|1|fill|Berapakah bilangan Rukun Iman?||6~enam|Rukun Iman ada 6 perkara.
+1|Akidah|Rukun Islam|1|mcq|Rukun Islam yang pertama ialah ...|mengucap dua kalimah syahadah;solat;puasa;zakat|mengucap dua kalimah syahadah|Rukun Islam pertama ialah mengucap dua kalimah syahadah.
+1|Akidah|Allah Pencipta|1|tf|Allah SWT mencipta langit, bumi dan semua makhluk.||true|Allah ialah Pencipta sekalian alam.
+1|Ibadah|Bersuci|1|mcq|Sebelum solat, kita perlu mengambil ...|wuduk;makan;tidur;bermain|wuduk|Wuduk ialah syarat sah solat.
+1|Ibadah|Air mutlak|2|mcq|Air yang boleh digunakan untuk berwuduk ialah ...|air paip yang bersih;air teh;air kopi;air sirap|air paip yang bersih|Air mutlak (bersih dan suci) seperti air paip, hujan dan sungai boleh digunakan.
+1|Sirah|Nabi Muhammad SAW|1|mcq|Nabi Muhammad SAW dilahirkan di ...|Makkah;Madinah;Mesir;Syam|Makkah|Baginda dilahirkan di Makkah pada Tahun Gajah.
+1|Sirah|Keluarga Nabi|1|mcq|Siapakah nama ibu Nabi Muhammad SAW?|Aminah;Khadijah;Halimatus Saadiah;Fatimah|Aminah|Ibu baginda ialah Aminah binti Wahab.
+1|Adab|Adab makan|1|mcq|Sebelum makan, kita membaca ...|Bismillah;Alhamdulillah;Astaghfirullah;Subhanallah|Bismillah|Kita mulakan makan dengan Bismillah.
+1|Adab|Adab harian|1|match|Padankan perbuatan dengan bacaan.|sebelum makan=Bismillah;selepas makan=Alhamdulillah;bersin=Alhamdulillah;memberi salam=Assalamualaikum||Adab harian seorang Muslim.
+1|Al-Quran|Surah Al-Fatihah|1|fill|Berapakah bilangan ayat dalam surah Al-Fatihah?||7~tujuh|Surah Al-Fatihah mempunyai 7 ayat.
+2|Ibadah|Solat fardu|1|fill|Berapakah waktu solat fardu sehari semalam?||5~lima|Subuh, Zohor, Asar, Maghrib dan Isyak.
+2|Ibadah|Rakaat solat|1|match|Padankan solat dengan bilangan rakaatnya.|Subuh=2 rakaat;Maghrib=3 rakaat;Zohor=4 rakaat||Subuh 2, Maghrib 3, Zohor/Asar/Isyak 4 rakaat.
+2|Ibadah|Azan|1|tf|Azan dilaungkan untuk memberitahu masuknya waktu solat.||true|Azan menandakan waktu solat telah masuk.
+2|Akidah|Malaikat|1|mcq|Malaikat yang menyampaikan wahyu kepada para nabi ialah ...|Jibril;Mikail;Israfil;Malik|Jibril|Malaikat Jibril menyampaikan wahyu.
+2|Akidah|Rukun Iman|1|mcq|Rukun Iman yang kedua ialah beriman kepada ...|malaikat;kitab;rasul;hari akhirat|malaikat|Rukun Iman: Allah, malaikat, kitab, rasul, hari akhirat, qada dan qadar.
+2|Sirah|Keluarga Nabi|2|mcq|Ibu susuan Nabi Muhammad SAW ialah ...|Halimatus Saadiah;Aminah;Aisyah;Khadijah|Halimatus Saadiah|Halimatus Saadiah menyusukan baginda semasa kecil.
+2|Adab|Adab kepada ibu bapa|1|tf|Kita perlu bercakap dengan sopan kepada ibu bapa.||true|Islam mengajar kita menghormati ibu bapa.
+2|Ibadah|Wuduk|2|mcq|Anggota pertama yang dibasuh dalam rukun wuduk selepas niat ialah ...|muka;kaki;tangan;kepala|muka|Rukun wuduk: niat, basuh muka, tangan hingga siku, sapu kepala, basuh kaki, tertib.
+2|Al-Quran|Surah pendek|1|mcq|Surah "Qul huwallahu ahad" ialah surah ...|Al-Ikhlas;An-Nas;Al-Falaq;Al-Kauthar|Al-Ikhlas|Surah Al-Ikhlas bermula dengan "Qul huwallahu ahad".
+2|Akhlak|Sifat terpuji|1|mcq|Manakah sifat terpuji?|jujur;berbohong;mencuri;malas|jujur|Jujur ialah sifat terpuji yang disukai Allah.
+3|Ibadah|Rukun solat|2|fill|Berapakah bilangan rukun solat?||13~tiga belas|Rukun solat ada 13 perkara.
+3|Ibadah|Puasa|1|mcq|Umat Islam berpuasa wajib pada bulan ...|Ramadan;Syawal;Muharam;Rejab|Ramadan|Puasa Ramadan ialah Rukun Islam ketiga.
+3|Ibadah|Puasa|2|tf|Makan dengan sengaja ketika berpuasa membatalkan puasa.||true|Makan dan minum dengan sengaja membatalkan puasa.
+3|Akidah|Malaikat|2|match|Padankan malaikat dengan tugasnya.|Mikail=menurunkan hujan dan rezeki;Israfil=meniup sangkakala;Raqib dan Atid=mencatat amalan;Ridwan=menjaga syurga||Setiap malaikat mempunyai tugas tertentu.
+3|Akidah|Nabi dan Rasul|2|fill|Berapakah bilangan nabi dan rasul yang wajib diketahui?||25~dua puluh lima|Ada 25 orang nabi dan rasul yang wajib diketahui.
+3|Sirah|Wahyu pertama|2|mcq|Wahyu pertama diturunkan kepada Nabi Muhammad SAW di ...|Gua Hira;Gua Thur;Masjid Nabawi;Bukit Uhud|Gua Hira|Wahyu pertama turun di Gua Hira.
+3|Sirah|Datuk Nabi|2|mcq|Datuk Nabi Muhammad SAW ialah ...|Abdul Muttalib;Abu Talib;Abu Lahab;Abdullah|Abdul Muttalib|Abdul Muttalib menjaga baginda selepas ibunya wafat.
+3|Akhlak|Adab di masjid|1|mcq|Apabila masuk ke masjid, kita melangkah dengan kaki ...|kanan;kiri;kedua-dua kaki serentak;belakang|kanan|Sunat melangkah dengan kaki kanan ketika masuk masjid.
+3|Al-Quran|Al-Quran|1|tf|Al-Quran diturunkan kepada Nabi Muhammad SAW.||true|Al-Quran ialah kitab suci yang diturunkan kepada Nabi Muhammad SAW.
+3|Ibadah|Solat|1|mcq|Solat fardu yang mempunyai 2 rakaat ialah ...|Subuh;Zohor;Asar;Isyak|Subuh|Solat Subuh mempunyai 2 rakaat.
+4|Akidah|Kitab|2|match|Padankan kitab dengan rasul yang menerimanya.|Taurat=Nabi Musa;Zabur=Nabi Daud;Injil=Nabi Isa;Al-Quran=Nabi Muhammad||Empat kitab yang wajib diimani.
+4|Ibadah|Zakat|2|mcq|Zakat yang wajib dibayar pada bulan Ramadan ialah zakat ...|fitrah;harta;emas;perniagaan|fitrah|Zakat fitrah ditunaikan sebelum solat Hari Raya Aidilfitri.
+4|Ibadah|Zakat|2|tf|Zakat ialah Rukun Islam yang keempat.||true|Rukun Islam: syahadah, solat, puasa, zakat, haji.
+4|Sirah|Hijrah|2|mcq|Nabi Muhammad SAW berhijrah dari Makkah ke ...|Madinah;Taif;Syam;Yaman|Madinah|Baginda berhijrah ke Madinah (dahulu Yathrib).
+4|Sirah|Hijrah|3|mcq|Sahabat yang menemani Nabi semasa hijrah ialah ...|Saidina Abu Bakar;Saidina Umar;Saidina Uthman;Saidina Ali|Saidina Abu Bakar|Saidina Abu Bakar menemani baginda dan bersembunyi di Gua Thur.
+4|Akidah|Sifat Allah|2|fill|Berapakah sifat wajib bagi Allah yang dipelajari?||20~dua puluh|Ada 20 sifat wajib bagi Allah.
+4|Al-Quran|Al-Quran|2|mcq|Al-Quran mengandungi ... surah.|114;30;99;25|114|Al-Quran mempunyai 114 surah dan 30 juzuk.
+4|Akhlak|Amanah|1|mcq|Ali menjumpai dompet di sekolah. Tindakan yang betul ialah ...|menyerahkan kepada guru;menyimpannya;membuangnya;membelanjakan wangnya|menyerahkan kepada guru|Itulah sifat amanah.
+4|Ibadah|Mandi wajib|3|tf|Niat ialah salah satu rukun mandi wajib.||true|Rukun mandi wajib: niat dan meratakan air ke seluruh badan.
+4|Jawi|Huruf Jawi|1|mcq|Huruf Jawi pertama ialah ...|alif;ba;ta;jim|alif|Huruf Jawi bermula dengan alif.
+5|Ibadah|Haji|2|mcq|Ibadah haji dilaksanakan di ...|Makkah;Madinah;Baitulmaqdis;Kaherah|Makkah|Haji ialah Rukun Islam kelima di Makkah.
+5|Ibadah|Haji|2|tf|Haji wajib bagi umat Islam yang berkemampuan.||true|Haji diwajibkan sekali seumur hidup bagi yang mampu.
+5|Sirah|Khulafa ar-Rasyidin|2|match|Padankan khalifah dengan urutannya.|Saidina Abu Bakar=pertama;Saidina Umar=kedua;Saidina Uthman=ketiga;Saidina Ali=keempat||Khulafa ar-Rasyidin ialah empat khalifah terawal.
+5|Sirah|Khulafa ar-Rasyidin|2|mcq|Khalifah yang bergelar "As-Siddiq" ialah ...|Saidina Abu Bakar;Saidina Umar;Saidina Uthman;Saidina Ali|Saidina Abu Bakar|Abu Bakar digelar As-Siddiq kerana membenarkan peristiwa Israk Mikraj.
+5|Akidah|Hari Akhirat|2|mcq|Beriman kepada hari akhirat ialah Rukun Iman yang ke-...|5;3;6;2|5|Rukun Iman kelima ialah beriman kepada hari akhirat.
+5|Akhlak|Menghormati jiran|1|tf|Islam menggalakkan kita berbuat baik kepada jiran.||true|Berbuat baik kepada jiran ialah tuntutan Islam.
+5|Ibadah|Hari Raya|2|mcq|Hari Raya Aidiladha disambut pada 10 ...|Zulhijjah;Syawal;Ramadan;Muharam|Zulhijjah|Aidiladha jatuh pada 10 Zulhijjah.
+5|Al-Quran|Juzuk|1|fill|Al-Quran mempunyai berapa juzuk?||30~tiga puluh|Al-Quran terbahagi kepada 30 juzuk.
+5|Sirah|Israk Mikraj|3|mcq|Hasil penting peristiwa Israk Mikraj ialah perintah ...|solat fardu lima waktu;puasa Ramadan;zakat;haji|solat fardu lima waktu|Solat fardu 5 waktu difardukan semasa Israk Mikraj.
+5|Akhlak|Sabar|2|mcq|Sikap yang baik apabila diuji dengan kesusahan ialah ...|bersabar;marah-marah;putus asa;menyalahkan orang|bersabar|Allah menyukai orang yang sabar.
+6|Akidah|Qada dan Qadar|2|mcq|Rukun Iman yang keenam ialah beriman kepada ...|qada dan qadar;malaikat;kitab;rasul|qada dan qadar|Rukun Iman keenam ialah qada dan qadar.
+6|Akidah|Asmaul Husna|2|fill|Berapakah bilangan Asmaul Husna?||99~sembilan puluh sembilan|Asmaul Husna ialah 99 nama Allah yang baik.
+6|Akidah|Asmaul Husna|2|match|Padankan Asmaul Husna dengan maksudnya.|Ar-Rahman=Yang Maha Pemurah;Al-Malik=Yang Maha Merajai;As-Sami'=Yang Maha Mendengar||Setiap nama menggambarkan kebesaran Allah.
+6|Ibadah|Solat jenazah|3|tf|Solat jenazah tidak mempunyai rukuk dan sujud.||true|Solat jenazah dilakukan dengan empat takbir secara berdiri.
+6|Sirah|Fathu Makkah|3|mcq|Pembukaan kota Makkah (Fathu Makkah) berlaku pada tahun ...|8 Hijrah;1 Hijrah;2 Hijrah;11 Hijrah|8 Hijrah|Fathu Makkah berlaku pada tahun 8 Hijrah.
+6|Sirah|Perang Badar|3|mcq|Perang pertama dalam sejarah Islam ialah Perang ...|Badar;Uhud;Khandak;Hunain|Badar|Perang Badar berlaku pada 2 Hijrah.
+6|Akhlak|Menepati janji|1|tf|Menepati janji ialah sifat orang beriman.||true|Islam menuntut kita menunaikan janji.
+6|Ibadah|Solat sunat|2|mcq|Solat sunat yang dilakukan selepas solat Isyak dengan rakaat ganjil ialah solat ...|witir;dhuha;tahiyatul masjid;istikharah|witir|Solat witir dilakukan dengan bilangan rakaat ganjil.
+6|Akidah|Malaikat|2|mcq|Malaikat yang menyoal di alam kubur ialah ...|Munkar dan Nakir;Raqib dan Atid;Jibril dan Mikail;Malik dan Ridwan|Munkar dan Nakir|Munkar dan Nakir menyoal manusia di alam kubur.
+6|Al-Quran|Tajwid|2|mcq|Ilmu yang mempelajari cara membaca Al-Quran dengan betul ialah ...|tajwid;fiqh;sirah;akhlak|tajwid|Tajwid membantu kita membaca Al-Quran dengan tepat.
+6|Akhlak|Pembaziran|1|mcq|Mengambil makanan secukupnya ialah amalan untuk mengelakkan ...|pembaziran;kesihatan;kebersihan;kerjasama|pembaziran|Islam melarang pembaziran.

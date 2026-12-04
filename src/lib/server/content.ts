@@ -1,0 +1,104 @@
+import "server-only";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import type { Question, QType, SubjectId, VocabWord } from "../types";
+import { SUBJECT_IDS } from "../subjects";
+
+/**
+ * Seed content lives in /content (NOT in frontend components).
+ * content/questions/<subject>.psv — one question per line, pipe separated:
+ *   year|topic|subtopic|difficulty(1-3)|type(mcq|tf|fill|match)|question|options|answer|explanation
+ *   - mcq options separated by ";" and answer = exact option text
+ *   - tf answer = true/false (options empty)
+ *   - fill answer = accepted answers separated by "~" (options empty)
+ *   - match options = "left=right;left=right;..." (answer empty)
+ * Lines starting with # are comments. New files/lines are merged automatically on server start.
+ */
+const CONTENT_DIR = path.join(process.cwd(), "content");
+
+export function questionId(subject: string, year: number, text: string) {
+  return `${subject}-y${year}-` + crypto.createHash("sha1").update(text.trim()).digest("hex").slice(0, 10);
+}
+
+export function sampleReference(year: number, topic: string) {
+  return `KSSR Tahun ${year} · ${topic} — sampel, rujukan DSKP perlu disahkan guru`;
+}
+
+export function parseLine(subject: SubjectId, line: string, source: Question["source"]): Question | string {
+  return buildQuestion(subject, line.split("|"), source);
+}
+
+/** Validate + build a question from the 9 standard fields. Returns an error string when invalid. */
+export function buildQuestion(subject: SubjectId, rawParts: string[], source: Question["source"]): Question | string {
+  const parts = rawParts.map((p) => (p ?? "").trim());
+  if (!SUBJECT_IDS.includes(subject)) return `Invalid subject: ${subject}`;
+  if (parts.length < 9) return `Expected 9 columns, got ${parts.length}`;
+  const [yearS, topic, subtopic, diffS, typeS, question, optionsS, answerS, explanation] = parts;
+  const year = Number(yearS);
+  const difficulty = Number(diffS);
+  const type = typeS as QType;
+  if (!(year >= 1 && year <= 6)) return `Invalid year: ${yearS}`;
+  if (![1, 2, 3].includes(difficulty)) return `Invalid difficulty: ${diffS}`;
+  if (!["mcq", "tf", "fill", "match"].includes(type)) return `Invalid type: ${typeS}`;
+  if (!question) return "Empty question";
+  const options = optionsS ? optionsS.split(";").map((o) => o.trim()).filter(Boolean) : [];
+  let answer = answerS;
+  if (type === "mcq") {
+    if (options.length < 2) return "MCQ needs at least 2 options";
+    if (!options.includes(answer)) return `Answer "${answer}" is not one of the options`;
+  } else if (type === "tf") {
+    const a = answer.toLowerCase();
+    if (!["true", "false", "betul", "salah"].includes(a)) return "True/false answer must be true or false";
+    answer = a === "true" || a === "betul" ? "true" : "false";
+  } else if (type === "fill") {
+    if (!answer) return "Fill-in answer is empty";
+  } else if (type === "match") {
+    if (options.length < 2 || options.some((o) => !o.includes("="))) return "Match options must be left=right pairs";
+    answer = options.join(";");
+  }
+  return {
+    id: questionId(subject, year, question + "|" + topic),
+    year,
+    subject,
+    topic,
+    subtopic,
+    difficulty: difficulty as 1 | 2 | 3,
+    type,
+    lang: subject === "en" ? "en" : "ms",
+    question,
+    options,
+    answer,
+    explanation,
+    reference: sampleReference(year, topic),
+    verified: false,
+    enabled: true,
+    source,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function loadSeedQuestions(): Question[] {
+  const dir = path.join(CONTENT_DIR, "questions");
+  if (!fs.existsSync(dir)) return [];
+  const out: Question[] = [];
+  for (const file of fs.readdirSync(dir)) {
+    if (!file.endsWith(".psv")) continue;
+    const subject = file.replace(".psv", "") as SubjectId;
+    if (!SUBJECT_IDS.includes(subject)) continue;
+    const lines = fs.readFileSync(path.join(dir, file), "utf8").split(/\r?\n/);
+    lines.forEach((line, i) => {
+      if (!line.trim() || line.trim().startsWith("#")) return;
+      const q = parseLine(subject, line, "seed");
+      if (typeof q === "string") console.warn(`[content] ${file}:${i + 1} skipped — ${q}`);
+      else out.push(q);
+    });
+  }
+  return out;
+}
+
+export function loadVocab(): VocabWord[] {
+  const f = path.join(CONTENT_DIR, "vocab.json");
+  if (!fs.existsSync(f)) return [];
+  return JSON.parse(fs.readFileSync(f, "utf8"));
+}

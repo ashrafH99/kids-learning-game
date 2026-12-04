@@ -1,0 +1,67 @@
+# SAINS — sampel selaras KSSR. Rujukan DSKP perlu disahkan guru.
+1|Kemahiran Saintifik|Peraturan bilik sains|1|tf|Kita boleh makan dan minum di dalam bilik sains.||false|Makan dan minum dilarang di bilik sains kerana ada bahan yang mungkin berbahaya.
+1|Manusia|Deria|1|mcq|Deria manakah digunakan untuk mendengar?|telinga;mata;hidung;lidah|telinga|Kita mendengar bunyi menggunakan telinga.
+1|Manusia|Deria|1|match|Padankan organ deria dengan fungsinya.|mata=melihat;hidung=menghidu;lidah=merasa;kulit=menyentuh||Setiap organ deria ada tugasnya sendiri.
+1|Manusia|Anggota badan|1|mcq|Berapa banyak deria yang ada pada manusia?|5;3;4;6|5|Manusia ada 5 deria: penglihatan, pendengaran, bau, rasa dan sentuhan.
+1|Haiwan|Penutup badan|1|mcq|Apakah penutup badan ayam?|bulu pelepah;sisik;cengkerang;rambut|bulu pelepah|Burung seperti ayam ditutupi bulu pelepah.
+1|Haiwan|Bahagian haiwan|1|mcq|Ikan bernafas menggunakan ...|insang;paru-paru;kulit;hidung|insang|Ikan menggunakan insang untuk mengambil oksigen dari air.
+1|Tumbuhan|Bahagian tumbuhan|1|mcq|Bahagian tumbuhan manakah menyerap air dari tanah?|akar;daun;bunga;buah|akar|Akar menyerap air dan nutrien dari tanah.
+1|Tumbuhan|Keperluan tumbuhan|1|tf|Tumbuhan memerlukan air dan cahaya matahari untuk hidup.||true|Tumbuhan perlukan air, udara dan cahaya matahari.
+1|Magnet|Bahan magnet|1|mcq|Objek manakah ditarik oleh magnet?|paku besi;pemadam;kertas;pensel kayu|paku besi|Magnet menarik bahan yang diperbuat daripada besi.
+1|Penyerapan|Bahan menyerap air|1|mcq|Bahan manakah paling baik menyerap air?|span;plastik;kaca;besi|span|Span mempunyai banyak liang kecil yang menyerap air.
+1|Bumi|Tanah|1|tf|Tanah liat, tanah pasir dan tanah hitam ialah jenis tanah.||true|Ada pelbagai jenis tanah seperti tanah liat, pasir dan tanah hitam (humus).
+1|Haiwan|Tempat tinggal|1|mcq|Di manakah katak biasanya hidup?|kolam;padang pasir;dalam peti ais;atas awan|kolam|Katak suka tempat lembap berair seperti kolam dan paya.
+2|Manusia|Pembesaran|1|mcq|Apakah perubahan yang berlaku apabila kita membesar?|tinggi dan berat bertambah;kita menjadi lebih kecil;gigi tidak berubah;tiada perubahan|tinggi dan berat bertambah|Semasa membesar, tinggi dan berat badan bertambah.
+2|Haiwan|Cara pembiakan|2|mcq|Haiwan manakah bertelur?|penyu;kucing;lembu;kambing|penyu|Penyu bertelur. Kucing, lembu dan kambing melahirkan anak.
+2|Haiwan|Cara pembiakan|2|match|Padankan haiwan dengan cara pembiakannya.|ayam=bertelur;kucing=melahirkan anak;buaya=bertelur;kambing=melahirkan anak||Burung dan reptilia biasanya bertelur; mamalia melahirkan anak.
+2|Tumbuhan|Pembiakan tumbuhan|2|mcq|Tumbuhan keladi membiak melalui ...|ubi;biji;spora;daun|ubi|Keladi membiak melalui ubi.
+2|Tumbuhan|Tumbesaran|1|tf|Biji benih memerlukan air untuk bercambah.||true|Air, udara dan suhu yang sesuai diperlukan untuk biji benih bercambah.
+2|Cahaya|Sumber cahaya|1|mcq|Manakah sumber cahaya semula jadi?|matahari;lampu suluh;lilin;lampu meja|matahari|Matahari menghasilkan cahaya secara semula jadi.
+2|Cahaya|Bayang-bayang|2|mcq|Bayang-bayang terbentuk apabila cahaya ...|dihalang oleh objek legap;melalui kaca jernih;dipantulkan cermin;terlalu terang|dihalang oleh objek legap|Objek legap tidak membenarkan cahaya melaluinya, lalu terbentuk bayang-bayang.
+2|Elektrik|Sumber elektrik|1|mcq|Apakah yang membekalkan tenaga elektrik kepada lampu suluh?|bateri;air;kayu;plastik|bateri|Bateri ialah sumber tenaga elektrik.
+2|Elektrik|Keselamatan|1|tf|Kita boleh menyentuh suis elektrik dengan tangan yang basah.||false|Tangan basah boleh menyebabkan renjatan elektrik. Keringkan tangan dahulu.
+2|Campuran|Larut|2|mcq|Bahan manakah larut dalam air?|gula;pasir;batu;minyak|gula|Gula larut dalam air, pasir dan batu tidak.
+3|Manusia|Gigi|1|mcq|Berapakah bilangan gigi susu kanak-kanak?|20;32;10;28|20|Kanak-kanak ada 20 batang gigi susu; orang dewasa ada 32 batang gigi kekal.
+3|Manusia|Gigi|1|match|Padankan jenis gigi dengan fungsinya.|gigi kacip=memotong;gigi taring=mengoyak;gigi geraham=mengunyah||Gigi kacip memotong, taring mengoyak, geraham mengunyah dan menghancurkan.
+3|Haiwan|Keperluan asas|1|mcq|Apakah keperluan asas haiwan?|makanan, air, udara;televisyen;kasut;wang|makanan, air, udara|Haiwan perlukan makanan, air, udara dan tempat perlindungan.
+3|Tumbuhan|Keperluan asas|2|tf|Tumbuhan yang diletakkan dalam almari gelap akan tumbuh sihat.||false|Tumbuhan perlukan cahaya matahari. Dalam gelap, ia menjadi lemah dan pucat.
+3|Pengukuran|Alat pengukur|1|mcq|Alat apakah digunakan untuk mengukur suhu badan?|termometer;pembaris;penimbang;jam randik|termometer|Termometer mengukur suhu.
+3|Asid dan Alkali|Rasa|2|mcq|Bahan manakah berasa masam?|jus limau;gula;air suling;garam|jus limau|Jus limau bersifat asid dan berasa masam.
+3|Asid dan Alkali|Kertas litmus|2|tf|Asid menukarkan kertas litmus biru kepada merah.||true|Asid: litmus biru → merah. Alkali: litmus merah → biru.
+3|Sistem Suria|Planet|1|mcq|Planet manakah yang kita diami?|Bumi;Marikh;Musytari;Zuhrah|Bumi|Kita tinggal di planet Bumi.
+3|Sistem Suria|Matahari|2|mcq|Matahari ialah sebuah ...|bintang;planet;bulan;komet|bintang|Matahari ialah bintang yang paling hampir dengan Bumi.
+3|Pengukuran|Unit|2|fill|Jisim diukur dalam unit kilogram atau ___||gram~g|Jisim diukur dalam kilogram (kg) atau gram (g).
+4|Manusia|Proses hidup|1|mcq|Organ manakah digunakan untuk bernafas?|peparu;jantung;perut;ginjal|peparu|Peparu digunakan untuk bernafas (pertukaran gas).
+4|Manusia|Perkumuhan|2|match|Padankan organ dengan bahan kumuh.|peparu=karbon dioksida;kulit=peluh;ginjal=air kencing||Organ perkumuhan menyingkirkan bahan buangan dari badan.
+4|Haiwan|Tabiat makan|2|mcq|Haiwan yang makan tumbuhan sahaja dipanggil ...|herbivor;karnivor;omnivor;predator|herbivor|Herbivor makan tumbuhan sahaja, contohnya lembu.
+4|Haiwan|Kitaran hidup|2|mcq|Apakah peringkat selepas telur dalam kitaran hidup rama-rama?|larva (beluncas);pupa;dewasa;berudu|larva (beluncas)|Telur → larva (beluncas) → pupa → rama-rama dewasa.
+4|Tumbuhan|Tindak balas|2|tf|Pucuk tumbuhan tumbuh ke arah cahaya.||true|Pucuk tumbuh ke arah cahaya untuk mendapatkan tenaga bagi fotosintesis.
+4|Tumbuhan|Fotosintesis|3|mcq|Tumbuhan membuat makanan sendiri melalui proses ...|fotosintesis;pernafasan;perkumuhan;pembiakan|fotosintesis|Fotosintesis menggunakan cahaya, air dan karbon dioksida untuk membuat makanan.
+4|Bahan|Ciri bahan|2|mcq|Bahan manakah konduktor elektrik yang baik?|kuprum;getah;plastik;kayu|kuprum|Logam seperti kuprum mengalirkan elektrik dengan baik.
+4|Bumi|Sistem Suria|2|mcq|Planet manakah paling hampir dengan Matahari?|Utarid;Bumi;Marikh;Neptun|Utarid|Utarid (Mercury) ialah planet pertama dari Matahari.
+4|Bumi|Sistem Suria|2|fill|Berapakah bilangan planet dalam Sistem Suria?||8~lapan|Ada 8 planet: Utarid, Zuhrah, Bumi, Marikh, Musytari, Zuhal, Uranus, Neptun.
+4|Teknologi|Mesin ringkas|2|mcq|Gunting ialah contoh mesin ringkas jenis ...|tuas;takal;roda dan gandar;skru|tuas|Gunting menggunakan prinsip tuas.
+4|Bahan|Kalis air|1|tf|Baju hujan diperbuat daripada bahan kalis air.||true|Baju hujan menghalang air dari menembusi kain.
+5|Manusia|Sistem rangka|2|mcq|Apakah fungsi tengkorak?|melindungi otak;membantu bernafas;mencerna makanan;mengepam darah|melindungi otak|Tengkorak ialah tulang keras yang melindungi otak.
+5|Haiwan|Perlindungan|2|mcq|Bagaimanakah kura-kura melindungi diri?|menyorok dalam cengkerang;mengubah warna;terbang;menyengat|menyorok dalam cengkerang|Kura-kura menarik kepala dan kaki ke dalam cengkerang yang keras.
+5|Tumbuhan|Perlindungan|2|tf|Pokok mawar mempunyai duri untuk melindungi diri daripada dimakan haiwan.||true|Duri melindungi tumbuhan daripada musuh.
+5|Elektrik|Litar|2|mcq|Mentol dalam litar bersiri akan ... jika satu mentol rosak.|padam semua;menyala lebih terang;menyala seperti biasa;berubah warna|padam semua|Litar bersiri hanya ada satu laluan arus; jika putus, semua mentol padam.
+5|Haba|Suhu|2|mcq|Apabila air dipanaskan, suhunya ...|meningkat;menurun;tidak berubah;menjadi sifar|meningkat|Bahan yang menerima haba akan meningkat suhunya.
+5|Pengaratan|Syarat|2|match|Padankan.|syarat pengaratan=air dan udara;cara mencegah karat=mengecat;bahan yang berkarat=besi||Besi berkarat apabila terdedah kepada air dan udara. Mengecat menghalangnya.
+5|Jirim|Keadaan jirim|1|mcq|Air batu ialah jirim dalam keadaan ...|pepejal;cecair;gas;plasma|pepejal|Air batu ialah air dalam keadaan pepejal.
+5|Bumi|Fasa bulan|2|tf|Bulan mengeluarkan cahayanya sendiri.||false|Bulan memantulkan cahaya Matahari, bukan menghasilkan cahaya sendiri.
+5|Bumi|Putaran Bumi|2|mcq|Kejadian siang dan malam disebabkan oleh ...|putaran Bumi pada paksinya;peredaran Bulan;awan;hujan|putaran Bumi pada paksinya|Bumi berputar pada paksinya. Bahagian yang menghadap Matahari mengalami siang.
+5|Jirim|Perubahan keadaan|2|fill|Proses cecair bertukar menjadi gas dipanggil ___||penyejatan~pendidihan|Penyejatan (atau pendidihan) menukar cecair kepada gas.
+5|Teknologi|Mesin ringkas|2|mcq|Bendera dinaikkan menggunakan mesin ringkas jenis ...|takal;tuas;satah condong;baji|takal|Takal digunakan untuk mengangkat beban seperti bendera.
+6|Mikroorganisma|Jenis|2|mcq|Manakah contoh mikroorganisma yang berguna?|yis untuk membuat roti;virus selesema;kulat pada makanan basi;bakteria penyebab kolera|yis untuk membuat roti|Yis membantu doh roti mengembang.
+6|Mikroorganisma|Penyakit|2|tf|Mencuci tangan dengan sabun membantu mencegah penyebaran penyakit.||true|Sabun membantu menyingkirkan kuman dari tangan.
+6|Interaksi Hidupan|Rantai makanan|2|mcq|Dalam rantai makanan: padi → tikus → ular → helang, siapakah pengeluar?|padi;tikus;ular;helang|padi|Tumbuhan ialah pengeluar kerana menghasilkan makanan sendiri.
+6|Interaksi Hidupan|Persaingan|3|mcq|Anak pokok yang ditanam terlalu rapat akan bersaing untuk mendapatkan ...|cahaya, air dan nutrien;bunyi;angin;batu|cahaya, air dan nutrien|Tumbuhan bersaing untuk keperluan asas seperti cahaya, air dan nutrien.
+6|Pemuliharaan|Kepupusan|2|match|Padankan istilah.|pupus=tiada lagi di Bumi;terancam=hampir pupus;pemuliharaan=usaha melindungi||Kita perlu memulihara haiwan seperti harimau Malaya yang terancam.
+6|Daya|Tolakan dan tarikan|1|mcq|Membuka laci ialah contoh daya ...|tarikan;tolakan;geseran;graviti|tarikan|Kita menarik laci ke arah badan kita.
+6|Daya|Geseran|2|tf|Geseran boleh memperlahankan objek yang bergerak.||true|Geseran menentang gerakan.
+6|Kelajuan|Formula|3|mcq|Sebuah kereta bergerak 120 km dalam 2 jam. Berapakah kelajuannya?|60 km/j;240 km/j;122 km/j;30 km/j|60 km/j|Kelajuan = jarak ÷ masa = 120 ÷ 2 = 60 km/j.
+6|Pengawetan Makanan|Kaedah|2|mcq|Ikan masin diawet melalui kaedah ...|pengasinan;penyejukan;pengetinan;pempasteuran|pengasinan|Garam menyerap air dan menghalang mikroorganisma.
+6|Bahan Buangan|Kitar semula|1|fill|Amalan 3R ialah Reduce, Reuse dan ___||Recycle~kitar semula|3R: kurangkan (reduce), guna semula (reuse), kitar semula (recycle).
+6|Bumi|Gerhana|3|mcq|Gerhana bulan berlaku apabila ...|Bumi berada di antara Matahari dan Bulan;Bulan berada di antara Matahari dan Bumi;Matahari di antara Bumi dan Bulan;Bulan tidak beredar|Bumi berada di antara Matahari dan Bulan|Bayang-bayang Bumi jatuh ke atas Bulan, maka berlaku gerhana bulan.
+6|Buruj|Kegunaan|2|tf|Buruj digunakan sejak dahulu untuk menentukan arah dan musim.||true|Contohnya buruj Belantik membantu petani dan pelaut.

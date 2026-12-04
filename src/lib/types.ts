@@ -1,0 +1,233 @@
+// Core domain types for EduQuest Malaysia.
+export type Lang = "ms" | "en";
+export type SubjectId = "bm" | "en" | "mt" | "sn" | "sj" | "pi" | "pm";
+export type QType = "mcq" | "tf" | "fill" | "match";
+export type Mode = "practice" | "exam" | "challenge" | "game";
+
+export interface Question {
+  id: string;
+  year: number; // 1..6
+  subject: SubjectId;
+  topic: string;
+  subtopic: string;
+  difficulty: 1 | 2 | 3;
+  type: QType;
+  lang: Lang;
+  question: string;
+  options: string[]; // mcq: choices; match: "left=right" pairs
+  answer: string; // mcq: option text; tf: "true"/"false"; fill: alternatives joined by "~"
+  explanation: string;
+  reference: string;
+  verified: boolean; // true only once a teacher has verified the DSKP reference
+  enabled: boolean;
+  source: "seed" | "custom" | "import";
+  updatedAt: string;
+}
+
+/** Question as sent to students: never contains the answer key. */
+export interface PublicQuestion {
+  idx: number;
+  id: string;
+  subject: SubjectId;
+  topic: string;
+  type: QType;
+  lang: Lang;
+  question: string;
+  options: string[]; // for match: left items
+  right?: string[]; // for match: shuffled right items
+  hint?: string;
+  media?: string; // emoji etc. for mini games
+}
+
+export interface AvatarConfig {
+  base: string; // kid | cat | robot | bunny
+  skin: number;
+  hairColor: string;
+  hair: string | null;
+  top: string | null;
+  bottom: string | null;
+  shoes: string | null;
+  hat: string | null;
+  glasses: string | null;
+  accessory: string | null;
+  costume: string | null;
+}
+
+export interface Parent {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+  failedLogins: number;
+  lockedUntil: string | null;
+}
+
+export interface Student {
+  id: string;
+  parentId: string;
+  fullName: string;
+  username: string;
+  pinHash: string;
+  year: number;
+  avatar: AvatarConfig;
+  xp: number;
+  coins: number;
+  streak: { current: number; best: number; lastDate: string | null };
+  active: boolean;
+  createdAt: string;
+  pinFails: number;
+  lockedUntil: string | null;
+}
+
+export interface RewardValues {
+  correct: number;
+  run5: number;
+  complete10: number;
+  dailyQuest: number;
+  perfectExam: number;
+  streak7: number;
+}
+
+export interface Settings {
+  parentId: string;
+  enabledSubjects: SubjectId[];
+  leaderboardEnabled: boolean;
+  dailyCoinLimit: number; // 0 = unlimited
+  rewards: RewardValues;
+  disabledShopCategories: string[];
+  allowLowerYearPractice: boolean;
+}
+
+export type ItemSlot = "hair" | "top" | "bottom" | "shoes" | "hat" | "glasses" | "accessory" | "costume";
+export type ItemCategory =
+  | "tops" | "bottoms" | "shoes" | "hair" | "hats" | "glasses"
+  | "accessories" | "costumes" | "limited" | "legendary";
+
+export interface ShopItem {
+  id: string;
+  name: { ms: string; en: string };
+  category: ItemCategory;
+  slot: ItemSlot;
+  price: number;
+  rarity: "common" | "rare" | "epic" | "legendary";
+  art: string; // rendering key used by the layered SVG avatar
+  color: string;
+  available: boolean;
+  starter?: boolean; // free for everyone
+  unlockAchievement?: string; // earned only through achievements
+}
+
+export interface InventoryEntry {
+  studentId: string;
+  itemId: string;
+  acquiredAt: string;
+  source: "purchase" | "achievement" | "starter" | "parent";
+}
+
+export interface CoinTx {
+  id: string;
+  studentId: string;
+  at: string;
+  amount: number; // + earned, - spent
+  balance: number;
+  kind: "earn" | "spend" | "adjust" | "bonus";
+  activity: string;
+  key: string | null; // idempotency key
+}
+
+export interface XpTx {
+  id: string;
+  studentId: string;
+  at: string;
+  amount: number;
+  activity: string;
+  key: string | null;
+}
+
+export interface SessionItem {
+  qid: string | null; // bank question id, or null for generated items
+  gen?: Question; // generated question (mini games)
+  order?: string[]; // shuffled presentation of options/right side
+}
+
+export interface SessionAnswer {
+  answer: string;
+  correct: boolean;
+  at: string;
+  coins: number;
+}
+
+export interface Session {
+  id: string;
+  studentId: string;
+  mode: Mode;
+  kind: string; // practice | exam | beat_clock | perfect | ten | mixed | streak | game:<name>
+  year: number;
+  subject: SubjectId | "all";
+  topic: string | null;
+  difficulty: number | null;
+  items: SessionItem[];
+  answers: Record<string, SessionAnswer>;
+  startedAt: string;
+  lastActivityAt: string;
+  finishedAt: string | null;
+  timeLimitSec: number | null;
+  status: "active" | "finished" | "abandoned";
+  run: number;
+  bestRun: number;
+  coinsEarned: number;
+  xpEarned: number;
+  score: number | null; // percentage when finished
+}
+
+export interface Attempt {
+  studentId: string;
+  sessionId: string;
+  qid: string | null;
+  year: number;
+  subject: SubjectId;
+  topic: string;
+  mode: Mode;
+  correct: boolean;
+  at: string;
+}
+
+export interface StudentAchievement {
+  studentId: string;
+  achievementId: string;
+  at: string;
+}
+
+export interface QuestClaim {
+  studentId: string;
+  date: string;
+  questId: string;
+  at: string;
+}
+
+export interface DB {
+  version: number;
+  secret: string;
+  parents: Parent[];
+  students: Student[];
+  settings: Settings[];
+  questions: Question[];
+  shopItems: ShopItem[];
+  inventory: InventoryEntry[];
+  coinTx: CoinTx[];
+  xpTx: XpTx[];
+  sessions: Session[];
+  attempts: Attempt[];
+  achievements: StudentAchievement[];
+  questClaims: QuestClaim[];
+  vocab: VocabWord[];
+  deletedSeedIds: string[];
+}
+
+export interface VocabWord {
+  year: number;
+  en: string;
+  ms: string;
+  emoji: string;
+}

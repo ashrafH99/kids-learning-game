@@ -1,0 +1,86 @@
+import "server-only";
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
+import { read } from "./db";
+import type { Parent, Student } from "../types";
+
+const COOKIE = "eq_session";
+const MAX_AGE_SEC = 60 * 60 * 12; // 12 hours
+
+export function hashSecret(secret: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(secret, salt, 64).toString("hex");
+  return `scrypt$${salt}$${hash}`;
+}
+
+export function verifySecret(secret: string, stored: string): boolean {
+  const [alg, salt, hash] = stored.split("$");
+  if (alg !== "scrypt" || !salt || !hash) return false;
+  const test = crypto.scryptSync(secret, salt, 64);
+  const expected = Buffer.from(hash, "hex");
+  return expected.length === test.length && crypto.timingSafeEqual(expected, test);
+}
+
+function secret() {
+  return process.env.EDUQUEST_SECRET || read((db) => db.secret);
+}
+
+function sign(payload: string) {
+  return crypto.createHmac("sha256", secret()).update(payload).digest("base64url");
+}
+
+export type Role = "parent" | "student";
+export interface Auth { role: Role; id: string }
+
+export async function setSession(role: Role, id: string) {
+  const exp = Math.floor(Date.now() / 1000) + MAX_AGE_SEC;
+  const payload = `${role}.${id}.${exp}`;
+  const jar = await cookies();
+  jar.set(COOKIE, `${payload}.${sign(payload)}`, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.VERCEL === "1" || process.env.EDUQUEST_SECURE_COOKIES === "1",
+    path: "/",
+    maxAge: MAX_AGE_SEC,
+  });
+}
+
+export async function clearSession() {
+  (await cookies()).delete(COOKIE);
+}
+
+export async function getAuth(): Promise<Auth | null> {
+  const raw = (await cookies()).get(COOKIE)?.value;
+  if (!raw) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 4) return null;
+  const [role, id, expS, sig] = parts;
+  const payload = `${role}.${id}.${expS}`;
+  const expected = sign(payload);
+  if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  if (Number(expS) < Date.now() / 1000) return null;
+  if (role !== "parent" && role !== "student") return null;
+  // Ensure the account still exists / is active.
+  const ok = read((db) =>
+    role === "parent" ? db.parents.some((p) => p.id === id) : db.students.some((s) => s.id === id && s.active),
+  );
+  return ok ? { role, id } : null;
+}
+
+export class HttpError extends Error {
+  constructor(public status: number, message: string, public code?: string) {
+    super(message);
+  }
+}
+
+export async function requireParent(): Promise<Parent> {
+  const a = await getAuth();
+  if (!a || a.role !== "parent") throw new HttpError(401, "Parent login required");
+  return read((db) => db.parents.find((p) => p.id === a.id)!);
+}
+
+export async function requireStudent(): Promise<Student> {
+  const a = await getAuth();
+  if (!a || a.role !== "student") throw new HttpError(401, "Student login required");
+  return read((db) => db.students.find((s) => s.id === a.id)!);
+}
