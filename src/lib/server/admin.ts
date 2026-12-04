@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type { DB } from "../types";
 import { read } from "./db";
 import { HttpError } from "./auth";
+import { durationSec } from "./parent";
 
 /**
  * OWNER / SUPER ADMIN
@@ -97,8 +98,31 @@ export function ownerStats(db: DB) {
     parentsRegistered: db.parents.length,
     childrenRegistered: db.students.length,
     childrenPlayed: played.size,
+    families: familyList(db),
     updatedAt: new Date().toISOString(),
   };
+}
+
+/** Every family: parent name, their children and each child's total time spent playing/learning. */
+function familyList(db: DB) {
+  const playSec = new Map<string, number>();
+  const lastPlayed = new Map<string, string>();
+  for (const s of db.sessions) {
+    if (!(s.status === "finished" || Object.keys(s.answers || {}).length > 0)) continue;
+    playSec.set(s.studentId, (playSec.get(s.studentId) || 0) + durationSec(s));
+    const at = s.finishedAt || s.lastActivityAt;
+    if (!lastPlayed.has(s.studentId) || at > lastPlayed.get(s.studentId)!) lastPlayed.set(s.studentId, at);
+  }
+  return db.parents
+    .filter((p) => !p.ownerId)
+    .map((p) => {
+      const children = db.students
+        .filter((s) => s.parentId === p.id)
+        .map((s) => ({ id: s.id, name: s.fullName, year: s.year, active: s.active, playSec: playSec.get(s.id) || 0, lastPlayed: lastPlayed.get(s.id) || null }))
+        .sort((a, b) => b.playSec - a.playSec);
+      return { id: p.id, name: p.name, registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
+    })
+    .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
 }
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|curl|wget|python-requests|node-fetch|axios/i;

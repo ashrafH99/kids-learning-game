@@ -110,7 +110,7 @@ export function deleteStudent(db: DB, parent: Parent, id: string, confirmName: s
   return { ok: true };
 }
 
-function durationSec(s: Session) {
+export function durationSec(s: Session) {
   const end = new Date(s.finishedAt || s.lastActivityAt).getTime();
   return Math.max(0, Math.min(Math.round((end - new Date(s.startedAt).getTime()) / 1000), 3 * 3600));
 }

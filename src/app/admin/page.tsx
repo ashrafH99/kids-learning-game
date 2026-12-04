@@ -1,7 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
-type Stats = { websiteVisitors: number; parentsRegistered: number; childrenRegistered: number; childrenPlayed: number };
+type Child = { id: string; name: string; year: number; active: boolean; playSec: number; lastPlayed: string | null };
+type Family = { id: string; name: string; registeredAt: string; children: Child[]; totalPlaySec: number };
+type Stats = { websiteVisitors: number; parentsRegistered: number; childrenRegistered: number; childrenPlayed: number; families: Family[] };
+
+function playTime(sec: number) {
+  if (sec <= 0) return "0m";
+  if (sec < 60) return "<1m";
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
 type State = "loading" | "unconfigured" | "login" | "ready";
 
 async function call(path: string, init?: RequestInit) {
@@ -69,6 +78,7 @@ export default function OwnerControlPanel() {
               <Stat label="Children Played" value={stats?.childrenPlayed} />
             </section>
             {err && <p className="mt-8 text-sm text-red-600">{err}</p>}
+            {stats && <Families families={stats.families} />}
           </>
         )}
 
@@ -110,5 +120,48 @@ function Login({ onDone }: { onDone: () => void }) {
       {err && <p className="text-sm text-red-600">{err}</p>}
       <button className="w-full rounded-xl bg-black py-3 font-semibold text-white disabled:opacity-50" disabled={busy}>Log in</button>
     </form>
+  );
+}
+
+function Families({ families }: { families: Family[] }) {
+  return (
+    <section className="mt-16 sm:mt-20">
+      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Parents &amp; Children</h2>
+      {families.length === 0 ? (
+        <p className="mt-6 text-gray-500">No parents registered yet.</p>
+      ) : (
+        <ul className="mt-6 divide-y divide-gray-200 border-t border-gray-200">
+          {families.map((f) => (
+            <li key={f.id} className="py-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div className="text-lg font-bold sm:text-xl">{f.name}</div>
+                <div className="text-sm text-gray-500">
+                  {f.children.length} {f.children.length === 1 ? "child" : "children"} · {playTime(f.totalPlaySec)} played · joined {new Date(f.registeredAt).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" })}
+                </div>
+              </div>
+              {f.children.length === 0 ? (
+                <p className="mt-2 text-sm text-gray-400">No children registered yet</p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {f.children.map((c) => (
+                    <li key={c.id} className="flex items-baseline justify-between gap-4 rounded-xl bg-gray-50 px-4 py-3">
+                      <div className="min-w-0">
+                        <span className="font-semibold">{c.name}</span>
+                        <span className="ml-2 text-sm text-gray-500">Standard {c.year}{!c.active && " · inactive"}</span>
+                        <div className="text-xs text-gray-400">{c.lastPlayed ? `Last played ${new Date(c.lastPlayed).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" })}` : "Has not played yet"}</div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-xl font-black tabular-nums">{playTime(c.playSec)}</div>
+                        <div className="text-xs text-gray-400">time played</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

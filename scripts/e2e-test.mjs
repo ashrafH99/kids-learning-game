@@ -351,6 +351,13 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   const playedIds = new Set(snap.sessions.filter((x) => snap.students.some((s) => s.id === x.studentId) && (x.status === "finished" || Object.keys(x.answers).length)).map((x) => x.studentId));
   ok(r.status === 200 && r.data.parentsRegistered === snap.parents.length && r.data.childrenRegistered === snap.students.length && r.data.childrenPlayed === playedIds.size && r.data.websiteVisitors === (snap.visitors || []).length, `owner sees real database counts (parents ${r.data.parentsRegistered}, children ${r.data.childrenRegistered}, played ${r.data.childrenPlayed}, visitors ${r.data.websiteVisitors})`);
   ok(r.data.childrenPlayed < r.data.childrenRegistered, "children who never played are not counted as 'played'");
+  const fb = r.data.families.find((f) => f.name === "Bapa B");
+  ok(fb && fb.children.length === snap.students.filter((s) => s.parentId === fb.id).length && fb.children.some((c) => c.name === "Irfan Bin B"), "owner sees each parent's name, number of children and children's names");
+  const fa = r.data.families.find((f) => f.name === "Ibu Test");
+  const ainaRow = fa && fa.children.find((c) => c.name.startsWith("Aina"));
+  const ainaSecs = snap.sessions.filter((x) => x.studentId === ainaRow?.id && (x.status === "finished" || Object.keys(x.answers).length)).reduce((a, x) => a + Math.max(0, Math.min(Math.round((Date.parse(x.finishedAt || x.lastActivityAt) - Date.parse(x.startedAt)) / 1000), 10800)), 0);
+  ok(ainaRow && ainaRow.playSec === ainaSecs && ainaRow.lastPlayed && fa.totalPlaySec === fa.children.reduce((a, c) => a + c.playSec, 0), `owner sees time played per child (Aina ${ainaRow?.playSec}s, matches database)`);
+  ok(!r.data.families.some((f) => f.name === "Ibu B"), "second parents are not listed as separate families");
   const before = r.data;
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
