@@ -37,33 +37,56 @@ For development with hot reload, use `npm run dev`.
 
 ---
 
+## Deploy to Vercel
+
+Vercel can't keep files between requests, so on Vercel the app stores its data in a **PostgreSQL database** (free tier of Supabase or Neon is plenty for a family).
+
+1. **Create a database** (pick one):
+   - **Supabase:** create a project → *Project Settings → Database → Connection string* → copy the **Transaction pooler** URI (port `6543`) and put your database password in it.
+   - **Neon:** in Vercel, open your project → *Storage → Create → Neon*. It adds `DATABASE_URL` for you.
+2. **Import the repo in Vercel:** *Add New → Project →* pick `kids-learning-game`. Framework is detected as Next.js; no build settings need changing.
+3. **Environment variables** (*Settings → Environment Variables*):
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | the connection string from step 1 (skip if Neon added it) |
+   | `EDUQUEST_SECRET` | a long random string, e.g. output of `openssl rand -hex 32` |
+   | `EDUQUEST_SETUP_CODE` | a code only you know, asked once when creating the parent account |
+
+4. **Deploy**, open the site, go to **/setup**, enter your setup code and create the parent account. The table `eduquest_store` is created automatically on first request.
+
+No Supabase API keys are needed: the app talks to Postgres only from the server, so nothing secret ever reaches the browser.
+
 ## Is the backend real?
 
-**Yes — in local mode.** Everything runs through a real Node.js server (Next.js API routes):
+**Yes.** Everything runs through a real Node.js server (Next.js API routes), with two storage modes chosen automatically:
+
+| Mode | When | Storage |
+|---|---|---|
+| **Postgres** | `DATABASE_URL` is set (Vercel, Supabase, Neon, any PostgreSQL) | Table `eduquest_store`; every request runs in one SQL transaction behind an advisory lock, so many serverless instances can't double-pay rewards or double-buy items |
+| **Local** | no `DATABASE_URL` (home PC, mini-PC, VPS) | `data/eduquest-db.json`, written atomically after each change |
 
 | Concern | How it's handled |
 |---|---|
-| Storage | A persistent JSON database at `data/eduquest-db.json`, written atomically after each transaction |
 | Parent auth | Email + password (scrypt hash), lockout after 5 failed attempts |
 | Student auth | Username + 4-digit PIN (scrypt hash), 5-minute lockout after 5 wrong PINs |
-| Sessions | Signed, HttpOnly cookies (HMAC-SHA256) |
+| Sessions | Signed, HttpOnly cookies (HMAC-SHA256); `Secure` automatically on Vercel |
 | Marking | Server-side only. Students never receive answer keys, and exams reveal nothing until submitted |
 | Coins | Server-side ledger with idempotency keys, a daily limit, once-per-question-per-day payouts and no negative balances |
 | Isolation | Every student query is scoped to the logged-in student. Parents only see their own children |
 
-**Supabase is _not_ connected.** No credentials were provided. A complete, tested PostgreSQL schema with Row Level Security and server-side reward functions is ready in `supabase/schema.sql`. See [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md) for the migration path and exactly what you need to provide.
+`supabase/schema.sql` is an optional, fully normalised schema with Row Level Security for a future move to Supabase tables and APIs (see [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md)); it is **not required** for Vercel.
 
-**Hosting note:** Vercel's filesystem is not persistent, so **local mode must not be deployed to Vercel**. Run it on a home computer or mini-PC, or on any VPS or Docker host with a persistent disk. Deploying to Vercel requires the Supabase migration.
-
-### Environment variables (all optional)
+### Environment variables
 | Variable | Purpose |
 |---|---|
-| `EDUQUEST_DATA_DIR` | Where to store the database (default `./data`) |
-| `EDUQUEST_SECRET` | Cookie-signing secret (default: random, generated and stored in the DB on first run) |
-| `EDUQUEST_SETUP_CODE` | If set, the first-run parent setup requires this code. Use it if the server is reachable by others |
-| `EDUQUEST_SECURE_COOKIES=1` | Mark cookies `Secure`. Enable when serving over HTTPS |
+| `DATABASE_URL` (or `POSTGRES_URL`) | Use Postgres storage. Required on Vercel |
+| `EDUQUEST_SECRET` | Cookie-signing secret (default: random, stored in the database) |
+| `EDUQUEST_SETUP_CODE` | Code required to create the parent account. Required on Vercel |
+| `EDUQUEST_DATA_DIR` | Local mode: where to store the database (default `./data`) |
+| `EDUQUEST_SECURE_COOKIES=1` | Local mode: mark cookies `Secure` when serving over HTTPS |
 
-**Backups:** copy `data/eduquest-db.json`.
+**Backups:** local mode: copy `data/eduquest-db.json`. Postgres: use Supabase/Neon backups, or `pg_dump --table=eduquest_store`.
 
 ---
 
@@ -127,6 +150,8 @@ In a second terminal:
 ```bash
 BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 ```
+
+To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
 The E2E script covers your 16-step family journey plus security checks: 71 assertions. These include no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, PIN lockout and CSV import. Use an empty data dir for each run.
 

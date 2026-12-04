@@ -1,9 +1,14 @@
 # Migrating EduQuest from Local Mode to Supabase
 
+> **Just want to run on Vercel with Supabase?** You don't need this guide. Set `DATABASE_URL` to your Supabase *Transaction pooler* connection string (see README → *Deploy to Vercel*). The app then stores its data in Supabase Postgres (table `eduquest_store`).
+>
+> This guide is for a later, optional move to the fully normalised tables in `supabase/schema.sql` (useful if you want to query data in the Supabase dashboard or use Supabase APIs directly).
+
 ## Current state (honest summary)
 - ✅ **Local mode works end to end.** It has a real server, persistent file database, hashed credentials and server-validated rewards.
 - ✅ **`supabase/schema.sql` exists and has been tested.** It loads cleanly into PostgreSQL 16, and its functions have been run against sample data: bcrypt PIN verification, idempotent and daily-capped `award_coins`, atomic `purchase_item` (duplicates blocked) and `parent_adjust_coins` (never negative).
-- ❌ **The app does not talk to Supabase yet.** A Supabase data adapter still has to be written (see step 4).
+- ✅ **The app can already use Supabase Postgres** as its store via `DATABASE_URL` (one row per collection).
+- ❌ **The app does not use the normalised tables below yet.** An adapter for them still has to be written (see step 4).
 
 ## What you need to provide
 From your Supabase project (**Project Settings → API**):

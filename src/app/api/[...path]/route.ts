@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { read, tx, newId, storageInfo } from "@/lib/server/db";
+import { read, tx, newId, storageInfo, withStore } from "@/lib/server/db";
 import { HttpError, clearSession, getAuth, hashSecret, requireParent, requireStudent, setSession, verifySecret } from "@/lib/server/auth";
 import { answerQuestion, finishSession, getSessionForStudent, startSession } from "@/lib/server/sessions";
 import { buyItem, claimQuest, coinHistory, examHistory, leaderboard, saveAvatar, shopView, studentHome, topicsFor } from "@/lib/server/student";
@@ -28,9 +28,11 @@ const routes: Record<string, Handler> = {
   // ---------- auth ----------
   "GET /auth/status": async () => {
     const auth = await getAuth();
-    return { needsSetup: read((db) => db.parents.length === 0), auth, storage: storageInfo.mode, setupCodeRequired: !!process.env.EDUQUEST_SETUP_CODE };
+    return { needsSetup: read((db) => db.parents.length === 0), auth, storage: storageInfo.mode, setupCodeRequired: !!process.env.EDUQUEST_SETUP_CODE || !!process.env.VERCEL };
   },
   "POST /auth/setup": async ({ body }) => {
+    // On a public URL anyone could claim the parent account first, so a setup code is mandatory there.
+    if (process.env.VERCEL && !process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Set the EDUQUEST_SETUP_CODE environment variable in Vercel, redeploy, then enter that code here.");
     if (process.env.EDUQUEST_SETUP_CODE && body.setupCode !== process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Invalid setup code");
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
@@ -194,7 +196,7 @@ async function handle(req: NextRequest) {
       if (text.length > 2_000_000) throw new HttpError(413, "Request too large");
       body = text ? JSON.parse(text) : {};
     }
-    const data = await m.h({ params: m.params, body, url });
+    const data = await withStore(() => Promise.resolve(m.h({ params: m.params, body, url })));
     return NextResponse.json(data ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof HttpError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status });

@@ -2,6 +2,7 @@
 // Usage: start the server with a fresh EDUQUEST_DATA_DIR, then:
 //   BASE=http://localhost:3000 EDUQUEST_DATA_DIR=/path node scripts/e2e-test.mjs
 // The test reads the DB file only to look up correct answers (like a teacher's answer key).
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -30,7 +31,11 @@ function client() {
     return { status: res.status, data };
   };
 }
-const db = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+// Postgres mode: read the stored collections with psql. Local mode: read the JSON file.
+const PG = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const db = () => PG
+  ? JSON.parse(execFileSync("psql", [PG, "-At", "-c", "select json_object_agg(key, data) from eduquest_store"], { encoding: "utf8", maxBuffer: 1 << 28 }))
+  : JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
 function correctAnswer(qid) {
   const q = db().questions.find((x) => x.id === qid);
   if (q.type === "match") return JSON.stringify(Object.fromEntries(q.options.map((o) => o.split("=").map((s) => s.trim()))));
@@ -188,7 +193,8 @@ ok(r.status === 401, "student cannot access parent APIs");
 r = await s2(`/parent/students/${aina}`);
 ok(r.status === 401, "student cannot read sibling analytics");
 r = await s2("/session/start", { body: { mode: "exam", subject: "mt", count: 10, year: 3 } });
-const yr = db().questions.filter((q) => sessionQids(r.data.id).includes(q.id)).map((q) => q.year);
+const s2Qids = sessionQids(r.data.id);
+const yr = db().questions.filter((q) => s2Qids.includes(q.id)).map((q) => q.year);
 ok(yr.every((y) => y === 5), "exam ignores requested year: student 2 only gets Year 5");
 r = await s2("/session/start", { body: { mode: "practice", subject: "mt", year: 6 } });
 ok(r.status === 403, "cannot practise a higher year than enrolled");

@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // The local JSON database lives on disk; keep fs-based modules server-only.
-  serverExternalPackages: [],
+  // Question bank and vocabulary files are read at runtime; ship them with the serverless function.
+  outputFileTracingIncludes: { "/api/[...path]": ["./content/**/*"] },
 };
 export default nextConfig;
