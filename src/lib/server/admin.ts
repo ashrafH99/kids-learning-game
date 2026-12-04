@@ -120,7 +120,7 @@ function familyList(db: DB) {
         .filter((s) => s.parentId === p.id)
         .map((s) => ({ id: s.id, name: s.fullName, year: s.year, active: s.active, playSec: playSec.get(s.id) || 0, lastPlayed: lastPlayed.get(s.id) || null }))
         .sort((a, b) => b.playSec - a.playSec);
-      return { id: p.id, name: p.name, registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
+      return { id: p.id, name: p.name, tier: p.tier || "normal", registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
     })
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
 }

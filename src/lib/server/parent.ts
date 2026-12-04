@@ -1,16 +1,15 @@
 import "server-only";
-import type { AvatarConfig, DB, Parent, Question, Session, Settings, Student, SubjectId } from "../types";
+import type { AvatarConfig, DB, Parent, Session, Settings, Student, SubjectId } from "../types";
 import { SUBJECT_IDS } from "../subjects";
 import { CATEGORIES } from "../shopCatalog";
 import { levelInfo, myDate } from "../game";
 import { newId } from "./db";
 import { HttpError, hashSecret, verifySecret } from "./auth";
-import { familyQuestionList, familyShopItems, activeQuestions } from "./family";
+import { familyShopItems, activeQuestions, familyTier, TIER_LIMIT } from "./family";
 import { BASES, HAIR_COLORS, SKIN_TONES, SHOP_ITEMS } from "../shopCatalog";
 import { getSettings, parentAdjust, studentStats } from "./economy";
 import { defaultAvatar, publicStudent, ownedItemIds } from "./student";
 import { sessionResult } from "./sessions";
-import { buildQuestion } from "./content";
 
 export function ownChild(db: DB, parent: Parent, studentId: string): Student {
   const s = db.students.find((x) => x.id === studentId);
@@ -144,6 +143,7 @@ export function overview(db: DB, parent: Parent) {
   }
   return {
     parent: { name: parent.name, email: parent.email },
+    plan: { tier: familyTier(db, parent.id), perSubject: TIER_LIMIT[familyTier(db, parent.id)] },
     totals: {
       children: kids.length, answered: all.answered, sessions: all.sessions, learningSec: all.learningSec,
       avgExam: all.exams ? Math.round(all.examSum / all.exams) : null, accuracy: all.answered ? Math.round((all.correct / all.answered) * 100) : null,
@@ -275,124 +275,6 @@ export function updateSettings(db: DB, parent: Parent, b: Partial<Settings>) {
   }
   if (b.disabledShopCategories) s.disabledShopCategories = b.disabledShopCategories.filter((c) => CATEGORIES.some((x) => x.id === c));
   return s;
-}
-
-// ---------- Question bank ----------
-export function listQuestions(db: DB, parent: Parent, f: { year?: number; subject?: string; q?: string }) {
-  return familyQuestionList(db, parent.id)
-    .filter((x) => (!f.year || x.year === f.year) && (!f.subject || x.subject === f.subject) && (!f.q || (x.question + " " + x.topic).toLowerCase().includes(f.q.toLowerCase())))
-    .map((x) => ({ ...x, shared: !x.ownerId }));
-}
-
-type QIn = Partial<Omit<Question, "options">> & { options?: string[] | string };
-function fieldsFrom(b: QIn): string[] {
-  const opts = Array.isArray(b.options) ? b.options.join(";") : b.options || "";
-  return [String(b.year ?? ""), b.topic || "", b.subtopic || "", String(b.difficulty ?? 1), b.type || "mcq", b.question || "", opts, b.answer || "", b.explanation || ""];
-}
-
-/** Family-owned questions get their own ids, so two families can write the same question independently. */
-function ownQuestion(db: DB, parent: Parent, q: Question, source: Question["source"]): Question | null {
-  const dupe = db.questions.some((x) => x.ownerId === parent.id && x.subject === q.subject && x.year === q.year && x.question.trim().toLowerCase() === q.question.trim().toLowerCase());
-  if (dupe) return null;
-  return { ...q, id: newId("q_"), source, ownerId: parent.id };
-}
-
-export function createQuestion(db: DB, parent: Parent, b: QIn) {
-  const built = buildQuestion(b.subject as SubjectId, fieldsFrom(b), "custom");
-  if (typeof built === "string") throw new HttpError(400, built);
-  if (b.lang === "en" || b.lang === "ms") built.lang = b.lang;
-  if (b.reference) { built.reference = b.reference; built.verified = !!b.verified; }
-  const q = ownQuestion(db, parent, built, "custom");
-  if (!q) throw new HttpError(409, "Duplicate question");
-  db.questions.push(q);
-  return q;
-}
-
-function familyQuestion(db: DB, parent: Parent, id: string) {
-  const q = db.questions.find((x) => x.id === id && (!x.ownerId || x.ownerId === parent.id));
-  if (!q) throw new HttpError(404, "Not found");
-  return q;
-}
-
-export function updateQuestion(db: DB, parent: Parent, id: string, b: QIn) {
-  const old = familyQuestion(db, parent, id);
-  const settings = getSettings(db, parent.id);
-  const onlyToggle = Object.keys(b).length === 1 && b.enabled !== undefined;
-  if (!old.ownerId) {
-    // Shared sample question: switching it off only affects this family; editing makes a family copy.
-    if (onlyToggle) {
-      settings.hiddenQuestionIds = settings.hiddenQuestionIds.filter((x) => x !== id);
-      if (!b.enabled) settings.hiddenQuestionIds.push(id);
-      return { ...old, enabled: !!b.enabled };
-    }
-    const merged = { ...old, ...b } as QIn;
-    const built = buildQuestion(merged.subject as SubjectId, fieldsFrom(merged), "custom");
-    if (typeof built === "string") throw new HttpError(400, built);
-    const copy: Question = { ...built, id: newId("q_"), source: "custom", ownerId: parent.id, enabled: b.enabled ?? true, lang: merged.lang || built.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified, updatedAt: new Date().toISOString() };
-    db.questions.push(copy);
-    if (!settings.hiddenQuestionIds.includes(id)) settings.hiddenQuestionIds.push(id);
-    return copy;
-  }
-  if (onlyToggle) { old.enabled = !!b.enabled; return old; }
-  const merged = { ...old, ...b } as QIn;
-  const q = buildQuestion(merged.subject as SubjectId, fieldsFrom(merged), old.source);
-  if (typeof q === "string") throw new HttpError(400, q);
-  Object.assign(old, { ...q, id: old.id, ownerId: old.ownerId, enabled: b.enabled ?? old.enabled, lang: merged.lang || q.lang, reference: merged.reference || q.reference, verified: merged.verified ?? old.verified, updatedAt: new Date().toISOString() });
-  return old;
-}
-
-export function deleteQuestion(db: DB, parent: Parent, id: string) {
-  const q = familyQuestion(db, parent, id);
-  if (!q.ownerId) {
-    const settings = getSettings(db, parent.id);
-    if (!settings.hiddenQuestionIds.includes(id)) settings.hiddenQuestionIds.push(id);
-    return;
-  }
-  db.questions = db.questions.filter((x) => x.id !== id);
-}
-
-/** Minimal RFC-4180 CSV parser (quotes, escaped quotes, newlines in quotes). */
-export function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [], cur = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
-      else if (c === '"') q = false;
-      else cur += c;
-    } else if (c === '"') q = true;
-    else if (c === ",") { row.push(cur); cur = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(cur); rows.push(row); row = []; cur = "";
-    } else cur += c;
-  }
-  if (cur || row.length) { row.push(cur); rows.push(row); }
-  return rows.filter((r) => r.some((c) => c.trim()));
-}
-
-export const CSV_HEADER = ["year", "subject", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"];
-
-export function importCsv(db: DB, parent: Parent, text: string) {
-  const rows = parseCsv(text);
-  if (!rows.length) throw new HttpError(400, "Empty CSV");
-  const header = rows[0].map((h) => h.trim().toLowerCase());
-  const missing = CSV_HEADER.filter((h) => !header.includes(h));
-  if (missing.length) throw new HttpError(400, "Missing columns: " + missing.join(", "));
-  const col = (r: string[], name: string) => r[header.indexOf(name)] ?? "";
-  let added = 0, skipped = 0;
-  const errors: string[] = [];
-  rows.slice(1).forEach((r, i) => {
-    const subject = col(r, "subject").trim().toLowerCase() as SubjectId;
-    const q = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), col(r, "difficulty"), col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
-    if (typeof q === "string") { errors.push(`Row ${i + 2}: ${q}`); return; }
-    const own = ownQuestion(db, parent, q, "import");
-    if (!own) { skipped++; return; }
-    db.questions.push(own);
-    added++;
-  });
-  return { added, skipped, errors: errors.slice(0, 50), errorCount: errors.length };
 }
 
 export function updateShopItem(db: DB, parent: Parent, id: string, b: { price?: number; available?: boolean }) {

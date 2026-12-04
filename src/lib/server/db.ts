@@ -63,9 +63,10 @@ function syncSeeds(db: DB) {
   const itemIds = new Set(db.shopItems.map((i) => i.id));
   for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
   db.vocab = loadVocab();
-  // Questions added before families were separated belong to the first family.
-  const firstFamily = db.parents.find((p) => !p.ownerId)?.id;
-  if (firstFamily) for (const q of db.questions) if (q.source !== "seed" && !q.ownerId) q.ownerId = firstFamily;
+  // The Question Bank is now managed only by the Super Admin. Questions that families
+  // wrote earlier move into the shared bank switched OFF, so the owner can review them
+  // before any child sees them (nothing is deleted, nothing is shown to other families).
+  for (const q of db.questions) if (q.ownerId) { q.ownerId = null; q.enabled = false; q.tier ??= "normal"; }
 }
 
 const PG_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";

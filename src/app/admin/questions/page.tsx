@@ -1,0 +1,232 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { SUBJECT_IDS } from "@/lib/subjects";
+import { Modal, subName } from "@/components/parent/ui";
+import { TIERS, call, tierName } from "../adminApi";
+
+const TEMPLATE = `year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation,tier
+3,mt,Pecahan,Pecahan setara,2,mcq,"Pecahan manakah setara dengan 1/2?",2/4;1/3;3/4;2/3,2/4,"2/4 dipermudahkan menjadi 1/2.",normal
+2,en,Grammar,Plurals,1,fill,"One child, two ___",,children,"Child is irregular: children.",premium
+4,sn,Haiwan,Tabiat makan,1,tf,"Lembu ialah herbivor.",,true,"Lembu makan tumbuhan sahaja.",pro
+1,bm,Kosa Kata,Warna,1,match,"Padankan benda dengan warnanya.",langit=biru;daun=hijau,,"Kenal warna.",normal
+`;
+const blank = { year: 1, subject: "mt", topic: "", subtopic: "", difficulty: 1, type: "mcq", question: "", options: "", answer: "", explanation: "", reference: "", verified: false, tier: "normal" };
+const typeName: Record<string, string> = { mcq: "Multiple choice", tf: "True/False", fill: "Fill in blank", match: "Matching" };
+const tierStyle: Record<string, string> = { normal: "bg-gray-100 text-gray-700", premium: "bg-amber-100 text-amber-800", pro: "bg-violet-100 text-violet-800" };
+type Summary = { limits: Record<string, number>; rows: { subject: string; year: number; normal: number; premium: number; pro: number }[] };
+
+export default function QuestionBankAdmin() {
+  const [state, setState] = useState<"loading" | "denied" | "ready">("loading");
+  const [f, setF] = useState({ year: "", subject: "", tier: "", q: "" });
+  const [rows, setRows] = useState<any[] | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [edit, setEdit] = useState<any>(null);
+  const [importing, setImporting] = useState(false);
+  const [err, setErr] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]).toString();
+      const [r, s] = await Promise.all([call(`/admin/questions?${q}`), call("/admin/questions/summary")]);
+      setRows(r); setSummary(s); setState("ready"); setErr("");
+    } catch (e: any) { if (e.status === 401) setState("denied"); else setErr(e.message); }
+  }, [f]);
+  useEffect(() => { load(); }, [load]);
+
+  async function patch(q: any, body: any) {
+    setErr("");
+    try { await call(`/admin/questions/${q.id}`, { method: "PATCH", body: JSON.stringify(body) }); } catch (e: any) { setErr(e.message); }
+    load();
+  }
+  async function del(q: any) {
+    if (!confirm("Delete this question from the bank? Children in every tier will stop seeing it.")) return;
+    try { await call(`/admin/questions/${q.id}`, { method: "DELETE" }); } catch (e: any) { setErr(e.message); }
+    load();
+  }
+
+  return (
+    <main className="min-h-screen bg-white text-black">
+      <div className="mx-auto max-w-6xl px-6 py-12 sm:px-12 sm:py-16">
+        <Link href="/admin" className="text-sm text-gray-500 hover:text-black">← Owner Control Panel</Link>
+        <header className="mt-3 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-black tracking-tight sm:text-5xl">QUESTION BANK</h1>
+          <span className="whitespace-nowrap rounded-full bg-green-100 px-4 py-1.5 text-sm font-semibold text-green-700">Super Admin Only</span>
+        </header>
+
+        {state === "loading" && <p className="mt-12 text-gray-400">Loading…</p>}
+        {state === "denied" && <p className="mt-12 text-gray-500">Please <Link href="/admin" className="font-semibold text-black underline">log in as the owner</Link> first.</p>}
+        {state === "ready" && (
+          <>
+            <p className="mt-6 max-w-3xl text-gray-500">
+              One bank for every family. Each parent sees only their tier and the tiers below it, up to the tier&apos;s limit per subject for each Standard:
+              {" "}{TIERS.map((t, i) => <span key={t.id}><b className="text-black">{t.name}</b> {t.limit.toLocaleString("en-US")}{i < TIERS.length - 1 ? ", " : "."}</span>)}
+              {" "}Assign parents a tier on the <Link href="/admin" className="font-semibold text-black underline">Control Panel</Link>.
+            </p>
+
+            {summary && <TierTable summary={summary} />}
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-black tracking-tight">Questions</h2>
+              <div className="flex gap-2">
+                <button className="p-btn-ghost" onClick={() => setImporting(true)}>⬆ Import CSV</button>
+                <button className="p-btn !bg-black hover:!bg-gray-800" onClick={() => setEdit({ ...blank })}>+ Add question</button>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-4">
+              <select className="p-input" aria-label="Standard" value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })}><option value="">All Standards</option>{[1, 2, 3, 4, 5, 6].map((y) => <option key={y} value={y}>Standard {y}</option>)}</select>
+              <select className="p-input" aria-label="Subject" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}><option value="">All subjects</option>{SUBJECT_IDS.map((s) => <option key={s} value={s}>{subName(s, "en")}</option>)}</select>
+              <select className="p-input" aria-label="Tier" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })}><option value="">All tiers</option>{TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+              <input className="p-input" placeholder="Search…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+            </div>
+            {err && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{err}</p>}
+            <p className="mt-3 text-sm text-gray-500">{rows?.length ?? 0} questions</p>
+            <div className="mt-2 overflow-x-auto border-t border-gray-200">
+              {rows && rows.length === 0 ? <p className="py-8 text-center text-gray-400">No questions match.</p> : (
+                <table className="w-full">
+                  <thead><tr><th className="p-th">Std</th><th className="p-th">Subject</th><th className="p-th">Question</th><th className="p-th">Type</th><th className="p-th">Tier</th><th className="p-th">On</th><th className="p-th"></th></tr></thead>
+                  <tbody>{(rows || []).slice(0, 300).map((q) => (
+                    <tr key={q.id} className={`border-t border-gray-100 ${q.enabled ? "" : "opacity-50"}`}>
+                      <td className="p-td">{q.year}</td>
+                      <td className="p-td whitespace-nowrap">{subName(q.subject, "en")}<div className="text-xs text-gray-400">{q.topic}</div></td>
+                      <td className="p-td max-w-md">{q.question}<div className="text-xs text-emerald-700">✓ {q.type === "tf" ? q.answer : q.type === "match" ? q.options.join(", ") : q.answer.split("~").join(" / ")}</div></td>
+                      <td className="p-td text-xs">{typeName[q.type]}</td>
+                      <td className="p-td">
+                        <select aria-label="Question tier" className={`rounded-md px-2 py-1 text-xs font-semibold ${tierStyle[q.tier]}`} value={q.tier} onChange={(e) => patch(q, { tier: e.target.value })}>
+                          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        </select>
+                      </td>
+                      <td className="p-td"><input type="checkbox" aria-label="Enabled" checked={q.enabled} onChange={() => patch(q, { enabled: !q.enabled })} /></td>
+                      <td className="p-td whitespace-nowrap"><button className="p-btn-ghost px-2 py-1" aria-label="Edit" onClick={() => setEdit({ ...q, options: q.options.join(";") })}>✏️</button> <button className="p-btn-ghost px-2 py-1" aria-label="Delete" onClick={() => del(q)}>🗑</button></td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+              {rows && rows.length > 300 && <p className="mt-2 text-xs text-gray-500">Showing the first 300. Use the filters to narrow down.</p>}
+            </div>
+          </>
+        )}
+      </div>
+      {edit && <EditQuestion q={edit} onClose={() => setEdit(null)} onDone={() => { setEdit(null); load(); }} />}
+      {importing && <ImportCsv onClose={() => setImporting(false)} onDone={load} />}
+    </main>
+  );
+}
+
+/** How full each tier is, per subject, for every Standard. A cell reads "questions in tier (incl. lower tiers) / limit". */
+function TierTable({ summary }: { summary: Summary }) {
+  const cell = (sub: string, year: number) => summary.rows.find((r) => r.subject === sub && r.year === year)!;
+  return (
+    <section className="mt-10">
+      <h2 className="text-2xl font-black tracking-tight">What each tier gets</h2>
+      <p className="mt-1 text-sm text-gray-500">Active questions available to each tier, per subject and Standard (a tier includes the tiers below it).</p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead><tr><th className="p-th">Subject</th>{[1, 2, 3, 4, 5, 6].map((y) => <th key={y} className="p-th text-center">Std {y}</th>)}</tr></thead>
+          <tbody>{SUBJECT_IDS.map((s) => (
+            <tr key={s} className="border-t border-gray-100">
+              <td className="p-td whitespace-nowrap font-semibold">{subName(s, "en")}</td>
+              {[1, 2, 3, 4, 5, 6].map((y) => {
+                const c = cell(s, y);
+                const n = { normal: c.normal, premium: c.normal + c.premium, pro: c.normal + c.premium + c.pro } as Record<string, number>;
+                return (
+                  <td key={y} className="p-td text-center tabular-nums">
+                    {TIERS.map((t) => <div key={t.id} className="whitespace-nowrap text-xs"><span className="text-gray-400">{t.name}</span> {Math.min(n[t.id], t.limit)}<span className="text-gray-300">/{t.limit}</span></div>)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function EditQuestion({ q, onClose, onDone }: { q: any; onClose: () => void; onDone: () => void }) {
+  const [f, setF] = useState(q);
+  const [err, setErr] = useState("");
+  const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const body = { ...f, year: Number(f.year), difficulty: Number(f.difficulty), options: String(f.options || "") };
+    delete body.id; delete body.source; delete body.updatedAt; delete body.ownerId; delete body.lang;
+    try {
+      if (q.id) await call(`/admin/questions/${q.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      else await call("/admin/questions", { method: "POST", body: JSON.stringify(body) });
+      onDone();
+    } catch (e: any) { setErr(e.message); }
+  }
+  const help: Record<string, string> = {
+    mcq: "Options separated by ; and the answer must match one option exactly.",
+    tf: "Answer: true or false. Leave options empty.",
+    fill: "Accepted answers separated by ~ (e.g. 0.7~0,7). Leave options empty.",
+    match: "Options: left=right;left=right. Leave the answer empty.",
+  };
+  return (
+    <Modal onClose={onClose} wide>
+      <form onSubmit={submit} className="space-y-3">
+        <h3 className="text-lg font-bold">{q.id ? "Edit question" : "Add question"}</h3>
+        <div className="grid gap-2 sm:grid-cols-5">
+          <label className="text-sm font-semibold">Standard<select className="p-input mt-1" value={f.year} onChange={set("year")}>{[1, 2, 3, 4, 5, 6].map((y) => <option key={y}>{y}</option>)}</select></label>
+          <label className="text-sm font-semibold">Subject<select className="p-input mt-1" value={f.subject} onChange={set("subject")} disabled={!!q.id}>{SUBJECT_IDS.map((s) => <option key={s} value={s}>{subName(s, "en")}</option>)}</select></label>
+          <label className="text-sm font-semibold">Type<select className="p-input mt-1" value={f.type} onChange={set("type")}><option value="mcq">MCQ</option><option value="tf">True/False</option><option value="fill">Fill blank</option><option value="match">Matching</option></select></label>
+          <label className="text-sm font-semibold">Difficulty<select className="p-input mt-1" value={f.difficulty} onChange={set("difficulty")}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
+          <label className="text-sm font-semibold">Tier<select className="p-input mt-1" value={f.tier} onChange={set("tier")}>{TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="text-sm font-semibold">Topic<input className="p-input mt-1" value={f.topic} onChange={set("topic")} required /></label>
+          <label className="text-sm font-semibold">Subtopic<input className="p-input mt-1" value={f.subtopic} onChange={set("subtopic")} /></label>
+        </div>
+        <label className="block text-sm font-semibold">Question<textarea className="p-input mt-1" rows={2} value={f.question} onChange={set("question")} required /></label>
+        <label className="block text-sm font-semibold">Options<input className="p-input mt-1" value={f.options} onChange={set("options")} /></label>
+        <label className="block text-sm font-semibold">Correct answer<input className="p-input mt-1" value={f.answer} onChange={set("answer")} /></label>
+        <p className="text-xs text-gray-500">ℹ️ {help[f.type]}</p>
+        <label className="block text-sm font-semibold">Explanation<textarea className="p-input mt-1" rows={2} value={f.explanation} onChange={set("explanation")} /></label>
+        <label className="block text-sm font-semibold">Curriculum reference (DSKP)<input className="p-input mt-1" value={f.reference} onChange={set("reference")} placeholder="e.g. DSKP Matematik Year 3, SP 3.1.1" /></label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.verified} onChange={set("verified")} /> Reference verified by a teacher</label>
+        {err && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{err}</p>}
+        <div className="flex justify-end gap-2"><button type="button" className="p-btn-ghost" onClick={onClose}>Cancel</button><button className="p-btn !bg-black hover:!bg-gray-800">Save</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function ImportCsv({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [csv, setCsv] = useState("");
+  const [tier, setTier] = useState("normal");
+  const [res, setRes] = useState<any>(null);
+  const [err, setErr] = useState("");
+  async function run() {
+    setErr("");
+    try { setRes(await call("/admin/questions/import", { method: "POST", body: JSON.stringify({ csv, tier }) })); onDone(); } catch (e: any) { setErr(e.message); }
+  }
+  function download() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([TEMPLATE], { type: "text/csv" }));
+    a.download = "eduquest-questions-template.csv";
+    a.click();
+  }
+  return (
+    <Modal onClose={onClose} wide>
+      <h3 className="text-lg font-bold">Import questions from CSV</h3>
+      <p className="mt-1 text-sm text-gray-500">Columns: year, subject (bm/en/mt/sn/sj/pi/pm), topic, subtopic, difficulty, type, question, options, answer, explanation, and optionally tier (normal/premium/pro).</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button className="p-btn-ghost" onClick={download}>⬇ Download template</button>
+        <label className="p-btn-ghost cursor-pointer">📂 Choose file<input type="file" accept=".csv,text/csv" className="hidden" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setCsv(await file.text()); }} /></label>
+        <label className="ml-auto flex items-center gap-2 text-sm">Rows without a tier go to
+          <select className="p-input w-auto" value={tier} onChange={(e) => setTier(e.target.value)}>{TIERS.map((t) => <option key={t.id} value={t.id}>{tierName(t.id)}</option>)}</select>
+        </label>
+      </div>
+      <textarea className="p-input mt-3 font-mono text-xs" rows={8} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={TEMPLATE} />
+      {err && <p className="mt-2 rounded bg-red-50 p-2 text-sm text-red-700">{err}</p>}
+      {res && (
+        <div className="mt-2 rounded bg-gray-50 p-3 text-sm">
+          ✅ {res.added} added · ⏭ {res.skipped} duplicates skipped · ⚠ {res.errorCount} errors
+          {res.errors.map((e: string) => <div key={e} className="text-xs text-red-600">{e}</div>)}
+        </div>
+      )}
+      <div className="mt-3 flex justify-end gap-2"><button className="p-btn-ghost" onClick={onClose}>Close</button><button className="p-btn !bg-black hover:!bg-gray-800" disabled={!csv.trim()} onClick={run}>Import</button></div>
+    </Modal>
+  );
+}

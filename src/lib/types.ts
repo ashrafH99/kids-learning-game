@@ -22,9 +22,13 @@ export interface Question {
   enabled: boolean;
   source: "seed" | "custom" | "import";
   updatedAt: string;
-  /** null/undefined = shared sample question (seed); otherwise the family (main parent id) that owns it. */
+  /** Legacy: questions made by a family before the bank moved to Super Admin. Never served while set. */
   ownerId?: string | null;
+  /** Question Bank tier this question belongs to (missing = "normal"). Set only by the Super Admin. */
+  tier?: Tier;
 }
+
+export type Tier = "normal" | "premium" | "pro";
 
 /** Question as sent to students: never contains the answer key. */
 export interface PublicQuestion {
@@ -65,6 +69,8 @@ export interface Parent {
   lockedUntil: string | null;
   /** Set for an additional parent (e.g. spouse): the id of the main parent whose family they share. */
   ownerId?: string | null;
+  /** Question Bank tier assigned by the Super Admin (main parent only; missing = "normal"). Children inherit it. */
+  tier?: Tier;
   /** Filled in by requireParent(): the account actually logged in, and whether it is the main parent. */
   loginId?: string;
   isOwner?: boolean;

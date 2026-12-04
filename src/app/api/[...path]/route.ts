@@ -6,6 +6,7 @@ import { HttpError, clearSession, getAuth, hashSecret, requireParent, requireStu
 import { answerQuestion, finishSession, getSessionForStudent, startSession } from "@/lib/server/sessions";
 import { buyItem, claimQuest, coinHistory, examHistory, leaderboard, saveAvatar, shopView, studentHome, topicsFor } from "@/lib/server/student";
 import * as P from "@/lib/server/parent";
+import * as QB from "@/lib/server/questionBank";
 import { getSettings } from "@/lib/server/economy";
 import { adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
@@ -136,6 +137,18 @@ const routes: Record<string, Handler> = {
   },
   "POST /admin/logout": async () => { await clearAdminSession(); return { ok: true }; },
   "GET /admin/stats": async () => { await requireAdmin(); return read((db) => ownerStats(db)); },
+  // Question Bank + tiers: Super Admin only (parents and children have no route to these).
+  "PATCH /admin/parents/:id/tier": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.setFamilyTier(db, params.id, body.tier)); },
+  "GET /admin/questions": async ({ url }) => {
+    await requireAdmin();
+    const year = Number(url.searchParams.get("year")) || undefined;
+    return read((db) => QB.listBank(db, { year, subject: url.searchParams.get("subject") || undefined, tier: url.searchParams.get("tier") || undefined, q: url.searchParams.get("q") || undefined }));
+  },
+  "GET /admin/questions/summary": async () => { await requireAdmin(); return read((db) => QB.bankSummary(db)); },
+  "POST /admin/questions": async ({ body }) => { await requireAdmin(); return tx((db) => QB.createBankQuestion(db, body)); },
+  "PATCH /admin/questions/:id": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.updateBankQuestion(db, params.id, body)); },
+  "DELETE /admin/questions/:id": async ({ params }) => { await requireAdmin(); tx((db) => QB.deleteBankQuestion(db, params.id)); return { ok: true }; },
+  "POST /admin/questions/import": async ({ body }) => { await requireAdmin(); return tx((db) => QB.importBankCsv(db, String(body.csv || ""), body.tier)); },
 
   // ---------- student ----------
   "GET /student/home": async () => { const s = await requireStudent(); return read((db) => studentHome(db, s)); },
@@ -216,15 +229,6 @@ const routes: Record<string, Handler> = {
   },
   "GET /parent/settings": async () => { const p = await requireParent(); return tx((db) => getSettings(db, p.id)); },
   "PATCH /parent/settings": async ({ body }) => { const p = await requireParent(); return tx((db) => P.updateSettings(db, p, body)); },
-  "GET /parent/questions": async ({ url }) => {
-    const p = await requireParent();
-    const year = Number(url.searchParams.get("year")) || undefined;
-    return read((db) => P.listQuestions(db, p, { year, subject: url.searchParams.get("subject") || undefined, q: url.searchParams.get("q") || undefined }));
-  },
-  "POST /parent/questions": async ({ body }) => { const p = await requireParent(); return tx((db) => P.createQuestion(db, p, body)); },
-  "PATCH /parent/questions/:id": async ({ params, body }) => { const p = await requireParent(); return tx((db) => P.updateQuestion(db, p, params.id, body)); },
-  "DELETE /parent/questions/:id": async ({ params }) => { const p = await requireParent(); tx((db) => P.deleteQuestion(db, p, params.id)); return { ok: true }; },
-  "POST /parent/questions/import": async ({ body }) => { const p = await requireParent(); return tx((db) => P.importCsv(db, p, String(body.csv || ""))); },
   "GET /parent/shop": async () => { const p = await requireParent(); return read((db) => P.shopForParent(db, p)); },
   "PATCH /parent/shop/:id": async ({ params, body }) => { const p = await requireParent(); return tx((db) => P.updateShopItem(db, p, params.id, body)); },
   "GET /parent/reports": async ({ url }) => {

@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { TIERS, call } from "./adminApi";
 
 type Child = { id: string; name: string; year: number; active: boolean; playSec: number; lastPlayed: string | null };
-type Family = { id: string; name: string; registeredAt: string; children: Child[]; totalPlaySec: number };
+type Family = { id: string; name: string; tier: string; registeredAt: string; children: Child[]; totalPlaySec: number };
 type Stats = { websiteVisitors: number; parentsRegistered: number; childrenRegistered: number; childrenPlayed: number; families: Family[] };
 
 function playTime(sec: number) {
@@ -12,13 +14,6 @@ function playTime(sec: number) {
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 type State = "loading" | "unconfigured" | "login" | "ready";
-
-async function call(path: string, init?: RequestInit) {
-  const res = await fetch("/api" + path, { cache: "no-store", ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || "Error"), { status: res.status });
-  return data;
-}
 
 export default function OwnerControlPanel() {
   const [state, setState] = useState<State>("loading");
@@ -78,7 +73,7 @@ export default function OwnerControlPanel() {
               <Stat label="Children Played" value={stats?.childrenPlayed} />
             </section>
             {err && <p className="mt-8 text-sm text-red-600">{err}</p>}
-            {stats && <Families families={stats.families} />}
+            {stats && <Families families={stats.families} onChanged={load} />}
           </>
         )}
 
@@ -123,10 +118,35 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Families({ families }: { families: Family[] }) {
+function TierPicker({ family, onChanged }: { family: Family; onChanged: () => void }) {
+  const [tier, setTier] = useState(family.tier);
+  const [msg, setMsg] = useState("");
+  useEffect(() => setTier(family.tier), [family.tier]);
+  async function change(t: string) {
+    const prev = tier;
+    setTier(t); setMsg("Saving…");
+    try { await call(`/admin/parents/${family.id}/tier`, { method: "PATCH", body: JSON.stringify({ tier: t }) }); setMsg("Saved"); onChanged(); }
+    catch (e: any) { setTier(prev); setMsg(e.message); }
+    setTimeout(() => setMsg(""), 2500);
+  }
+  return (
+    <label className="flex items-center gap-2 text-sm text-gray-500">
+      Question Bank
+      <select aria-label={`Question Bank tier for ${family.name}`} className="rounded-lg border border-gray-300 bg-white px-2 py-1 font-semibold text-black outline-none focus:border-black" value={tier} onChange={(e) => change(e.target.value)}>
+        {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name} · {t.limit.toLocaleString("en-US")}/subject</option>)}
+      </select>
+      {msg && <span className={msg === "Saved" || msg === "Saving…" ? "text-green-700" : "text-red-600"}>{msg}</span>}
+    </label>
+  );
+}
+
+function Families({ families, onChanged }: { families: Family[]; onChanged: () => void }) {
   return (
     <section className="mt-16 sm:mt-20">
-      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Parents &amp; Children</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Parents &amp; Children</h2>
+        <Link href="/admin/questions" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">Question Bank →</Link>
+      </div>
       {families.length === 0 ? (
         <p className="mt-6 text-gray-500">No parents registered yet.</p>
       ) : (
@@ -139,6 +159,7 @@ function Families({ families }: { families: Family[] }) {
                   {f.children.length} {f.children.length === 1 ? "child" : "children"} · {playTime(f.totalPlaySec)} played · joined {new Date(f.registeredAt).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" })}
                 </div>
               </div>
+              <div className="mt-2"><TierPicker family={f} onChanged={onChanged} /></div>
               {f.children.length === 0 ? (
                 <p className="mt-2 text-sm text-gray-400">No children registered yet</p>
               ) : (

@@ -233,9 +233,15 @@ let earned = 0;
 for (let i = 0; i < 5; i++) earned += (await s2(`/session/${r.data.id}/answer`, { body: { idx: i, answer: correctAnswer(sq[i]) } })).data.coins;
 ok(earned === 20, `daily limit enforced: earned ${earned} of 50 possible (limit 20)`);
 
-step("Question bank: CSV import");
-r = await parent("/parent/questions/import", { body: { csv: 'year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation\n2,mt,Wang,Tambah,1,mcq,"RM3 + RM4 = ?",RM7;RM6;RM8,RM7,"3+4=7"\n9,mt,X,Y,1,mcq,bad,a;b,a,x\n' } });
-ok(r.data.added === 1 && r.data.errorCount === 1, "valid row imported, invalid row reported");
+step("Question Bank is not part of the Parent Dashboard");
+for (const [path, init] of [["/parent/questions", undefined], ["/parent/questions", { body: { subject: "mt", year: 1, topic: "x", type: "tf", question: "x", answer: "true" } }], ["/parent/questions/import", { body: { csv: "a" } }]]) {
+  r = await parent(path, init);
+  ok(r.status === 404, `parent ${init ? "POST" : "GET"} ${path} no longer exists (${r.status})`);
+}
+r = await parent("/admin/questions");
+ok(r.status === 401, "parent cannot open the Super Admin question bank API");
+r = await parent("/parent/overview");
+ok(r.data.plan?.tier === "normal" && r.data.plan.perSubject === 50, "a new family starts on the Normal tier (50 per subject)");
 
 step("Multi-family: separate parent accounts are fully private");
 const famB = client(), deviceB = client(), coB = client();
@@ -249,12 +255,6 @@ r = await famB(`/parent/students/${aina}`, { method: "PATCH", body: { pin: "0000
 ok(r.status === 404, "family B cannot change family A's child PIN");
 r = await famB(`/parent/students/${aina}?confirm=Aina%20Sofea`, { method: "DELETE" });
 ok(r.status === 404, "family B cannot delete family A's child");
-r = await famB("/parent/questions?subject=mt&year=2");
-ok(!r.data.some((q) => q.question === "RM3 + RM4 = ?"), "family A's imported question is invisible to family B");
-const seedQ = r.data.find((q) => q.shared);
-r = await famB(`/parent/questions/${seedQ.id}`, { method: "PATCH", body: { enabled: false } });
-r = await parent("/parent/questions?subject=mt&year=2");
-ok(r.data.find((q) => q.id === seedQ.id)?.enabled === true, "family B switching off a sample question does not affect family A");
 r = await famB("/parent/shop/top_tee_red", { method: "PATCH", body: { price: 1 } });
 const ainaAgain = client();
 await ainaAgain("/auth/student", { body: { username: "aina", pin: "1234" } });
@@ -358,7 +358,60 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   const ainaSecs = snap.sessions.filter((x) => x.studentId === ainaRow?.id && (x.status === "finished" || Object.keys(x.answers).length)).reduce((a, x) => a + Math.max(0, Math.min(Math.round((Date.parse(x.finishedAt || x.lastActivityAt) - Date.parse(x.startedAt)) / 1000), 10800)), 0);
   ok(ainaRow && ainaRow.playSec === ainaSecs && ainaRow.lastPlayed && fa.totalPlaySec === fa.children.reduce((a, c) => a + c.playSec, 0), `owner sees time played per child (Aina ${ainaRow?.playSec}s, matches database)`);
   ok(!r.data.families.some((f) => f.name === "Ibu B"), "second parents are not listed as separate families");
-  const before = r.data;
+  ok(r.data.families.every((f) => ["normal", "premium", "pro"].includes(f.tier)), "owner sees each parent's Question Bank tier");
+
+  // ----- Question Bank tiers (Super Admin only) -----
+  for (const [who, c] of [["parent", famB], ["child", deviceB], ["visitor", anon]]) {
+    const a = await c("/admin/questions"), b = await c("/admin/questions", { body: { subject: "mt", year: 1, topic: "x", type: "tf", question: "hack", answer: "true" } });
+    const t = await c(`/admin/parents/${fb.id}/tier`, { method: "PATCH", body: { tier: "pro" } });
+    ok(a.status === 401 && b.status === 401 && t.status === 401, `${who} cannot list, add questions or change tiers (401)`);
+  }
+  r = await owner("/admin/questions?subject=mt&year=3");
+  ok(r.status === 200 && r.data.length > 0 && r.data.every((q) => q.tier === "normal"), "owner lists the bank; existing questions start in Normal");
+  const normalMt3 = r.data.filter((q) => q.enabled).length;
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic: "Tier Premium Topic", subtopic: "x", difficulty: 1, type: "tf", question: "Premium only: 2 + 2 = 4", answer: "true", explanation: "x", tier: "premium" } });
+  ok(r.status === 200 && r.data.tier === "premium", "owner adds a Premium question");
+  const premQ = r.data.id;
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic: "Tier Pro Topic", subtopic: "x", difficulty: 1, type: "tf", question: "Pro only: 3 + 3 = 6", answer: "true", explanation: "x", tier: "pro" } });
+  const proQ = r.data.id;
+  // Fill Normal for Maths Standard 3 past its limit of 50.
+  const fill = 55 - normalMt3;
+  const csv = "year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation\n" + Array.from({ length: fill }, (_, i) => `3,mt,Isi,Isi,1,tf,"Fill ${i}: ${i} + 1 = ${i + 1}",,true,x`).join("\n");
+  r = await owner("/admin/questions/import", { body: { csv, tier: "normal" } });
+  ok(r.data.added === 50 - normalMt3 && r.data.errorCount === 5 && /Normal is full/.test(r.data.errors[0]), `Normal is capped at 50 per subject per Standard (${r.data.added} added, ${r.data.errorCount} refused)`);
+  r = await owner(`/admin/questions/${premQ}`, { method: "PATCH", body: { tier: "normal" } });
+  ok(r.status === 409, "a question cannot be moved into a full tier");
+  r = await owner("/admin/questions/summary");
+  const sm = r.data.rows.find((x) => x.subject === "mt" && x.year === 3);
+  ok(sm.normal === 50 && sm.premium === 1 && sm.pro === 1, "tier summary counts each tier");
+
+  // Family A ("Ibu Test", child Aina in Standard 3) is on Normal.
+  const home = async () => (await ainaAgain("/student/home")).data.subjects.find((x) => x.id === "mt").total;
+  ok(await home() === 50, "Normal family's child sees 50 Maths questions for her Standard");
+  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", topic: "Tier Premium Topic" } });
+  ok(r.status === 400, "Normal child cannot start a session with Premium questions (backend refuses)");
+  r = await ainaAgain("/student/topics?subject=mt");
+  ok(!r.data.some((t) => t.topic.startsWith("Tier ")), "Premium/Pro topics are not even listed for a Normal child");
+  r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "premium" } });
+  ok(r.status === 200 && r.data.tier === "premium", "owner assigns Premium to family A");
+  ok(await home() === 51, "children inherit the parent's tier immediately (51 = 50 Normal + 1 Premium)");
+  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", topic: "Tier Premium Topic" } });
+  ok(r.status === 200 && r.data.questions.length === 1 && r.data.questions[0].id === premQ, "Premium child now gets the Premium question");
+  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", topic: "Tier Pro Topic" } });
+  ok(r.status === 400, "Premium child still cannot get Pro questions");
+  r = await parent("/parent/overview");
+  ok(r.data.plan.tier === "premium" && r.data.plan.perSubject === 200, "parent dashboard shows the plan the owner assigned (view only)");
+  r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "gold" } });
+  ok(r.status === 400, "unknown tier refused");
+  r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "pro" } });
+  ok(await home() === 52, "Pro includes Normal, Premium and Pro questions");
+  r = await owner(`/admin/parents/${fa.id}/tier`, { method: "PATCH", body: { tier: "normal" } });
+  ok(await home() === 50, "owner can move a family back down at any time");
+  r = await owner(`/admin/questions/${proQ}`, { method: "DELETE" });
+  r = await owner("/admin/questions?subject=mt&year=3&tier=pro");
+  ok(r.data.length === 0, "owner deletes a question");
+
+  const before = (await owner("/admin/stats")).data;
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
   await v2("/track/visit", { method: "POST", body: {}, headers: BROWSER });

@@ -10,7 +10,6 @@ const NAV = [
   { href: "/parent/exams", icon: "📝", ms: "Peperiksaan", en: "Exams" },
   { href: "/parent/activity", icon: "🕒", ms: "Aktiviti", en: "Activity" },
   { href: "/parent/rewards", icon: "🪙", ms: "Ganjaran & Kedai", en: "Rewards & Shop" },
-  { href: "/parent/questions", icon: "📚", ms: "Bank Soalan", en: "Question Bank" },
   { href: "/parent/reports", icon: "📄", ms: "Laporan", en: "Reports" },
   { href: "/parent/settings", icon: "⚙️", ms: "Tetapan", en: "Settings" },
 ];

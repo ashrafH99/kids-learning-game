@@ -116,7 +116,7 @@ There is no sign-up for it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characte
 - **Overview:** children count, questions answered, accuracy, average exam score, sessions, learning time, overall progress and a comparison chart.
 - **Per child:** profile and PIN management, stats, subject performance bars and chart, **weak topic detection** (<60% over ≥3 attempts) with recommendations, an all-topics breakdown, a 14-day trend, exam history with full review, activity, coin ledger, purchases and equipped items, and coin adjustment or bonuses.
 - **Exams**, **Activity** (filter by child, subject, mode and date), **Rewards & Shop** (all transactions, purchases, item prices and availability, disabling categories).
-- **Question Bank:** add, edit, delete, enable or disable questions, CSV import with a template, and verified/unverified reference flags.
+- **Question Bank plan:** parents see which tier the owner assigned them (Normal, Premium or Pro). The Question Bank itself is managed only by the Super Admin (see below).
 - **Settings:** enable subjects, leaderboard, lower-year practice, daily coin limit and every reward value.
 - **Reports:** weekly, monthly, examination and subject performance, exported as **CSV** or **PDF**.
 
@@ -136,9 +136,9 @@ Wrong answers never deduct coins. The default daily earning limit is 600 coins (
 
 ## Curriculum content
 - **466 sample questions**: all 7 subjects × 6 years, with at least 10 per subject per year. Questions are stored in `content/questions/*.psv`, not in components.
-- **Every sample question is flagged "unverified"**: DSKP references are placeholders (`KSSR Tahun N · Topic — sampel, rujukan DSKP perlu disahkan guru`). No official DSKP codes were invented. Verify and edit them in the Question Bank.
+- **Every sample question is flagged "unverified"**: DSKP references are placeholders (`KSSR Tahun N · Topic — sampel, rujukan DSKP perlu disahkan guru`). No official DSKP codes were invented. Verify and edit them in the Super Admin Question Bank (`/admin/questions`).
 - **Sejarah** is a KSSR subject from **Year 4**. Year 1–3 Sejarah content is clearly labelled *“Kenali Malaysia (Pengayaan)”* enrichment.
-- To add content without code changes, use **CSV import** in the parent panel, or add lines to `content/questions/<subject>.psv` and restart. New lines are merged automatically. See [docs/CONTENT.md](docs/CONTENT.md).
+- To add content without code changes, use **CSV import** in the Super Admin Question Bank (`/admin/questions`), or add lines to `content/questions/<subject>.psv` and restart. New lines are merged automatically. See [docs/CONTENT.md](docs/CONTENT.md).
 
 ---
 
@@ -160,7 +160,24 @@ BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 
 To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
-The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 118 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, PIN lockout and CSV import. Use an empty data dir for each run.
+The E2E script covers your 16-step family journey plus the parent and child account system and security checks: 144 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, Question Bank tiers (Super Admin only, enforced on the server), PIN lockout and CSV import. Use an empty data dir for each run.
 
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.
+
+## Question Bank tiers (Super Admin only)
+
+The Question Bank is one shared bank managed only from the Owner Control Panel (`/admin` → **Question Bank**, or `/admin/questions`). Parents cannot see or change it.
+
+| Tier | Questions per subject, for each Standard |
+| --- | --- |
+| Normal (default) | 50 |
+| Premium | 200 |
+| Pro | 1,000 |
+
+- Each question is labelled Normal, Premium or Pro. A tier includes the tiers below it (Pro = Normal + Premium + Pro questions), up to its limit.
+- The owner assigns each parent a tier on `/admin` (the drop-down under the parent's name). It can be changed at any time and takes effect immediately for all of that parent's children and any second parent.
+- Enforced on the server: practice, exams, challenges, games, topic lists and progress counts only ever use questions in the family's tier. The admin API returns 401 for parents, children and visitors.
+- Adding a question to a tier that is already full (for example a 51st Normal Maths question for Standard 3) is refused, so the limits always hold.
+- Questions that parents had written before this change were moved into the shared bank **switched off**, so the owner can review them before any child sees them.
+

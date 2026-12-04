@@ -1,0 +1,170 @@
+import "server-only";
+import type { DB, Question, SubjectId, Tier } from "../types";
+import { SUBJECT_IDS } from "../subjects";
+import { newId } from "./db";
+import { HttpError } from "./auth";
+import { buildQuestion } from "./content";
+import { TIERS, TIER_LIMIT, isTier, tierRank } from "./family";
+
+/**
+ * Question Bank management — SUPER ADMIN ONLY.
+ * Every function here is only reachable through /api/admin/* routes, which call
+ * requireAdmin() first. Parents and children have no route to any of it.
+ */
+
+type QIn = Partial<Omit<Question, "options">> & { options?: string[] | string };
+
+function fieldsFrom(b: QIn): string[] {
+  const opts = Array.isArray(b.options) ? b.options.join(";") : b.options || "";
+  return [String(b.year ?? ""), b.topic || "", b.subtopic || "", String(b.difficulty ?? 1), b.type || "mcq", b.question || "", opts, b.answer || "", b.explanation || ""];
+}
+
+function bankQuestions(db: DB) {
+  return db.questions.filter((q) => !q.ownerId);
+}
+
+/** Throws if a subject/Standard holds more questions than a tier allows (tiers include the tiers below). */
+function assertCapacity(db: DB, subject: string, year: number) {
+  const qs = bankQuestions(db).filter((q) => q.subject === subject && q.year === year);
+  for (const t of TIERS) {
+    const n = qs.filter((q) => tierRank(q.tier) <= tierRank(t)).length;
+    if (n > TIER_LIMIT[t]) {
+      throw new HttpError(409, `${t[0].toUpperCase() + t.slice(1)} is full for this subject in Standard ${year}: it can hold ${TIER_LIMIT[t]} questions (including lower tiers). Put this question in a higher tier, or remove one first.`, "tier_full");
+    }
+  }
+}
+
+export function listBank(db: DB, f: { year?: number; subject?: string; tier?: string; q?: string }) {
+  const needle = (f.q || "").toLowerCase();
+  return bankQuestions(db).filter((x) =>
+    (!f.year || x.year === f.year) && (!f.subject || x.subject === f.subject) && (!f.tier || (x.tier || "normal") === f.tier) &&
+    (!needle || (x.question + " " + x.topic).toLowerCase().includes(needle)),
+  ).map((x) => ({ ...x, tier: x.tier || "normal" }));
+}
+
+/** Counts per subject and Standard for each tier label, with the tier limits. */
+export function bankSummary(db: DB) {
+  const rows = SUBJECT_IDS.flatMap((subject) => [1, 2, 3, 4, 5, 6].map((year) => {
+    const qs = bankQuestions(db).filter((q) => q.subject === subject && q.year === year && q.enabled);
+    const c = { normal: 0, premium: 0, pro: 0 } as Record<Tier, number>;
+    for (const q of qs) c[q.tier || "normal"]++;
+    return { subject, year, ...c };
+  }));
+  return { limits: TIER_LIMIT, rows };
+}
+
+function tierOf(b: QIn, fallback: Tier): Tier {
+  if (b.tier === undefined) return fallback;
+  if (!isTier(b.tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
+  return b.tier;
+}
+
+export function createBankQuestion(db: DB, b: QIn) {
+  const built = buildQuestion(b.subject as SubjectId, fieldsFrom(b), "custom");
+  if (typeof built === "string") throw new HttpError(400, built);
+  if (b.lang === "en" || b.lang === "ms") built.lang = b.lang;
+  if (b.reference) { built.reference = b.reference; built.verified = !!b.verified; }
+  const dupe = bankQuestions(db).some((x) => x.subject === built.subject && x.year === built.year && x.question.trim().toLowerCase() === built.question.trim().toLowerCase());
+  if (dupe) throw new HttpError(409, "This question is already in the bank", "duplicate");
+  const q: Question = { ...built, id: newId("q_"), ownerId: null, tier: tierOf(b, "normal"), enabled: b.enabled ?? true };
+  db.questions.push(q);
+  assertCapacity(db, q.subject, q.year);
+  return q;
+}
+
+function find(db: DB, id: string) {
+  const q = bankQuestions(db).find((x) => x.id === id);
+  if (!q) throw new HttpError(404, "Question not found");
+  return q;
+}
+
+export function updateBankQuestion(db: DB, id: string, b: QIn) {
+  const old = find(db, id);
+  const tier = tierOf(b, old.tier || "normal");
+  const content = ["year", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"].some((k) => k in b);
+  if (content) {
+    const merged = { ...old, ...b, subject: old.subject } as QIn;
+    const q = buildQuestion(old.subject, fieldsFrom(merged), old.source);
+    if (typeof q === "string") throw new HttpError(400, q);
+    Object.assign(old, { ...q, id: old.id, source: old.source, lang: merged.lang || q.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified });
+  } else {
+    if (b.reference !== undefined) old.reference = String(b.reference);
+    if (b.verified !== undefined) old.verified = !!b.verified;
+  }
+  if (b.enabled !== undefined) old.enabled = !!b.enabled;
+  old.tier = tier;
+  old.updatedAt = new Date().toISOString();
+  assertCapacity(db, old.subject, old.year);
+  return { ...old };
+}
+
+export function deleteBankQuestion(db: DB, id: string) {
+  const q = find(db, id);
+  db.questions = db.questions.filter((x) => x.id !== id);
+  // Built-in sample questions would come back on the next start unless remembered.
+  if (q.source === "seed" && !db.deletedSeedIds.includes(id)) db.deletedSeedIds.push(id);
+}
+
+/** Minimal RFC-4180 CSV parser (quotes, escaped quotes, newlines in quotes). */
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); rows.push(row); row = []; cur = "";
+    } else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+export const CSV_HEADER = ["year", "subject", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"];
+
+/** CSV import; an optional "tier" column (normal/premium/pro) places each row, default = the chosen tier. */
+export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
+  const fallback: Tier = isTier(defaultTier) ? defaultTier : "normal";
+  const rows = parseCsv(text);
+  if (!rows.length) throw new HttpError(400, "Empty CSV");
+  const header = rows[0].map((h) => h.trim().toLowerCase());
+  const missing = CSV_HEADER.filter((h) => !header.includes(h));
+  if (missing.length) throw new HttpError(400, "Missing columns: " + missing.join(", "));
+  const col = (r: string[], name: string) => (header.includes(name) ? r[header.indexOf(name)] ?? "" : "");
+  let added = 0, skipped = 0;
+  const errors: string[] = [];
+  rows.slice(1).forEach((r, i) => {
+    const subject = col(r, "subject").trim().toLowerCase() as SubjectId;
+    const tierCell = col(r, "tier").trim().toLowerCase();
+    if (tierCell && !isTier(tierCell)) { errors.push(`Row ${i + 2}: tier must be normal, premium or pro`); return; }
+    const built = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), col(r, "difficulty"), col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
+    if (typeof built === "string") { errors.push(`Row ${i + 2}: ${built}`); return; }
+    const dupe = bankQuestions(db).some((x) => x.subject === built.subject && x.year === built.year && x.question.trim().toLowerCase() === built.question.trim().toLowerCase());
+    if (dupe) { skipped++; return; }
+    const q: Question = { ...built, id: newId("q_"), ownerId: null, tier: (tierCell as Tier) || fallback };
+    db.questions.push(q);
+    try { assertCapacity(db, q.subject, q.year); } catch (e: any) {
+      db.questions.pop();
+      errors.push(`Row ${i + 2}: ${e.message}`);
+      return;
+    }
+    added++;
+  });
+  return { added, skipped, errors: errors.slice(0, 50), errorCount: errors.length };
+}
+
+/** Assign a Question Bank tier to a family (main parent). Co-parents and children follow it. */
+export function setFamilyTier(db: DB, parentId: string, tier: unknown) {
+  if (!isTier(tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
+  const p = db.parents.find((x) => x.id === parentId);
+  if (!p) throw new HttpError(404, "Parent not found");
+  const main = p.ownerId ? db.parents.find((x) => x.id === p.ownerId) || p : p;
+  main.tier = tier;
+  return { id: main.id, name: main.name, tier };
+}
