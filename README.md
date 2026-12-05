@@ -172,6 +172,7 @@ Every quiz question has a big 🔊 button beside it. This covers practice, exams
 - **No autoplay:** nothing plays until the child taps. Moving to the next question stops it.
 - **Controls:** while reading, the button becomes ⏸ Pause, then ▶ Resume, and a ⏹ Stop button appears. Tap 🔊 again to replay as often as needed.
 - **Language:** each part is detected on its own, so a Malay question uses a Malay voice and an English one an English voice, even within one quiz. For example, English questions with Malay options get both voices.
+- **Speed:** Malay is read at 0.72× and English at 0.9× of the voice's default, because Malay voices are much faster at the same setting. Change `RATE` in `src/lib/client/readAloud.ts` to adjust.
 - **Voices:** it prefers a natural Malaysian voice (`ms-MY`). If the device has no Malay voice it uses the closest one (Indonesian) and shows a note. English prefers `en-GB`, then other English voices.
 - **Browser support:** it uses the browser's built-in Web Speech API (Chrome, Edge, Safari, Android, iPad/iPhone); nothing is sent to a server and no API key is needed. Where a browser has no speech support, the button shows a friendly message instead.
 - **Code:** `src/lib/client/readAloud.ts` and `src/components/ReadAloud.tsx`. Browser test: `node scripts/read-aloud-test.cjs` (app running on an empty data dir).

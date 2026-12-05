@@ -13,7 +13,7 @@ const mock = (voiceSet) => {
     paused: false, speaking: false,
     getVoices: () => VOICES.map(([name, lang]) => ({ name, lang, localService: false, default: false })),
     addEventListener() {}, removeEventListener() {},
-    speak(u) { cur = u; this.speaking = true; window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice && u.voice.name }); timer = setTimeout(() => { this.speaking = false; cur = null; u.onend && u.onend({}); }, 250); },
+    speak(u) { cur = u; this.speaking = true; window.__spoken.push({ text: u.text, lang: u.lang, voice: u.voice && u.voice.name, rate: u.rate }); timer = setTimeout(() => { this.speaking = false; cur = null; u.onend && u.onend({}); }, 250); },
     cancel() { clearTimeout(timer); window.__log.push("cancel"); if (cur) { const u = cur; cur = null; this.speaking = false; u.onerror && u.onerror({ error: "interrupted" }); } },
     pause() {}, resume() {},
   };
@@ -53,6 +53,7 @@ const mock = (voiceSet) => {
   ok(await p.getByTestId("read-aloud-stop").isVisible(), "while reading: Pause and Stop buttons are shown");
   await p.waitForTimeout(2500);
   let sp = await spoken(p);
+  const msRate = sp[0] && sp[0].rate;
   ok(sp.length >= 2 && sp[0].lang === "ms-MY" && sp[0].voice === "Google Bahasa Melayu", `question read with the Malay voice (${sp[0] && sp[0].voice})`);
   ok(sp[0].text.replace(/\s+/g, " ").includes(qText.replace(/[_]{2,}/g, "").trim().split(/\s+/)[0]), "first part is the question text");
   console.log("     read:", JSON.stringify(sp.map((x) => x.text)).slice(0, 300));
@@ -89,6 +90,7 @@ const mock = (voiceSet) => {
   p = await session(c, { mode: "practice", subject: "en", count: 5 });
   await p.getByTestId("read-aloud").click(); await p.waitForTimeout(2500); sp = await spoken(p);
   ok(sp[0].lang === "en-GB" && sp[0].voice === "Google UK English Female", `English question read with an English voice (${sp[0].voice})`);
+  ok(sp[0].rate === 0.9 && msRate === 0.72, `Malay is read slower than English to sound natural (Malay ${msRate}, English ${sp[0].rate})`);
   console.log("     read:", JSON.stringify(sp.map((x) => [x.lang, x.text])).slice(0, 300));
 
   console.log("Maths true/false & symbols:");

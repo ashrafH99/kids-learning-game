@@ -160,6 +160,12 @@ export function pickVoice(lang: SpeechLang): { voice: SpeechSynthesisVoice | nul
 }
 
 // ---------- player ----------
+/**
+ * Speaking speed per language (1 = the voice's default). Malay voices (Google Bahasa Melayu,
+ * and the Indonesian fallback) read much faster than English voices at the same setting, so
+ * Malay is slowed more to sound like a normal, calm reading pace for primary pupils.
+ */
+export const RATE: Record<SpeechLang, number> = { ms: 0.72, en: 0.9 };
 export type PlayerState = "idle" | "playing" | "paused";
 
 /**
@@ -172,7 +178,7 @@ export class ReadAloudPlayer {
   private pos = 0;
   private run = 0;
   private current: SpeechSynthesisUtterance | null = null; // keep a reference (Chrome drops events of collected utterances)
-  constructor(private onChange: (s: PlayerState, info?: { missingMalay?: boolean }) => void, private rate = 0.9) {}
+  constructor(private onChange: (s: PlayerState, info?: { missingMalay?: boolean }) => void) {}
 
   async play(segs: Segment[]) {
     if (!ttsSupported()) return;
@@ -211,7 +217,7 @@ export class ReadAloudPlayer {
     const { voice, tag } = pickVoice(seg.lang);
     if (voice) u.voice = voice;
     u.lang = tag;
-    u.rate = this.rate;
+    u.rate = RATE[seg.lang];
     u.pitch = 1;
     u.onend = () => { if (run !== this.run) return; this.pos++; this.speakFrom(run); };
     u.onerror = (e: any) => {
