@@ -32,7 +32,6 @@ export default function Settings() {
       <div className="p-card space-y-3">
         <h2 className="font-bold">{L("Pilihan permainan", "Game options")}</h2>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.leaderboardEnabled} onChange={(e) => setS({ ...s, leaderboardEnabled: e.target.checked })} /> {L("Papan juara keluarga (peribadi, hanya adik-beradik)", "Family leaderboard (private, siblings only)")}</label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.allowLowerYearPractice} onChange={(e) => setS({ ...s, allowLowerYearPractice: e.target.checked })} /> {L("Benarkan latihan soalan tahun lebih rendah (ulang kaji)", "Allow practice with lower-year questions (revision)")}</label>
       </div>
       <div className="p-card space-y-3">
         <h2 className="font-bold">{L("Ekonomi syiling", "Coin economy")}</h2>

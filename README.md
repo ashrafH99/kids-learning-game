@@ -178,7 +178,7 @@ The Question Bank is managed only from the Owner Control Panel (`/admin` → **Q
 | Pro | 500 |
 
 - Each question is labelled Normal, Premium or Pro. A tier includes the tiers below it, up to its limit in each bank: every bank holds 50 Normal + 150 Premium + 300 Pro questions, so a Normal family gets 50, Premium 200 and Pro 500 per subject, per school year. The limits are set in one place, `src/lib/tiers.ts`.
-- The owner can also give a single child a different tier ("Change for this child"). The owner does not choose school years: each child always uses the year the parent set on the child's profile (plus lower years for revision if the parent allows it in Settings).
+- The owner can also give a single child a different tier ("Change for this child"). The owner does not choose school years: practice is open for every year from Year 1 to Year 6, while exams, challenges, games and progress use the year the parent set on the child's profile.
 - The owner assigns each parent a tier on `/admin` (the drop-down under the parent's name). It can be changed at any time and takes effect immediately for all of that parent's children and any second parent.
 - On `/admin/questions`, the grid shows every bank (subject × year) and, counted from the stored questions, how many each tier really gets from it against the target (e.g. `Normal 50/50 · Premium 200/200 · Pro 500/500`); click a bank to add, edit, delete, re-tier or switch off its questions. CSV import accepts an optional `tier` column.
 - Enforced on the server: practice, exams, challenges, games, topic lists and progress counts only ever use questions in the family's tier. The admin API returns 401 for parents, children and visitors.

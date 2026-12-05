@@ -203,7 +203,10 @@ const s2Qids = sessionQids(r.data.id);
 const yr = db().questions.filter((q) => s2Qids.includes(q.id)).map((q) => q.year);
 ok(yr.every((y) => y === 5), "exam ignores requested year: student 2 only gets Year 5");
 r = await s2("/session/start", { body: { mode: "practice", subject: "mt", year: 6 } });
-ok(r.status === 403, "cannot practise a higher year than enrolled");
+const p6 = sessionQids(r.data.id);
+ok(r.status === 200 && db().questions.filter((q) => p6.includes(q.id)).every((q) => q.year === 6), "practice is open for every year up to Year 6 (Year 5 child practises Year 6)");
+r = await s2("/session/start", { body: { mode: "practice", subject: "mt", year: 7 } });
+ok(r.status === 403, "years outside 1–6 are refused");
 
 step("13–16. Parent monitoring");
 r = await parent("/parent/overview");
@@ -467,8 +470,8 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   ok(adam2.access.tier === "pro" && adam2.access.from.tier === "parent", "every child of the parent inherits the tier (Adam too)");
   r = await ainaAgain("/student/home");
   ok(r.data.access.mainYear === 3 && r.data.subjects.every((x) => x.total === 500), "the child plays her own year (Year 3, set by the parent): 500 questions in each subject");
-  r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "mt", year: 5 } });
-  ok(r.status === 403, "a child cannot practise a year above her own (backend 403)");
+  r = await ainaAgain("/student/home");
+  ok(r.data.access.years.join() === "1,2,3,4,5,6", "practice offers Year 1 to Year 6");
   r = await ainaAgain("/session/start", { body: { mode: "practice", subject: "bm" } });
   const y3q = sessionQids(r.data.id);
   ok(r.status === 200 && db().questions.filter((q) => y3q.includes(q.id)).every((q) => q.year === 3 && q.subject === "bm"), "child plays Year 3 questions");

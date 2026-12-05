@@ -89,14 +89,14 @@ export type ChildAccess = {
 /**
  * The Question Bank access of one child.
  * Tier: the child's own override (set by the Super Admin) → the parent's tier → Normal.
- * School year: always the child's own year, which the parent sets on the child's
- * profile (plus lower years for revision if the parent allows it in Settings).
+ * School year: practice can use any year from Year 1 to Year 6. Exams, challenges,
+ * games, home and progress use the child's own year (set by the parent on the profile).
  */
 export function childAccess(db: DB, student: Student): ChildAccess {
   const parent = db.parents.find((p) => p.id === student.parentId);
   const ovTier = student.accessOverride?.tier;
   const tier: Tier = (isTier(ovTier) && ovTier) || parent?.tier || "normal";
-  const years = getSettings(db, student.parentId).allowLowerYearPractice ? SCHOOL_YEARS.filter((y) => y <= student.year) : [student.year];
+  const years = [...SCHOOL_YEARS]; // practice: any year from Year 1 to Year 6
   return { tier, years, mainYear: student.year, perSubject: TIER_LIMIT[tier], from: { tier: isTier(ovTier) ? "child" : "parent" } };
 }
 
