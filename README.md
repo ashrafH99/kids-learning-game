@@ -177,13 +177,14 @@ Every quiz question has a big 🔊 button beside it. This covers practice, exams
 - **Browser support:** it uses the browser's built-in Web Speech API (Chrome, Edge, Safari, Android, iPad/iPhone); nothing is sent to a server and no API key is needed. Where a browser has no speech support, the button shows a friendly message instead.
 - **Code:** `src/lib/client/readAloud.ts` and `src/components/ReadAloud.tsx`. Browser test: `node scripts/read-aloud-test.cjs` (app running on an empty data dir).
 
-## Challenges: Pendidikan Islam or Pendidikan Moral
+## Islamic Studies or Moral Education (set by the parent)
 
-Challenges include **either** Pendidikan Islam **or** Pendidikan Moral, never both. This also applies to the True/False Speed game on the Challenges page.
-- The parent sets each child's religion (Muslim / Non-Muslim) on the child's profile.
-- **Non-Muslim child:** challenges always include Moral and leave out Islamic Education. The server refuses a challenge with Islamic Education (403).
-- **Muslim child, or religion not set:** the child picks Islamic Education or Moral at the top of the Challenges page. The pick is remembered; it is Islamic Education until they choose.
-- Practice and exams are not affected: they still follow the subjects the parent switched on in Settings.
+Each child has one setting, **Islamic Studies** (Pendidikan Islam) or **Moral Education** (Pendidikan Moral). The parent picks it when creating the child's profile; it is required, and saved per child in the database. This setting is the single source of truth:
+- **Challenges** (all five, plus the True/False Speed game) automatically include only the chosen subject. Children are never asked, and nothing sent from the Challenges page can change it.
+- **Changing it:** the parent changes it on the Parent Dashboard (child → *Edit profile*). Challenges follow the new setting immediately. Each child's setting is separate.
+- **Where it shows:** the dashboard shows the setting on every child card.
+- **Older profiles:** children created before this setting existed were converted automatically on the first start: the old "Non-Muslim" → Moral Education, "Muslim" → Islamic Studies, or the child's earlier pick in Challenges. A child with none shows a "Choose now" reminder on the dashboard, and Challenges include neither subject until the parent chooses.
+- **Practice and exams** are not affected: they follow the subjects switched on in Settings.
 
 ## Question Bank tiers (Super Admin only)
 

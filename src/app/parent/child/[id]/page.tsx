@@ -33,9 +33,16 @@ export default function ChildPage({ params }: { params: Promise<{ id: string }> 
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{c.fullName} {!c.active && <span className="rounded bg-slate-200 px-2 text-sm">{L("Tidak aktif", "Inactive")}</span>}</h1>
           <p className="text-sm text-slate-500">{L("Tahun", "Standard")} {c.year} · Lv {c.level} · {c.xp} XP · 🔥 {c.streak.current} ({L("terbaik", "best")} {c.streak.best})</p>
+          <p className="text-sm font-semibold text-indigo-700" data-testid="relsub-current">{c.religiousSubject === "pi" ? `☪️ ${L("Pendidikan Islam", "Islamic Studies")}` : c.religiousSubject === "pm" ? `🤝 ${L("Pendidikan Moral", "Moral Education")}` : ""} {c.religiousSubject && <span className="font-normal text-slate-500">· {L("dalam Cabaran", "in Challenges")}</span>}</p>
         </div>
         <button className="p-btn-ghost" onClick={() => setEdit(true)}>✏️ {L("Edit profil / PIN", "Edit profile / PIN")}</button>
       </div>
+      {!c.religiousSubject && (
+        <div className="p-card flex flex-wrap items-center gap-3 border-amber-300 bg-amber-50">
+          <span className="text-sm font-semibold text-amber-800">⚠️ {L("Pilih Pendidikan Islam atau Pendidikan Moral untuk anak ini. Sehingga itu, Cabaran tidak memasukkan kedua-duanya.", "Choose Islamic Studies or Moral Education for this child. Until then, Challenges include neither.")}</span>
+          <button className="p-btn ml-auto" onClick={() => setEdit(true)}>{L("Pilih sekarang", "Choose now")}</button>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Stat label={L("Syiling", "Coins")} value={c.coins} />
         <Stat label={L("Soalan dijawab", "Answered")} value={c.answered} />

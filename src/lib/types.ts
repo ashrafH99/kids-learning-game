@@ -93,13 +93,16 @@ export interface Student {
   lockedUntil: string | null;
   /** Per-child Question Bank access set by the Super Admin. Missing fields are inherited from the parent. */
   accessOverride?: { tier?: Tier | null };
-  /** Set by the parent. "other" (not Muslim): challenges use Pendidikan Moral, never Pendidikan Islam. Missing = not set. */
-  religion?: Religion;
-  /** The child's own choice for challenges, Pendidikan Islam ("pi") or Pendidikan Moral ("pm"). */
-  challengeSubject?: "pi" | "pm";
+  /**
+   * Chosen by the parent when the child's profile is set up (and changeable on the Parent
+   * Dashboard): Islamic Studies ("pi") or Moral Education ("pm"). The single source of truth
+   * for which of the two subjects the child gets in Challenges. Missing only for children
+   * created before this setting existed, until the parent picks.
+   */
+  religiousSubject?: ReligiousSubject;
 }
 
-export type Religion = "islam" | "other";
+export type ReligiousSubject = "pi" | "pm";
 
 export interface RewardValues {
   correct: number;

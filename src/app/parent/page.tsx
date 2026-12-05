@@ -52,6 +52,7 @@ function Overview() {
                 <div className="min-w-0 flex-1 text-sm">
                   <div className="flex items-center gap-2"><span className="truncate text-base font-bold">{c.fullName}</span>{!c.active && <span className="rounded bg-slate-200 px-1 text-xs">{L("Tidak aktif", "Inactive")}</span>}</div>
                   <div className="text-slate-500">{L("Tahun", "Standard")} {c.year} · Lv {c.level} · {c.xp} XP</div>
+                  <div className="text-xs font-semibold">{c.religiousSubject === "pi" ? <span className="text-indigo-700">☪️ {L("Pendidikan Islam", "Islamic Studies")}</span> : c.religiousSubject === "pm" ? <span className="text-indigo-700">🤝 {L("Pendidikan Moral", "Moral Education")}</span> : <span className="text-amber-700">⚠️ {L("Pilih Pendidikan Islam atau Moral", "Choose Islamic Studies or Moral Education")}</span>}</div>
                   <div className="mt-2 grid grid-cols-3 gap-1 text-center">
                     <div className="rounded bg-amber-50 p-1"><div className="font-bold">{c.coins}</div><div className="text-[10px] text-slate-500">{L("Syiling", "Coins")}</div></div>
                     <div className="rounded bg-emerald-50 p-1"><div className="font-bold">{c.correct}/{c.answered}</div><div className="text-[10px] text-slate-500">{L("Betul", "Correct")}</div></div>

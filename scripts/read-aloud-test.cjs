@@ -24,7 +24,7 @@ const mock = (voiceSet) => {
   const ok = (c, m) => { c ? pass++ : fail++; console.log(c ? "  ✅" : "  ❌", m); };
   const setup = await b.newContext();
   await setup.request.post(B + "/api/auth/setup", { data: { name: "Ibu", email: "ibu@example.com", password: "supersecret1" } });
-  await setup.request.post(B + "/api/parent/students", { data: { fullName: "Aina", username: "aina", pin: "2468", year: 3 } });
+  await setup.request.post(B + "/api/parent/students", { data: { fullName: "Aina", username: "aina", pin: "2468", year: 3, religiousSubject: "pi" } });
   async function kid(voiceSet, opts = {}) {
     const c = await b.newContext({ viewport: { width: 1000, height: 900 }, ...opts });
     if (voiceSet === "none") await c.addInitScript(() => { delete Window.prototype.speechSynthesis; delete window.speechSynthesis; delete window.SpeechSynthesisUtterance; });

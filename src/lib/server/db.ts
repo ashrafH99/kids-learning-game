@@ -80,6 +80,17 @@ function syncSeeds(db: DB) {
   for (const st of db.students) {
     const ov = st.accessOverride as any;
     if (ov && "years" in ov) st.accessOverride = ov.tier ? { tier: ov.tier } : undefined;
+    // The earlier "religion" setting (and the child's own pick in Challenges) became the
+    // parent's Islamic Studies / Moral Education setting.
+    const old = st as any;
+    if ("religion" in old || "challengeSubject" in old) {
+      if (!st.religiousSubject) {
+        if (old.religion === "other") st.religiousSubject = "pm";
+        else if (old.challengeSubject === "pi" || old.challengeSubject === "pm") st.religiousSubject = old.challengeSubject;
+        else if (old.religion === "islam") st.religiousSubject = "pi";
+      }
+      delete old.religion; delete old.challengeSubject;
+    }
   }
   const itemIds = new Set(db.shopItems.map((i) => i.id));
   for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });

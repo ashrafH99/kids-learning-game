@@ -65,15 +65,15 @@ r = await parent("/auth/parent", { body: { email: "parent@example.com", password
 ok(r.status === 200, "parent logs in");
 
 step("2–3. Parent creates two students with different years");
-r = await parent("/parent/students", { body: { fullName: "Aina Sofea", username: "aina", pin: "1234", year: 3 } });
+r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Aina Sofea", username: "aina", pin: "1234", year: 3 } });
 ok(r.status === 200, "student 1 (Year 3) created");
 const aina = r.data.id;
-r = await parent("/parent/students", { body: { fullName: "Adam Haris", username: "adam", pin: "5678", year: 5 } });
+r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Adam Haris", username: "adam", pin: "5678", year: 5 } });
 ok(r.status === 200, "student 2 (Year 5) created");
 const adam = r.data.id;
-r = await parent("/parent/students", { body: { fullName: "Dup", username: "aina", pin: "1111", year: 1 } });
+r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Dup", username: "aina", pin: "1111", year: 1 } });
 ok(r.status === 409, "duplicate username rejected");
-r = await parent("/parent/students", { body: { fullName: "Bad Pin", username: "badpin", pin: "12a4", year: 1 } });
+r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Bad Pin", username: "badpin", pin: "12a4", year: 1 } });
 ok(r.status === 400, "non-4-digit PIN rejected");
 ok(!JSON.stringify(db().students).includes('"1234"'), "PINs are stored hashed, never in plain text");
 
@@ -187,40 +187,32 @@ ok(r.data.student.fullName === "Adam Haris" && r.data.student.year === 5 && r.da
 r = await s2("/shop");
 ok(!r.data.items.find((i) => i.id === "hat_cap").owned && r.data.avatar.hat === null, "student 2 has own separate inventory");
 
-step("Challenges: Pendidikan Islam or Pendidikan Moral");
+step("Islamic Studies / Moral Education (parent's setting, used by Challenges)");
 {
   const subjectsOf = (sid) => new Set(sessionQids(sid).map((q) => q.split("-")[0]));
-  const start = async (body) => { const x = await s2("/session/start", { body }); return x.status === 200 ? subjectsOf(x.data.id) : x; };
+  const start = async (body) => { const x = await s2("/session/start", { body }); return x.status === 200 ? subjectsOf(x.data.id) : new Set(["error " + x.status]); };
+  const all = async () => { const out = new Set(); for (const kind of ["mixed", "ten", "perfect", "streak", "beat_clock"]) for (const s of await start({ mode: "challenge", kind })) out.add(s); for (const s of await start({ mode: "game", kind: "tf_speed" })) out.add(s); return out; };
+  r = await parent("/parent/students", { body: { fullName: "No Choice", pin: "9753", year: 2 } });
+  ok(r.status === 400 && r.data.code === "religious_subject", "a child profile cannot be created without choosing Islamic Studies or Moral Education (400)");
+  r = await parent("/parent/students", { body: { fullName: "Bad Choice", pin: "9753", year: 2, religiousSubject: "art" } });
+  ok(r.status === 400, "an unknown choice is refused (400)");
   r = await s2("/student/home");
-  ok(r.data.challenge.subject === "pi" && r.data.challenge.canChoose === true && r.data.student.religion === null, "religion not set: the child can choose, Pendidikan Islam until they do");
-  let mix = await start({ mode: "challenge", kind: "mixed", religiousSubject: "pm" });
-  let ten = await start({ mode: "challenge", kind: "ten", religiousSubject: "pm" });
-  ok(mix.has("pm") && !mix.has("pi") && !ten.has("pi"), "child chooses Moral: challenges include Moral and leave out Islamic Education");
-  ok((await s2("/student/home")).data.challenge.subject === "pm", "the child's choice is remembered");
-  mix = await start({ mode: "challenge", kind: "mixed" });
-  ok(mix.has("pm") && !mix.has("pi"), "next challenge without a choice uses the remembered Moral");
-  mix = await start({ mode: "challenge", kind: "mixed", religiousSubject: "pi" });
-  ok(mix.has("pi") && !mix.has("pm"), "child chooses Islamic Education: Moral is left out");
-  r = await s2("/session/start", { body: { mode: "challenge", kind: "ten", religiousSubject: "art" } });
-  ok(r.status === 400, "an unknown religious subject is refused (400)");
-  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religion: "atheist" } });
-  ok(r.status === 400, "parent: an invalid religion is refused (400)");
-  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religion: "other" } });
-  ok(r.status === 200 && r.data.religion === "other", "parent marks the child as non-Muslim");
-  r = await s2("/student/home");
-  ok(r.data.challenge.subject === "pm" && r.data.challenge.canChoose === false, "non-Muslim child: challenges use Moral, no choice offered");
-  r = await s2("/session/start", { body: { mode: "challenge", kind: "mixed", religiousSubject: "pi" } });
-  ok(r.status === 403 && r.data.code === "religion", "non-Muslim child cannot start a challenge with Islamic Education (403)");
-  mix = await start({ mode: "challenge", kind: "mixed" });
-  const tf = await start({ mode: "game", kind: "tf_speed" });
-  let anyPi = false;
-  for (const kind of ["ten", "perfect", "streak", "beat_clock"]) { const x = await start({ mode: "challenge", kind }); if (x.has("pi")) anyPi = true; }
-  ok(mix.has("pm") && !mix.has("pi") && !tf.has("pi") && !anyPi, "non-Muslim child: every challenge and the True/False game include Moral and no Islamic Education");
-  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religion: "islam" } });
-  ok(r.status === 200 && (await s2("/student/home")).data.challenge.canChoose === true, "parent marks the child as Muslim: the choice comes back");
-  r = await parent("/parent/students", { body: { fullName: "Religion Kid", pin: "9753", year: 2, religion: "other" } });
-  ok(r.status === 200 && r.data.religion === "other", "religion can be set when the child is created");
-  await parent(`/parent/students/${r.data.id}?confirm=Religion%20Kid`, { method: "DELETE" });
+  ok(r.data.student.religiousSubject === "pi" && !("challenge" in r.data), "Adam's profile says Islamic Studies; there is no choice for the child to make");
+  let got = await all();
+  ok(got.has("pi") && !got.has("pm"), "Islamic Studies: every challenge and the True/False game include Islamic Studies and no Moral Education");
+  got = await start({ mode: "challenge", kind: "mixed", religiousSubject: "pm" });
+  ok(got.has("pi") && !got.has("pm"), "the child cannot switch it from Challenges (a choice sent with the request is ignored)");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religiousSubject: "bogus" } });
+  ok(r.status === 400, "parent: an invalid change is refused (400)");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religiousSubject: "pm" } });
+  ok(r.status === 200 && r.data.religiousSubject === "pm", "parent changes Adam to Moral Education from the Parent Dashboard");
+  got = await all();
+  ok(got.has("pm") && !got.has("pi"), "Challenges follow the change at once: Moral Education and no Islamic Studies");
+  ok(db().students.find((x) => x.id === aina).religiousSubject === "pi" && db().students.find((x) => x.id === adam).religiousSubject === "pm", "each child keeps their own setting (Aina: Islamic Studies, Adam: Moral Education), saved in the database");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { fullName: "Adam Haris" } });
+  ok(r.status === 200 && r.data.religiousSubject === "pm", "editing other profile fields keeps the setting");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religiousSubject: "pi" } });
+  ok(r.status === 200 && (await all()).has("pi"), "changing back to Islamic Studies works the same way");
 }
 
 step("Data isolation between students");
@@ -305,18 +297,18 @@ r = await ainaAgain("/shop");
 ok(r.data.items.find((i) => i.id === "top_tee_red").price !== 1, "family B's shop price change does not affect family A");
 
 step("Child profiles: add with avatar, PIN confirmation, unique PIN");
-r = await famB("/parent/students", { body: { fullName: "Hana B", year: 2, pin: "2468", pinConfirm: "2469" } });
+r = await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Hana B", year: 2, pin: "2468", pinConfirm: "2469" } });
 ok(r.status === 400, "mismatched PIN confirmation refused");
-r = await famB("/parent/students", { body: { fullName: "Hana B", year: 2, pin: "2468", pinConfirm: "2468", avatar: { base: "nope" } } });
+r = await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Hana B", year: 2, pin: "2468", pinConfirm: "2468", avatar: { base: "nope" } } });
 ok(r.status === 400, "invalid avatar refused");
-r = await famB("/parent/students", { body: { fullName: "Hana B", year: 2, pin: "2468", pinConfirm: "2468", avatar: { base: "bunny", skin: 2, hairColor: "#c2410c", hair: "hair_tudung" } } });
+r = await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Hana B", year: 2, pin: "2468", pinConfirm: "2468", avatar: { base: "bunny", skin: 2, hairColor: "#c2410c", hair: "hair_tudung" } } });
 ok(r.status === 200 && r.data.avatar.base === "bunny" && r.data.avatar.hair === "hair_tudung", "child created without username, with chosen avatar");
 const hana = r.data.id;
-r = await famB("/parent/students", { body: { fullName: "Irfan B", year: 7, pin: "1357", pinConfirm: "1357" } });
+r = await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Irfan B", year: 7, pin: "1357", pinConfirm: "1357" } });
 ok(r.status === 400, "school level outside Standard 1–6 refused");
-r = await famB("/parent/students", { body: { fullName: "Irfan B", year: 4, pin: "2468", pinConfirm: "2468" } });
+r = await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Irfan B", year: 4, pin: "2468", pinConfirm: "2468" } });
 ok(r.status === 409, "sibling cannot reuse an existing PIN");
-r = await famB("/parent/students", { body: { fullName: "Irfan B", year: 4, pin: "1357", pinConfirm: "1357" } });
+r = await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Irfan B", year: 4, pin: "1357", pinConfirm: "1357" } });
 const irfan = r.data.id;
 ok(r.status === 200, "second child created");
 r = await famB(`/parent/students/${irfan}`, { method: "PATCH", body: { fullName: "Irfan Bin B", year: 5, avatar: { base: "robot" } } });
@@ -537,7 +529,7 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });
   await v2("/track/visit", { method: "POST", body: {}, headers: BROWSER });
   await bot("/track/visit", { method: "POST", body: {}, headers: { "User-Agent": "Googlebot/2.1" } });
-  await famB("/parent/students", { body: { fullName: "Zara B", year: 1, pin: "8642", pinConfirm: "8642" } });
+  await famB("/parent/students", { body: { religiousSubject: "pi", fullName: "Zara B", year: 1, pin: "8642", pinConfirm: "8642" } });
   await anon("/auth/signup", { body: { name: "Parent C", email: "familyc@example.com", password: "familyc-pass1" } });
   r = await deviceB("/session/start", { body: { mode: "practice", subject: "mt" } });
   await deviceB(`/session/${r.data.id}/answer`, { body: { idx: 0, answer: "x" } });
