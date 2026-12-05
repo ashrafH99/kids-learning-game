@@ -9,6 +9,7 @@ import { useStudent } from "@/components/StudentContext";
 import { sfx } from "@/lib/client/sound";
 import { SUBJECTS } from "@/lib/subjects";
 import Loading from "@/components/Loading";
+import ReadAloud from "@/components/ReadAloud";
 import type { PublicQuestion } from "@/lib/types";
 
 const AUTO_ADVANCE = new Set(["beat_clock", "game:tf_speed", "game:math"]);
@@ -138,7 +139,10 @@ function Runner({ s, onDone }: { s: any; onDone: (r: any) => void }) {
           <span className="ml-auto text-slate-500">{L("Soalan", "Question")} {idx + 1}/{qs.length}</span>
         </div>
         {q.media && <div className="mb-2 text-center text-7xl">{q.media}</div>}
-        <h2 className="text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
+        <div className="flex items-start gap-3">
+          <h2 className="min-w-0 flex-1 text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
+          <ReadAloud q={q} />
+        </div>
         <div className="mt-5">
           <QuestionInput key={idx} q={q} disabled={!!feedback || busy} onAnswer={submit} selected={saved[idx]?.answer} exam={isExam} feedback={feedback} />
         </div>

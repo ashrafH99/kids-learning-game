@@ -165,6 +165,17 @@ The E2E script covers your 16-step family journey plus the parent and child acco
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.
 
+## Read Aloud (text-to-speech)
+
+Every quiz question has a big 🔊 button beside it. This covers practice, exams, challenges and the question games.
+- **What it reads:** tapping it reads the question and its answer options exactly as shown: A–D, True/False or Betul/Salah, or both columns of a matching question. It **never** reads the correct answer, hints, feedback or pictures. Maths symbols and blanks are spoken as words ("7 darab 8 sama dengan tempat kosong"), and options that are only a punctuation mark are read by name ("koma", "comma").
+- **No autoplay:** nothing plays until the child taps. Moving to the next question stops it.
+- **Controls:** while reading, the button becomes ⏸ Pause, then ▶ Resume, and a ⏹ Stop button appears. Tap 🔊 again to replay as often as needed.
+- **Language:** each part is detected on its own, so a Malay question uses a Malay voice and an English one an English voice, even within one quiz. For example, English questions with Malay options get both voices.
+- **Voices:** it prefers a natural Malaysian voice (`ms-MY`). If the device has no Malay voice it uses the closest one (Indonesian) and shows a note. English prefers `en-GB`, then other English voices.
+- **Browser support:** it uses the browser's built-in Web Speech API (Chrome, Edge, Safari, Android, iPad/iPhone); nothing is sent to a server and no API key is needed. Where a browser has no speech support, the button shows a friendly message instead.
+- **Code:** `src/lib/client/readAloud.ts` and `src/components/ReadAloud.tsx`. Browser test: `node scripts/read-aloud-test.cjs` (app running on an empty data dir).
+
 ## Challenges: Pendidikan Islam or Pendidikan Moral
 
 Challenges include **either** Pendidikan Islam **or** Pendidikan Moral, never both. This also applies to the True/False Speed game on the Challenges page.
