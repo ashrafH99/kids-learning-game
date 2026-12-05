@@ -393,7 +393,7 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     r = await owner("/admin/questions", { body: { subject: "mt", year: 3, topic: "Full", subtopic: "x", difficulty: 1, type: "tf", question: `Full bank ${tier}: 1 + 1 = 2`, answer: "true", explanation: "x", tier } });
     ok(r.status === 409 && r.data.code === "tier_full", `a full bank refuses a new ${tier} question`);
   }
-  const csv = "year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation\n" + Array.from({ length: 3 }, (_, i) => `3,mt,Isi,Isi,1,tf,"Fill ${i}: ${i} + 1 = ${i + 1}",,true,x`).join("\n");
+  const csv = "year,subject,topic,subtopic,type,question,options,answer,explanation\n" + Array.from({ length: 3 }, (_, i) => `3,mt,Isi,Isi,tf,"Fill ${i}: ${i} + 1 = ${i + 1}",,true,x`).join("\n");
   r = await owner("/admin/questions/import", { body: { csv, tier: "normal" } });
   ok(r.data.added === 0 && r.data.errorCount === 3 && /Normal is full/.test(r.data.errors[0]), "CSV import into a full bank adds nothing");
   r = await owner(`/admin/questions/${mt3.find((q) => q.tier === "premium").id}`, { method: "PATCH", body: { tier: "normal" } });

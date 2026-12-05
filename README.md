@@ -1,7 +1,7 @@
 # EduQuest Malaysia 🇲🇾
 **Learn, Play, Earn & Level Up!** — *Belajar, Main, Kumpul Syiling & Naik Tahap!*
 
-A family-only, gamified learning RPG for Malaysian primary school children (KSSR Year 1–6), with a parent monitoring dashboard. Bahasa Melayu is the default interface language, with a one-tap switch to English.
+A family-only, gamified learning RPG for Malaysian primary school children (KSSR Year 1–6), with a parent monitoring dashboard. English is the default interface language, with a one-tap switch to Bahasa Melayu.
 
 > Every family is private: parents only ever see their own children. There is no chat, no ads, no real-money purchases and no public leaderboard (the leaderboard is siblings-only).
 

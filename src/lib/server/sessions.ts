@@ -179,7 +179,6 @@ export function startSession(db: DB, student: Student, p: StartParams) {
 
   if (mode === "practice") {
     if (p.topic) pool = pool.filter((q) => q.topic === p.topic);
-    if (p.difficulty) pool = pool.filter((q) => q.difficulty === p.difficulty);
     count = Math.min(Math.max(5, p.count || 10), 20);
   } else if (mode === "exam") {
     count = [10, 20, 30, 50].includes(p.count || 0) ? p.count! : 10;
@@ -236,7 +235,7 @@ export function startSession(db: DB, student: Student, p: StartParams) {
 
   const now = new Date().toISOString();
   const session: Session = {
-    id: newId("s_"), studentId: student.id, mode, kind, year, subject, topic: p.topic || null, difficulty: p.difficulty || null,
+    id: newId("s_"), studentId: student.id, mode, kind, year, subject, topic: p.topic || null, difficulty: null,
     items, answers: {}, startedAt: now, lastActivityAt: now, finishedAt: null, timeLimitSec: time, status: "active",
     run: 0, bestRun: 0, coinsEarned: 0, xpEarned: 0, score: null,
   };

@@ -5,7 +5,7 @@ import { SCHOOL_YEARS, SUBJECT_IDS } from "@/lib/subjects";
 import { Modal, subName } from "@/components/parent/ui";
 import { TIERS, call, tierName } from "../adminApi";
 
-const TEMPLATE = `year,subject,topic,subtopic,difficulty,type,question,options,answer,explanation,tier
+const TEMPLATE = `year,subject,topic,subtopic,type,question,options,answer,explanation,tier
 3,mt,Pecahan,Pecahan setara,2,mcq,"Pecahan manakah setara dengan 1/2?",2/4;1/3;3/4;2/3,2/4,"2/4 dipermudahkan menjadi 1/2.",normal
 2,en,Grammar,Plurals,1,fill,"One child, two ___",,children,"Child is irregular: children.",premium
 4,sn,Haiwan,Tabiat makan,1,tf,"Lembu ialah herbivor.",,true,"Lembu makan tumbuhan sahaja.",pro
@@ -159,7 +159,7 @@ function EditQuestion({ q, onClose, onDone }: { q: any; onClose: () => void; onD
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const body = { ...f, year: Number(f.year), difficulty: Number(f.difficulty), options: String(f.options || "") };
+    const body = { ...f, year: Number(f.year), difficulty: Number(f.difficulty) || 1, options: String(f.options || "") };
     delete body.id; delete body.source; delete body.updatedAt; delete body.ownerId; delete body.lang;
     try {
       if (q.id) await call(`/admin/questions/${q.id}`, { method: "PATCH", body: JSON.stringify(body) });
@@ -181,7 +181,6 @@ function EditQuestion({ q, onClose, onDone }: { q: any; onClose: () => void; onD
           <label className="text-sm font-semibold">Year<select className="p-input mt-1" value={f.year} onChange={set("year")}>{SCHOOL_YEARS.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="text-sm font-semibold">Subject<select className="p-input mt-1" value={f.subject} onChange={set("subject")} disabled={!!q.id}>{SUBJECT_IDS.map((s) => <option key={s} value={s}>{subName(s, "en")}</option>)}</select></label>
           <label className="text-sm font-semibold">Type<select className="p-input mt-1" value={f.type} onChange={set("type")}><option value="mcq">MCQ</option><option value="tf">True/False</option><option value="fill">Fill blank</option><option value="match">Matching</option></select></label>
-          <label className="text-sm font-semibold">Difficulty<select className="p-input mt-1" value={f.difficulty} onChange={set("difficulty")}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option></select></label>
           <label className="text-sm font-semibold">Tier<select className="p-input mt-1" value={f.tier} onChange={set("tier")}>{TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -220,7 +219,7 @@ function ImportCsv({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   return (
     <Modal onClose={onClose} wide>
       <h3 className="text-lg font-bold">Import questions from CSV</h3>
-      <p className="mt-1 text-sm text-gray-500">Columns: year, subject (bm/en/mt/sn/sj/pi/pm), topic, subtopic, difficulty, type, question, options, answer, explanation, and optionally tier (normal/premium/pro).</p>
+      <p className="mt-1 text-sm text-gray-500">Columns: year, subject (bm/en/mt/sn/sj/pi/pm), topic, subtopic, type, question, options, answer, explanation, and optionally tier (normal/premium/pro).</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button className="p-btn-ghost" onClick={download}>⬇ Download template</button>
         <label className="p-btn-ghost cursor-pointer">📂 Choose file<input type="file" accept=".csv,text/csv" className="hidden" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setCsv(await file.text()); }} /></label>

@@ -152,7 +152,7 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((c) => c.trim()));
 }
 
-export const CSV_HEADER = ["year", "subject", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"];
+export const CSV_HEADER = ["year", "subject", "topic", "subtopic", "type", "question", "options", "answer", "explanation"];
 
 /** CSV import; an optional "tier" column (normal/premium/pro) places each row, default = the chosen tier. */
 export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
@@ -169,7 +169,7 @@ export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
     const subject = col(r, "subject").trim().toLowerCase() as SubjectId;
     const tierCell = col(r, "tier").trim().toLowerCase();
     if (tierCell && !isTier(tierCell)) { errors.push(`Row ${i + 2}: tier must be normal, premium or pro`); return; }
-    const built = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), col(r, "difficulty"), col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
+    const built = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), "1", col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
     if (typeof built === "string") { errors.push(`Row ${i + 2}: ${built}`); return; }
     if (isDuplicate(db, built)) { skipped++; return; }
     const q: Question = { ...built, id: newId("q_"), ownerId: null, tier: (tierCell as Tier) || fallback };

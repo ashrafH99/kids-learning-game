@@ -19,7 +19,6 @@ function Learn() {
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [topics, setTopics] = useState<any[]>([]);
   const [topic, setTopic] = useState<string | null>(null);
-  const [difficulty, setDifficulty] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -40,7 +39,7 @@ function Learn() {
   async function start() {
     setBusy(true);
     try {
-      const r = await api("/session/start", { body: { mode: "practice", year, subject, topic, difficulty, count: 10 } });
+      const r = await api("/session/start", { body: { mode: "practice", year, subject, topic, count: 10 } });
       router.push(`/play/session/${r.id}`);
     } catch (e: any) { fx.toast(e.code === "empty" ? L("Tiada soalan untuk pilihan ini. Cuba pilihan lain!", "No questions for this choice. Try another!") : e.message, "error"); setBusy(false); }
   }
@@ -88,12 +87,6 @@ function Learn() {
               <button key={t.topic} onClick={() => setTopic(t.topic)} className={`btn px-4 py-2 ${topic === t.topic ? "bg-violet-600 text-white" : "bg-white"}`}>
                 {t.topic} <span className="text-xs opacity-70">({t.count}{t.accuracy !== null ? ` · ${t.accuracy}%` : ""})</span>
               </button>
-            ))}
-          </div>
-          <h2 className="mb-2 mt-4 font-black">{L("Tahap kesukaran", "Difficulty")}</h2>
-          <div className="flex flex-wrap gap-2">
-            {[[null, "🎯", L("Semua", "All")], [1, "⭐", L("Mudah", "Easy")], [2, "⭐⭐", L("Sederhana", "Medium")], [3, "⭐⭐⭐", L("Sukar", "Hard")]].map(([d, icon, label]) => (
-              <button key={String(d)} onClick={() => setDifficulty(d as number | null)} className={`btn px-4 py-2 ${difficulty === d ? "bg-violet-600 text-white" : "bg-white"}`}>{icon} {label}</button>
             ))}
           </div>
           <button onClick={start} disabled={busy} className="btn-green mt-5 w-full text-xl">▶ {L("Mula Latihan", "Start Practice")}</button>
