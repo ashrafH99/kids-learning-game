@@ -93,7 +93,13 @@ export interface Student {
   lockedUntil: string | null;
   /** Per-child Question Bank access set by the Super Admin. Missing fields are inherited from the parent. */
   accessOverride?: { tier?: Tier | null };
+  /** Set by the parent. "other" (not Muslim): challenges use Pendidikan Moral, never Pendidikan Islam. Missing = not set. */
+  religion?: Religion;
+  /** The child's own choice for challenges, Pendidikan Islam ("pi") or Pendidikan Moral ("pm"). */
+  challengeSubject?: "pi" | "pm";
 }
+
+export type Religion = "islam" | "other";
 
 export interface RewardValues {
   correct: number;

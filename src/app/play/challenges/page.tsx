@@ -30,10 +30,18 @@ export default function Challenges() {
   const { home } = useStudent();
   const [board, setBoard] = useState<any[] | null | "off">(null);
   useEffect(() => { api("/leaderboard").then(setBoard).catch(() => setBoard("off")); }, []);
+  // Pendidikan Islam or Pendidikan Moral in challenges (a non-Muslim child always gets Moral).
+  const enabled: string[] = home?.settings.enabledSubjects ?? [];
+  const canChoose = home?.challenge?.canChoose !== false;
+  const [rel, setRel] = useState<"pi" | "pm">("pi");
+  useEffect(() => { if (home?.challenge?.subject) setRel(home.challenge.subject); }, [home?.challenge?.subject]);
+  const relOptions = (canChoose ? ["pi", "pm"] : ["pm"]).filter((x) => enabled.includes(x)) as ("pi" | "pm")[];
+  const relSubject = relOptions.includes(rel) ? rel : relOptions[0];
 
   async function start(mode: "challenge" | "game", kind: string) {
     try {
-      const r = await api("/session/start", { body: { mode, kind } });
+      const withRel = mode === "challenge" || kind === "tf_speed";
+      const r = await api("/session/start", { body: { mode, kind, ...(withRel && relSubject ? { religiousSubject: relSubject } : {}) } });
       router.push(`/play/session/${r.id}`);
     } catch (e: any) { fx.toast(e.message, "error"); }
   }
@@ -43,6 +51,17 @@ export default function Challenges() {
     <div className="space-y-6">
       <section>
         <h1 className="mb-3 text-3xl font-black">🏁 {L("Cabaran", "Challenges")}</h1>
+        {relOptions.length > 0 && (
+          <div className="card mb-4 flex flex-wrap items-center gap-2 p-3">
+            <span className="mr-1 text-sm font-black">{canChoose ? L("Soalan agama dan moral dalam cabaran:", "Religion and moral questions in challenges:") : L("Cabaran kamu termasuk:", "Your challenges include:")}</span>
+            {relOptions.map((id) => (
+              <button key={id} type="button" onClick={() => setRel(id)} disabled={!canChoose} aria-pressed={relSubject === id}
+                className={`rounded-full px-4 py-2 text-sm font-black transition ${relSubject === id ? "bg-violet-600 text-white shadow" : "bg-violet-50 text-violet-800 hover:bg-violet-100"}`}>
+                {id === "pi" ? `☪️ ${L("Pendidikan Islam", "Islamic Education")}` : `🤝 ${L("Pendidikan Moral", "Moral Education")}`}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CHALLENGES.map((c) => (
             <button key={c.kind} onClick={() => start("challenge", c.kind)} className={`group rounded-3xl bg-gradient-to-br ${c.c} p-5 text-left text-white shadow-lg transition hover:-translate-y-1`}>

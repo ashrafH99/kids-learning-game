@@ -6,6 +6,7 @@ import { newId } from "./db";
 import { HttpError } from "./auth";
 import { awardCoins, awardXp, checkAchievements, getSettings, touchStreak } from "./economy";
 import { childAccess, childQuestions } from "./family";
+import { challengeSubject } from "./student";
 
 // ---------- helpers ----------
 function shuffle<T>(arr: T[]): T[] {
@@ -141,6 +142,8 @@ export interface StartParams {
   difficulty?: number | null;
   count?: number;
   timer?: boolean;
+  /** Challenges and the True/False game: Pendidikan Islam ("pi") or Pendidikan Moral ("pm"). */
+  religiousSubject?: "pi" | "pm";
 }
 
 const CHALLENGES: Record<string, { count: number; time: number | null; types?: Question["type"][] }> = {
@@ -172,6 +175,18 @@ export function startSession(db: DB, student: Student, p: StartParams) {
   // Only questions from ONE school year, enabled subjects, enabled questions.
   const familyPool = childQuestions(db, student, { year });
   let pool = familyPool.filter((q) => q.year === year && enabled.includes(q.subject) && (subject === "all" || q.subject === subject));
+  // Challenges (and the mixed-subject True/False game on the Challenges page) include
+  // Pendidikan Islam OR Pendidikan Moral, never both. A non-Muslim child always gets Moral.
+  let mixEnabled = enabled;
+  if (mode === "challenge" || (mode === "game" && p.kind === "tf_speed")) {
+    if (p.religiousSubject !== undefined && p.religiousSubject !== "pi" && p.religiousSubject !== "pm") throw new HttpError(400, "religiousSubject must be pi or pm");
+    if (p.religiousSubject === "pi" && student.religion === "other") throw new HttpError(403, "Pendidikan Islam is not part of this child's challenges", "religion");
+    const keep = challengeSubject(student, p.religiousSubject);
+    if (p.religiousSubject && student.religion !== "other") student.challengeSubject = keep;
+    const drop = keep === "pi" ? "pm" : "pi";
+    pool = pool.filter((q) => q.subject !== drop);
+    mixEnabled = enabled.filter((x) => x !== drop);
+  }
   let kind = mode as string;
   let count = 10;
   let time: number | null = null;
@@ -195,7 +210,7 @@ export function startSession(db: DB, student: Student, p: StartParams) {
     if (c.types) pool = pool.filter((q) => c.types!.includes(q.type));
     if (kind === "mixed") {
       // round-robin across subjects for a true mix
-      const bySub = enabled.map((s) => shuffle(pool.filter((q) => q.subject === s))).filter((a) => a.length);
+      const bySub = mixEnabled.map((s) => shuffle(pool.filter((q) => q.subject === s))).filter((a) => a.length);
       const mixed: Question[] = [];
       for (let i = 0; mixed.length < count && i < 50; i++) for (const arr of bySub) if (arr[i] && mixed.length < count) mixed.push(arr[i]);
       pool = mixed;

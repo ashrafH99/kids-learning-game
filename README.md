@@ -165,6 +165,14 @@ The E2E script covers your 16-step family journey plus the parent and child acco
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.
 
+## Challenges: Pendidikan Islam or Pendidikan Moral
+
+Challenges include **either** Pendidikan Islam **or** Pendidikan Moral, never both. This also applies to the True/False Speed game on the Challenges page.
+- The parent sets each child's religion (Muslim / Non-Muslim) on the child's profile.
+- **Non-Muslim child:** challenges always include Moral and leave out Islamic Education. The server refuses a challenge with Islamic Education (403).
+- **Muslim child, or religion not set:** the child picks Islamic Education or Moral at the top of the Challenges page. The pick is remembered; it is Islamic Education until they choose.
+- Practice and exams are not affected: they still follow the subjects the parent switched on in Settings.
+
 ## Question Bank tiers (Super Admin only)
 
 The Question Bank is managed only from the Owner Control Panel (`/admin` → **Question Bank**, or `/admin/questions`). Parents cannot see or change it.

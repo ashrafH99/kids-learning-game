@@ -1,5 +1,5 @@
 import "server-only";
-import type { AvatarConfig, DB, Parent, Session, Settings, Student, SubjectId } from "../types";
+import type { AvatarConfig, DB, Parent, Religion, Session, Settings, Student, SubjectId } from "../types";
 import { SUBJECT_IDS, isSchoolYear } from "../subjects";
 import { CATEGORIES } from "../shopCatalog";
 import { levelInfo, myDate } from "../game";
@@ -46,7 +46,13 @@ function checkPin(pin: unknown, confirm: unknown) {
   if (confirm !== undefined && String(confirm) !== String(pin)) throw new HttpError(400, "PINs do not match", "pin_mismatch");
 }
 
-export function createStudent(db: DB, parent: Parent, b: { fullName?: string; username?: string; pin?: string; pinConfirm?: string; year?: number; avatar?: Partial<AvatarConfig> }) {
+function checkReligion(r: unknown): Religion | undefined {
+  if (r === undefined || r === null || r === "") return undefined;
+  if (r !== "islam" && r !== "other") throw new HttpError(400, "Religion must be islam or other");
+  return r;
+}
+
+export function createStudent(db: DB, parent: Parent, b: { fullName?: string; username?: string; pin?: string; pinConfirm?: string; year?: number; avatar?: Partial<AvatarConfig>; religion?: string }) {
   const fullName = (b.fullName || "").trim();
   if (fullName.length < 2 || fullName.length > 60) throw new HttpError(400, "Child's name is required (2–60 characters)");
   // Children log in by choosing their profile + PIN. A username is optional (kept for older clients).
@@ -58,6 +64,7 @@ export function createStudent(db: DB, parent: Parent, b: { fullName?: string; us
     do username = "u_" + newId().slice(0, 10); while (db.students.some((s) => s.username === username));
   }
   checkPin(b.pin, b.pinConfirm);
+  const religion = checkReligion(b.religion);
   const year = Number(b.year);
   if (!isSchoolYear(year)) throw new HttpError(400, "School level must be Standard 1–6");
   if (db.students.filter((s) => s.parentId === parent.id).length >= 12) throw new HttpError(400, "Maximum 12 children per family");
@@ -66,13 +73,18 @@ export function createStudent(db: DB, parent: Parent, b: { fullName?: string; us
   const s: Student = {
     id: newId("st_"), parentId: parent.id, fullName, username, pinHash: hashSecret(b.pin!), year, avatar: avatarFrom(defaultAvatar(count), b.avatar),
     xp: 0, coins: 0, streak: { current: 0, best: 0, lastDate: null }, active: true, createdAt: new Date().toISOString(), pinFails: 0, lockedUntil: null,
+    ...(religion ? { religion } : {}),
   };
   db.students.push(s);
   return publicStudent(s);
 }
 
-export function updateStudent(db: DB, parent: Parent, id: string, b: { fullName?: string; year?: number; pin?: string; pinConfirm?: string; active?: boolean; avatar?: Partial<AvatarConfig> }) {
+export function updateStudent(db: DB, parent: Parent, id: string, b: { fullName?: string; year?: number; pin?: string; pinConfirm?: string; active?: boolean; avatar?: Partial<AvatarConfig>; religion?: string | null }) {
   const s = ownChild(db, parent, id);
+  if (b.religion !== undefined) {
+    const r = checkReligion(b.religion);
+    if (r) s.religion = r; else delete s.religion;
+  }
   if (b.fullName !== undefined) {
     if (b.fullName.trim().length < 2 || b.fullName.trim().length > 60) throw new HttpError(400, "Invalid name");
     s.fullName = b.fullName.trim();

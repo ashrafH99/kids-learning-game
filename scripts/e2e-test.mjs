@@ -187,6 +187,42 @@ ok(r.data.student.fullName === "Adam Haris" && r.data.student.year === 5 && r.da
 r = await s2("/shop");
 ok(!r.data.items.find((i) => i.id === "hat_cap").owned && r.data.avatar.hat === null, "student 2 has own separate inventory");
 
+step("Challenges: Pendidikan Islam or Pendidikan Moral");
+{
+  const subjectsOf = (sid) => new Set(sessionQids(sid).map((q) => q.split("-")[0]));
+  const start = async (body) => { const x = await s2("/session/start", { body }); return x.status === 200 ? subjectsOf(x.data.id) : x; };
+  r = await s2("/student/home");
+  ok(r.data.challenge.subject === "pi" && r.data.challenge.canChoose === true && r.data.student.religion === null, "religion not set: the child can choose, Pendidikan Islam until they do");
+  let mix = await start({ mode: "challenge", kind: "mixed", religiousSubject: "pm" });
+  let ten = await start({ mode: "challenge", kind: "ten", religiousSubject: "pm" });
+  ok(mix.has("pm") && !mix.has("pi") && !ten.has("pi"), "child chooses Moral: challenges include Moral and leave out Islamic Education");
+  ok((await s2("/student/home")).data.challenge.subject === "pm", "the child's choice is remembered");
+  mix = await start({ mode: "challenge", kind: "mixed" });
+  ok(mix.has("pm") && !mix.has("pi"), "next challenge without a choice uses the remembered Moral");
+  mix = await start({ mode: "challenge", kind: "mixed", religiousSubject: "pi" });
+  ok(mix.has("pi") && !mix.has("pm"), "child chooses Islamic Education: Moral is left out");
+  r = await s2("/session/start", { body: { mode: "challenge", kind: "ten", religiousSubject: "art" } });
+  ok(r.status === 400, "an unknown religious subject is refused (400)");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religion: "atheist" } });
+  ok(r.status === 400, "parent: an invalid religion is refused (400)");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religion: "other" } });
+  ok(r.status === 200 && r.data.religion === "other", "parent marks the child as non-Muslim");
+  r = await s2("/student/home");
+  ok(r.data.challenge.subject === "pm" && r.data.challenge.canChoose === false, "non-Muslim child: challenges use Moral, no choice offered");
+  r = await s2("/session/start", { body: { mode: "challenge", kind: "mixed", religiousSubject: "pi" } });
+  ok(r.status === 403 && r.data.code === "religion", "non-Muslim child cannot start a challenge with Islamic Education (403)");
+  mix = await start({ mode: "challenge", kind: "mixed" });
+  const tf = await start({ mode: "game", kind: "tf_speed" });
+  let anyPi = false;
+  for (const kind of ["ten", "perfect", "streak", "beat_clock"]) { const x = await start({ mode: "challenge", kind }); if (x.has("pi")) anyPi = true; }
+  ok(mix.has("pm") && !mix.has("pi") && !tf.has("pi") && !anyPi, "non-Muslim child: every challenge and the True/False game include Moral and no Islamic Education");
+  r = await parent(`/parent/students/${adam}`, { method: "PATCH", body: { religion: "islam" } });
+  ok(r.status === 200 && (await s2("/student/home")).data.challenge.canChoose === true, "parent marks the child as Muslim: the choice comes back");
+  r = await parent("/parent/students", { body: { fullName: "Religion Kid", pin: "9753", year: 2, religion: "other" } });
+  ok(r.status === 200 && r.data.religion === "other", "religion can be set when the child is created");
+  await parent(`/parent/students/${r.data.id}?confirm=Religion%20Kid`, { method: "DELETE" });
+}
+
 step("Data isolation between students");
 r = await s2(`/session/${ex.id}`);
 ok(r.status === 404, "student 2 cannot read student 1's exam");

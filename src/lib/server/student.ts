@@ -76,12 +76,24 @@ export function studentHome(db: DB, student: Student) {
     earnedToday: earnedOn(db, student.id, today),
     activeExamId: activeExam && !(activeExam.timeLimitSec && Date.now() > new Date(activeExam.startedAt).getTime() + activeExam.timeLimitSec * 1000) ? activeExam.id : null,
     access: { tier: access.tier, years: access.years, mainYear: access.mainYear, perSubject: access.perSubject },
+    challenge: { subject: challengeSubject(student), canChoose: student.religion !== "other" },
     stats: { answered: mine.length, correct: mine.filter((a) => a.correct).length },
   };
 }
 
 export function publicStudent(s: Student) {
-  return { id: s.id, fullName: s.fullName, username: s.username, year: s.year, avatar: s.avatar, xp: s.xp, coins: s.coins, streak: s.streak };
+  return { id: s.id, fullName: s.fullName, username: s.username, year: s.year, avatar: s.avatar, xp: s.xp, coins: s.coins, streak: s.streak, religion: s.religion ?? null };
+}
+
+/**
+ * Challenges include either Pendidikan Islam or Pendidikan Moral, never both. A child whose
+ * parent set the religion to "other" (not Muslim) always gets Moral; any other child picks one
+ * (the last pick is remembered; Pendidikan Islam until they choose).
+ */
+export function challengeSubject(student: Student, requested?: unknown): "pi" | "pm" {
+  if (student.religion === "other") return "pm";
+  if (requested === "pi" || requested === "pm") return requested;
+  return student.challengeSubject ?? "pi";
 }
 
 export function topicsFor(db: DB, student: Student, yearIn: number, subject: string) {

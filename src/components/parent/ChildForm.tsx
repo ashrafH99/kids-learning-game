@@ -32,6 +32,7 @@ export default function ChildForm({ child, onClose, onDone, onRemoved }: { child
   const editing = !!child;
   const [name, setName] = useState<string>(child?.fullName ?? "");
   const [year, setYear] = useState<number>(child?.year ?? 1);
+  const [religion, setReligion] = useState<"islam" | "other" | null>(child?.religion ?? null);
   const [avatar, setAvatar] = useState<any>(look(child?.avatar ?? {}));
   const [changePin, setChangePin] = useState(!editing);
   const [pin, setPin] = useState("");
@@ -49,8 +50,9 @@ export default function ChildForm({ child, onClose, onDone, onRemoved }: { child
       if (!/^\d{4}$/.test(pin)) return setErr(L("PIN mesti 4 digit.", "PIN must be 4 digits."));
       if (pin !== pin2) return setErr(L("PIN tidak sepadan. Sila taip semula.", "PINs do not match. Please type them again."));
     }
+    if (!religion) return setErr(L("Sila pilih agama anak.", "Please choose the child's religion."));
     const av = { base: avatar.base, skin: avatar.skin, hairColor: avatar.hairColor, hair: avatar.hair, bottom: avatar.bottom };
-    const body: any = { fullName: name, year, avatar: av };
+    const body: any = { fullName: name, year, avatar: av, religion };
     if (changePin) { body.pin = pin; body.pinConfirm = pin2; }
     if (editing) body.active = active;
     setBusy(true);
@@ -96,6 +98,19 @@ export default function ChildForm({ child, onClose, onDone, onRemoved }: { child
                 ))}
               </div>
               <div className="mt-1 text-xs text-slate-500">{L(`Tahun ${year} (KSSR)`, `Standard ${year} (KSSR Year ${year})`)}</div>
+            </div>
+            <div>
+              <div className="text-sm font-semibold">{L("Agama", "Religion")}</div>
+              <div className="mt-1 grid grid-cols-2 gap-1">
+                {([["islam", "Islam", "Muslim"], ["other", "Bukan Islam", "Non-Muslim"]] as const).map(([id, ms, en]) => (
+                  <button type="button" key={id} onClick={() => { setReligion(id); setErr(""); }} className={`rounded-lg py-2 text-sm font-bold ${religion === id ? "bg-indigo-600 text-white" : "bg-slate-100 hover:bg-slate-200"}`} aria-pressed={religion === id}>
+                    {L(ms, en)}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">{religion === "other"
+                ? L("Cabaran akan menggunakan soalan Pendidikan Moral, bukan Pendidikan Islam.", "Challenges will use Moral Education questions, not Islamic Education.")
+                : L("Dalam cabaran, anak boleh memilih Pendidikan Islam atau Pendidikan Moral.", "In challenges, your child can choose Islamic Education or Moral Education.")}</div>
             </div>
           </div>
         </div>
