@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import type { DB, Question } from "../types";
-import { loadSeedQuestions, loadVocab } from "./content";
+import { loadSeedQuestions, loadShipped, loadVocab, shippedKey } from "./content";
 import { TIERS, TIER_LIMIT, tierRank } from "../tiers";
 import { SHOP_ITEMS } from "../shopCatalog";
 import postgres from "postgres";
@@ -72,6 +72,7 @@ function syncSeeds(db: DB) {
     changed = true;
     return q.ownerId ? { ...q, ownerId: null, enabled: false, tier: q.tier || "normal" } : { ...q, tier: "normal" as const };
   });
+  if (refreshBuiltIns(db)) changed = true;
   if (topUpBanks(db)) changed = true;
   // School years are no longer chosen by the Super Admin: every child uses the year the
   // parent set on the child's profile. Drop year settings saved by the earlier admin screen.
@@ -84,6 +85,30 @@ function syncSeeds(db: DB) {
   for (const it of SHOP_ITEMS) if (!itemIds.has(it.id)) db.shopItems.push({ ...it });
   db.vocab = loadVocab();
   if (changed) touchQuestions(db);
+}
+
+/**
+ * Brings the built-in questions in line with the current bank files. A built-in question
+ * the Super Admin never edited (its fingerprint is in shipped.txt) is replaced by the new
+ * version when its tier or wording changed, keeping whether it is switched on, or removed
+ * when the bank no longer ships it (topUpBanks then adds its replacement). Edited, imported
+ * and custom questions are never touched.
+ */
+export function refreshBuiltIns(db: DB): number {
+  const shipped = loadShipped();
+  if (!shipped.size) return 0;
+  const seeds = new Map(loadSeedQuestions().map((q) => [q.id, q]));
+  let changed = 0;
+  const next: Question[] = [];
+  for (const q of db.questions) {
+    if (q.source !== "seed" || q.ownerId || !shipped.has(shippedKey(q))) { next.push(q); continue; }
+    const s = seeds.get(q.id);
+    if (!s) { changed++; continue; }
+    if (shippedKey(s) === shippedKey(q)) next.push(q);
+    else { next.push({ ...s, enabled: q.enabled, verified: q.verified, reference: q.reference }); changed++; }
+  }
+  if (changed) db.questions = next;
+  return changed;
 }
 
 /**

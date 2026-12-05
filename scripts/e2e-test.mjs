@@ -387,6 +387,11 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     ok(all.length === 42 * 500 && dup === 0, `${all.length} questions stored, no question repeated inside a bank`);
     const bad = all.filter((q) => (q.type === "mcq" && (!q.options.includes(q.answer) || new Set(q.options).size !== q.options.length)) || (q.type === "tf" && !["true", "false"].includes(q.answer)));
     ok(bad.length === 0, "every stored question has a valid answer (MCQ answer is one of its distinct options)");
+    // Questions are spread evenly over each bank's topics, in every tier (Normal, Normal+Premium, all).
+    const spread = {};
+    for (const q of all) for (const [t, ranks] of [["normal", ["normal"]], ["premium", ["normal", "premium"]], ["pro", ["normal", "premium", "pro"]]]) if (ranks.includes(q.tier || "normal")) { const b = (spread[`${q.subject}${q.year} ${t}`] ??= {}); b[q.topic] = (b[q.topic] || 0) + 1; }
+    const uneven = Object.entries(spread).filter(([, c]) => Math.max(...Object.values(c)) - Math.min(...Object.values(c)) > 1);
+    ok(uneven.length === 0, `topics are even in every bank and tier (largest and smallest topic differ by at most 1)${uneven.length ? ": " + uneven.slice(0, 3).map(([k, c]) => k + " " + JSON.stringify(c)).join("; ") : ""}`);
   }
   r = await owner("/admin/questions?subject=mt&year=3");
   ok(r.status === 200 && r.data.length === 500 && ["normal", "premium", "pro"].every((t) => r.data.some((q) => q.tier === t)), "owner lists the Maths Year 3 bank (500 questions in three tiers)");

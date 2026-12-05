@@ -1,5 +1,5 @@
 // PENDIDIKAN ISLAM — KSSR Tahun 1–6. Only well-established facts (mazhab Syafie, as taught in Malaysian schools).
-import { int, pick, distinct, facts } from "./lib.mjs";
+import { int, pick, distinct, facts, run } from "./lib.mjs";
 
 const ORD = ["pertama", "kedua", "ketiga", "keempat", "kelima", "keenam"];
 const RUKUN_ISLAM = ["Mengucap dua kalimah syahadah", "Mendirikan solat", "Berpuasa pada bulan Ramadan", "Menunaikan zakat", "Menunaikan haji bagi yang mampu"];
@@ -56,6 +56,8 @@ const BULAN = ["Muharam", "Safar", "Rabiulawal", "Rabiulakhir", "Jamadilawal", "
 const BULAN_EVENT = [["Umat Islam berpuasa pada bulan", "Ramadan"], ["Hari Raya Aidilfitri disambut pada 1", "Syawal"], ["Hari Raya Aidiladha disambut pada 10", "Zulhijah"], ["Maal Hijrah disambut pada 1", "Muharam"], ["Maulidur Rasul disambut pada 12", "Rabiulawal"], ["Ibadah haji dilaksanakan pada bulan", "Zulhijah"], ["Peristiwa Israk dan Mikraj diperingati pada 27", "Rejab"], ["Nuzul Al-Quran diperingati pada 17", "Ramadan"]];
 const HIJAIYAH = [["ا", "alif"], ["ب", "ba"], ["ت", "ta"], ["ث", "tsa"], ["ج", "jim"], ["ح", "ha (ح)"], ["خ", "kho"], ["د", "dal"], ["ذ", "zal"], ["ر", "ra"], ["ز", "zai"], ["س", "sin"], ["ش", "syin"], ["ص", "sod"], ["ض", "dhod"], ["ط", "to"], ["ظ", "zo"], ["ع", "ain"], ["غ", "ghain"], ["ف", "fa"], ["ق", "qaf"], ["ك", "kaf"], ["ل", "lam"], ["م", "mim"], ["ن", "nun"], ["و", "wau"], ["ي", "ya"]];
 const JAWI = [["چ", "ca"], ["ڠ", "nga"], ["ڤ", "pa"], ["ݢ", "ga"], ["ڽ", "nya"], ["ۏ", "va"]];
+// Letter names of the Jawi alphabet (ح and ه are both "ha", so they are left out).
+const ABJAD = [["ا", "alif"], ["ب", "ba"], ["ت", "ta"], ["ث", "tsa"], ["ج", "jim"], ["خ", "kha"], ["د", "dal"], ["ذ", "zal"], ["ر", "ra"], ["ز", "zai"], ["س", "sin"], ["ش", "syin"], ["ص", "sod"], ["ض", "dod"], ["ط", "to"], ["ظ", "zo"], ["ع", "ain"], ["غ", "ghain"], ["ف", "fa"], ["ق", "qaf"], ["ك", "kaf"], ["ل", "lam"], ["م", "mim"], ["ن", "nun"], ["و", "wau"], ["ي", "ya"]];
 const ASMA = [["Ar-Rahman", "Yang Maha Pemurah"], ["Ar-Rahim", "Yang Maha Penyayang"], ["Al-Malik", "Yang Maha Merajai"], ["Al-Quddus", "Yang Maha Suci"], ["As-Salam", "Yang Maha Sejahtera"], ["Al-Khaliq", "Yang Maha Pencipta"], ["Ar-Razzaq", "Yang Maha Pemberi Rezeki"], ["Al-'Alim", "Yang Maha Mengetahui"], ["As-Sami'", "Yang Maha Mendengar"], ["Al-Basir", "Yang Maha Melihat"], ["Al-Ghafur", "Yang Maha Pengampun"], ["Al-Hakim", "Yang Maha Bijaksana"], ["Al-Wadud", "Yang Maha Mengasihi"], ["Al-Wahhab", "Yang Maha Pemberi"], ["Al-Latif", "Yang Maha Lemah Lembut"], ["Al-'Aziz", "Yang Maha Perkasa"], ["Al-Hayy", "Yang Maha Hidup"], ["Al-Ahad", "Yang Maha Esa"], ["As-Sabur", "Yang Maha Sabar"]];
 const SIFAT20 = [["Wujud", "ada"], ["Qidam", "sedia (tiada permulaan)"], ["Baqa'", "kekal"], ["Mukhalafatuhu lil hawadith", "bersalahan dengan segala yang baharu"], ["Qiyamuhu binafsih", "berdiri dengan sendiri"], ["Wahdaniyah", "esa"], ["Qudrat", "berkuasa"], ["Iradat", "berkehendak"], ["Ilmu", "mengetahui"], ["Hayat", "hidup"], ["Sama'", "mendengar"], ["Basar", "melihat"], ["Kalam", "berkata-kata"]];
 const SIFAT_RASUL = [["Siddiq", "benar"], ["Amanah", "dipercayai"], ["Tabligh", "menyampaikan"], ["Fatanah", "bijaksana"]];
@@ -119,14 +121,12 @@ export function build(year, B, r) {
 
   // ----- Akhlak & adab -----
   g(1, 6, 3, facts(B, r, "Akhlak", "Zikir dan ucapan", 1, ZIKIR, { q: (a) => `Apakah maksud "${a}"?`, rq: (b) => `Ucapan manakah bermaksud "${b}"?`, st: (a, b) => `"${a}" bermaksud ${b}.`, why: (a, b) => `${a}: ${b}.` }));
-  g(1, 4, 3, facts(B, r, "Akhlak", "Adab harian", 1, ADAB, { q: (a) => `${a} ...`, st: (a, b) => `${a} "${b}".`, why: (a, b) => `${a} ${b}.` }));
+  g(1, 6, 3, facts(B, r, "Akhlak", "Adab harian", 1, ADAB, { q: (a) => `${a} ...`, st: (a, b) => `${a} "${b}".`, why: (a, b) => `${a} ${b}.` }));
   g(1, 6, 3, () => { const [s, t] = pick(r, ADAB_TF); B.tf("Akhlak", "Adab harian", 1, s, t, t ? "Ini ialah adab yang dituntut dalam Islam." : "Perbuatan ini tidak menepati adab Islam."); });
 
   // ----- Jawi -----
+  g(1, 4, 2, facts(B, r, "Jawi", "Abjad Jawi", 1, ABJAD, { q: (a) => `Apakah nama huruf Jawi ${a}?`, rq: (b) => `Huruf Jawi manakah bernama "${b}"?`, st: (a, b) => `Nama huruf Jawi ${a} ialah ${b}.`, why: (a, b) => `${a} = ${b}.` }));
   g(1, 4, 2, facts(B, r, "Jawi", "Huruf Jawi", 1, JAWI, { q: (a) => `Huruf Jawi ${a} dibaca ...`, rq: (b) => `Huruf Jawi manakah dibaca "${b}"?`, st: (a, b) => `Huruf Jawi ${a} dibaca ${b}.`, why: (a, b) => `${a} = ${b}.` }));
 
-  const bag = gens.flatMap(([w, fn]) => Array(w).fill(fn));
-  for (let i = 0; i < 80000 && B.items.length < 900; i++) {
-    try { pick(r, bag)(); } catch (e) { if (/duplicate option/.test(e.message)) continue; throw e; }
-  }
+  run(B, gens);
 }

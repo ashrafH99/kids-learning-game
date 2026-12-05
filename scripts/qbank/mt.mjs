@@ -1,6 +1,6 @@
 // MATEMATIK — every question is computed, so every answer is exact.
 // Number ranges and topics follow the KSSR Matematik scope for each year.
-import { int, pick, distinct, fmt, rm, shuffle } from "./lib.mjs";
+import { int, pick, distinct, fmt, rm, shuffle, run } from "./lib.mjs";
 
 const SA = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "lapan", "sembilan"];
 function under1000(n) {
@@ -203,8 +203,21 @@ export function build(year, B, r) {
   }
 
   // ---------- run the generators (weighted) ----------
-  const bag = gens.flatMap(([w, fn]) => Array(w).fill(fn));
-  for (let i = 0; i < 40000 && B.items.length < 900; i++) {
-    try { pick(r, bag)(); } catch (e) { if (/duplicate option/.test(e.message)) continue; throw e; }
+  // ---------- extra Year 1–2 content so Pecahan, Ukuran Panjang and Ruang get a full share ----------
+  if (year <= 2) {
+    const ITEMS = ["biji guli", "buah epal", "batang pensel", "keping kad", "biji gula-gula", "ekor ikan", "biji bola"];
+    const FOOD = ["sebiji kek", "sekeping piza", "sebuku roti", "sebiji tembikai", "sebatang coklat", "sehelai kertas", "sebiji pai"];
+    const WORD = { "1/2": "separuh", "1/4": "satu suku", "3/4": "tiga suku", "2/4": "dua suku" };
+    g(3, () => { const dn = pick(r, [2, 4]), whole = dn * int(r, 1, year === 1 ? 5 : 10), it = pick(r, ITEMS), w = dn === 2 ? "Separuh" : "Satu suku"; B.mcq(T.frac, "Separuh dan suku", 1, `${w} daripada ${whole} ${it} ialah ... ${it}.`, String(whole / dn), near(r, whole / dn, 3).map(String), `${whole} ÷ ${dn} = ${whole / dn}.`); });
+    g(3, () => { const dn = pick(r, [2, 4]), nu = year === 1 ? 1 : int(r, 1, dn - 1), f = pick(r, FOOD), n1 = pick(r, NAMES); B.mcq(T.frac, "Mengenal pecahan", 1, `${f[0].toUpperCase() + f.slice(1)} dipotong kepada ${dn} bahagian yang sama besar. ${n1} makan ${nu} bahagian. Pecahan manakah yang dimakan oleh ${n1}?`, `${nu}/${dn}`, distinct(r, ["1/2", "1/4", "3/4", "2/4", `${dn}/${nu}`, "1/3"], 3, [`${nu}/${dn}`]), `${nu} daripada ${dn} bahagian sama besar = ${nu}/${dn}.`); });
+    g(1, () => { const [f, w] = pick(r, Object.entries(WORD).slice(0, year === 1 ? 2 : 4)), shown = r() < 0.5 ? w : pick(r, Object.values(WORD).filter((x) => x !== w).slice(0, year === 1 ? 1 : 3)); B.tf(T.frac, "Separuh dan suku", 1, `${f} dibaca sebagai "${shown}".`, shown === w, `${f} dibaca sebagai "${w}".`); });
+    const LONG = ["pensel", "pembaris", "berus gigi", "sudu", "pemadam", "buku", "straw", "kayu"], UNIT = ["klip kertas", "batang mancis", "kiub", "jengkal", "butang"];
+    g(3, () => { const [a, b] = shuffle(r, LONG).slice(0, 2), u = pick(r, UNIT), x = int(r, 2, 12), y = int(r, 2, 12); if (x === y) return; const longer = r() < 0.5; const ans = (x > y) === longer ? a : b; B.mcq(T.len, "Membanding panjang", 1, `Panjang ${a} ialah ${x} ${u}. Panjang ${b} ialah ${y} ${u}. Objek manakah lebih ${longer ? "panjang" : "pendek"}?`, ans, [ans === a ? b : a], `${Math.max(x, y)} ${u} lebih panjang daripada ${Math.min(x, y)} ${u}.`); });
+    g(2, () => { const [a, b] = shuffle(r, LONG).slice(0, 2), u = pick(r, UNIT), x = int(r, 3, 15), y = int(r, 2, x - 1); B.mcq(T.len, "Beza panjang", 2, `Panjang ${a} ialah ${x} ${u} dan panjang ${b} ialah ${y} ${u}. Berapakah ${u} ${a} lebih panjang daripada ${b}?`, String(x - y), near(r, x - y, 3).map(String), `${x} − ${y} = ${x - y}.`); });
+    g(1, () => { const [nm, t] = pick(r, [["Pokok kelapa", "tinggi"], ["Rumput", "rendah"], ["Zirafah", "tinggi"], ["Semut", "rendah"], ["Bangunan pencakar langit", "tinggi"], ["Bangku kecil", "rendah"]]), other = t === "tinggi" ? "rendah" : "tinggi"; const sh = r() < 0.5 ? t : other; B.tf(T.len, "Tinggi dan rendah", 1, `${nm} biasanya ${sh}.`, sh === t, `${nm} biasanya ${t}.`); });
+    g(2, () => { const [nm, sides, corners] = pick(r, SHAPES2D.slice(0, year === 1 ? 3 : 6)), ask = pick(r, ["sisi", "bucu"]), real = ask === "sisi" ? sides : corners, n = r() < 0.5 ? real : real + pick(r, [-1, 1, 2]); B.tf(T.shape, "Bentuk dua dimensi", 1, `${nm[0].toUpperCase() + nm.slice(1)} mempunyai ${n} ${ask}.`, n === real, `${nm[0].toUpperCase() + nm.slice(1)} mempunyai ${real} ${ask}.`); });
+    g(2, () => { const [nm, faces, , verts] = pick(r, SHAPES3D), [ask, v] = pick(r, [["permukaan", faces], ["bucu", verts]]), n = r() < 0.5 ? v : v + pick(r, [1, 2]); B.tf(T.shape, "Bentuk tiga dimensi", 1, `Bentuk ${nm} mempunyai ${n} ${ask}.`, n === v, `Bentuk ${nm} mempunyai ${v} ${ask}.`); });
+    g(1, () => { const [q, a, w] = pick(r, [["Bentuk tiga dimensi manakah boleh bergolek ke semua arah?", "sfera", ["kubus", "kuboid", "piramid"]], ["Bentuk tiga dimensi manakah tidak mempunyai bucu?", "sfera", ["kubus", "kon", "piramid"]], ["Bentuk dua dimensi manakah tidak mempunyai bucu?", "bulatan", ["segi tiga", "segi empat sama", "segi empat tepat"]], ["Bentuk dua dimensi manakah mempunyai sisi paling sedikit?", "segi tiga", ["segi empat sama", "pentagon", "heksagon"]], ["Bentuk tiga dimensi manakah mempunyai 6 permukaan yang sama besar?", "kubus", ["kuboid", "silinder", "kon"]], ["Bentuk tiga dimensi manakah mempunyai satu bucu dan satu permukaan rata?", "kon", ["silinder", "sfera", "kubus"]]]); B.mcq(T.shape, "Sifat bentuk", 1, q, a, w, `Jawapannya ${a}.`); });
   }
+  run(B, gens);
 }

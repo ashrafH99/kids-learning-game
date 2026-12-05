@@ -1,6 +1,6 @@
 // BAHASA MELAYU — KSSR Bahasa Melayu Tahun 1–6: kosa kata, suku kata, tatabahasa, peribahasa.
 // Every answer comes from the curated tables below (standard, unambiguous school usage).
-import { int, pick, distinct, shuffle } from "./lib.mjs";
+import { int, pick, distinct, shuffle, run } from "./lib.mjs";
 import { WORDS } from "./en.mjs";
 
 const PJ = {
@@ -100,13 +100,10 @@ export function build(year, B, r) {
     g(4, () => { const [k, m] = pick(r, SIMP); B.mcq("Peribahasa", "Simpulan bahasa", 3, `Apakah maksud simpulan bahasa "${k}"?`, m, distinct(r, SIMP.map((x) => x[1]), 3, [m]), `"${k}" bermaksud ${m}.`); });
     g(3, () => { const [k, m] = pick(r, SIMP); B.mcq("Peribahasa", "Simpulan bahasa", 3, `Simpulan bahasa manakah bermaksud "${m}"?`, k, distinct(r, SIMP.map((x) => x[0]), 3, [k]), `"${k}" bermaksud ${m}.`); });
   }
-  if (year >= 5) {
+  if (year >= 4) { // peribahasa from Year 4, as in KSSR Tahun 4
     g(4, () => { const [k, m] = pick(r, PERI); B.mcq("Peribahasa", "Maksud peribahasa", 3, `Apakah maksud peribahasa "${k}"?`, m, distinct(r, PERI.map((x) => x[1]), 3, [m]), `"${k}" bermaksud ${m}.`); });
     g(3, () => { const [k, m] = pick(r, PERI); B.mcq("Peribahasa", "Maksud peribahasa", 3, `Peribahasa manakah bermaksud "${m}"?`, k, distinct(r, PERI.map((x) => x[0]), 3, [k]), `"${k}" bermaksud ${m}.`); });
     g(2, () => { const [k, m] = pick(r, PERI), parts = k.split(" "), cut = int(r, 2, parts.length - 1), miss = parts[cut].replace(/,$/, ""); if (miss.length < 3) return; const blank = parts.map((p, i) => (i === cut ? "___" + (p.endsWith(",") ? "," : "") : p)).join(" "); B.fill("Peribahasa", "Melengkapkan peribahasa", 3, `Lengkapkan peribahasa: "${blank}"`, miss, `Peribahasa lengkap: "${k}" (${m}).`); });
   }
-  const bag = gens.flatMap(([w, fn]) => Array(w).fill(fn));
-  for (let i = 0; i < 60000 && B.items.length < 900; i++) {
-    try { pick(r, bag)(); } catch (e) { if (/duplicate option/.test(e.message)) continue; throw e; }
-  }
+  run(B, gens);
 }

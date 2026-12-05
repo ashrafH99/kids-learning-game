@@ -16,7 +16,7 @@ Columns: `year, subject, topic, subtopic, difficulty, type, question, options, a
 Invalid rows are reported individually and skipped; duplicates are skipped.
 
 ## Option B — content files
-Add lines to `content/questions/<subject>.psv` (pipe-separated, same 9 fields minus `subject`), run `npm run validate-content`, then restart the server. New questions merge in automatically; parent edits and deletions are preserved.
+Add lines to `content/questions/<subject>.psv` (pipe-separated, same 9 fields minus `subject`), run `node scripts/qbank/generate.mjs` (it adds them to the bank files in `content/questions/bank/`, keeping every topic even) and `npm run validate-content`, then restart the server. New questions merge in automatically while their bank has room; Super Admin edits and deletions are preserved.
 
 ## Curriculum references
 Sample questions carry a placeholder reference and `verified = false`. Once a teacher has confirmed the DSKP standard, edit the question, enter the reference (e.g. the *Standard Pembelajaran* code), and tick **Reference verified**.

@@ -1,6 +1,6 @@
 // ENGLISH — KSSR English (CEFR-aligned) Year 1–6: vocabulary, phonics/spelling, grammar.
 // Facts come from the word tables below; every answer is taken from the table.
-import { int, pick, distinct, shuffle } from "./lib.mjs";
+import { int, pick, distinct, shuffle, run } from "./lib.mjs";
 
 // [english, malay, category, level(1 = Year 1 … 4 = Year 4+)]
 const W = `cat,kucing,animal,1;dog,anjing,animal,1;bird,burung,animal,1;fish,ikan,animal,1;cow,lembu,animal,1;goat,kambing,animal,1;duck,itik,animal,1;chicken,ayam,animal,1;rabbit,arnab,animal,1;elephant,gajah,animal,1;tiger,harimau,animal,1;monkey,monyet,animal,1;horse,kuda,animal,2;frog,katak,animal,1;snake,ular,animal,1;mouse,tikus,animal,1;bear,beruang,animal,2;lion,singa,animal,1;deer,rusa,animal,2;turtle,penyu,animal,2;crocodile,buaya,animal,2;butterfly,rama-rama,animal,2;ant,semut,animal,1;bee,lebah,animal,1;spider,labah-labah,animal,2;owl,burung hantu,animal,2;squirrel,tupai,animal,3;giraffe,zirafah,animal,2;zebra,kuda belang,animal,2;sheep,biri-biri,animal,2;buffalo,kerbau,animal,2;eagle,helang,animal,3;mosquito,nyamuk,animal,2;snail,siput,animal,2;crab,ketam,animal,2;shark,jerung,animal,3;whale,ikan paus,animal,3;dolphin,ikan lumba-lumba,animal,3;camel,unta,animal,3;kangaroo,kanggaru,animal,3;
@@ -66,6 +66,7 @@ const CONTR = [["I am", "I'm"], ["you are", "you're"], ["he is", "he's"], ["she 
 const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const numWord = (n) => (n < 20 ? NUMW[n] : n === 100 ? "one hundred" : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + NUMW[n % 10] : ""));
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -116,6 +117,23 @@ export function build(year, B, r) {
   g(1, () => { const i = int(r, 0, 11); B.mcq("Numbers", "Ordinal numbers", 1, `Which word means number ${i + 1} in order (${i + 1}${i === 0 ? "st" : i === 1 ? "nd" : i === 2 ? "rd" : "th"})?`, ORD[i], distinct(r, ORD, 3, [ORD[i]]), `${i + 1} in order is "${ORD[i]}".`); });
   g(2, () => { const i = int(r, 0, 6), before = r() < 0.4, ans = DAYS[(i + (before ? 6 : 1)) % 7]; B.mcq("Days and Months", "Days of the week", 1, `Which day comes ${before ? "before" : "after"} ${DAYS[i]}?`, ans, distinct(r, DAYS, 3, [ans, DAYS[i]]), `${ans} comes ${before ? "before" : "after"} ${DAYS[i]}.`); });
   g(2, () => { const i = int(r, 0, 11), before = r() < 0.4, ans = MONTHS[(i + (before ? 11 : 1)) % 12]; B.mcq("Days and Months", "Months of the year", 1, `Which month comes ${before ? "before" : "after"} ${MONTHS[i]}?`, ans, distinct(r, MONTHS, 3, [ans, MONTHS[i]]), `${ans} comes ${before ? "before" : "after"} ${MONTHS[i]}.`); });
+  // more Numbers / Days and Months, so these topics get a full share of each bank
+  {
+    const max = year === 1 ? 20 : year === 2 ? 100 : 1000;
+    const DAYS_MS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"], MONTHS_MS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+    const DAYS_SUN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    g(2, () => { const n = int(r, 0, Math.min(max, 100)); B.mcq("Numbers", "Number words", 1, `Which number is "${numWord(n)}"?`, String(n), distinct(r, [n + 1, Math.max(0, n - 1), n + 10, Math.max(0, n - 10), n + 2].map(String), 3, [String(n)]), `"${numWord(n)}" is ${n}.`); });
+    g(2, () => { const n = int(r, 0, Math.min(max, 99)), after = r() < 0.6, m = after ? n + 1 : n - 1; if (m < 0) return; B.mcq("Numbers", "Counting", 1, `Which number comes ${after ? "after" : "before"} ${numWord(n)}?`, numWord(m), distinct(r, [numWord(n), numWord(Math.max(0, m + (after ? 1 : -1))), numWord(Math.min(100, n + 10)), numWord(Math.max(0, n + 2))], 3, [numWord(m)]), `${numWord(m)} comes ${after ? "after" : "before"} ${numWord(n)}.`); });
+    g(2, () => { const n = int(r, 0, Math.min(max, 100)), w = r() < 0.5 ? n : pick(r, [n + 1, n + 10, Math.max(0, n - 1)].filter((x) => x !== n && x <= 100)); B.tf("Numbers", "Number words", 1, `${n} is written as "${numWord(w)}".`, w === n, `${n} is written as "${numWord(n)}".`); });
+    g(1, () => { const a = int(r, 1, 10), b = int(r, 1, 10); if (a + b > 20) return; B.mcq("Numbers", "Adding in words", 2, `${cap(numWord(a))} plus ${numWord(b)} is ...`, numWord(a + b), distinct(r, [numWord(a + b + 1), numWord(Math.max(0, a + b - 1)), numWord(a + b + 2)], 3, [numWord(a + b)]), `${a} + ${b} = ${a + b}.`); });
+    g(2, () => { const i = int(r, 0, 6), k = int(r, 2, 3), before = r() < 0.4, ans = DAYS[(i + (before ? 7 - k : k)) % 7]; B.mcq("Days and Months", "Days of the week", 2, `Which day is ${k === 2 ? "two" : "three"} days ${before ? "before" : "after"} ${DAYS[i]}?`, ans, distinct(r, DAYS, 3, [ans, DAYS[i]]), `Count ${k} days ${before ? "back" : "on"} from ${DAYS[i]}: ${ans}.`); });
+    g(2, () => { const i = int(r, 0, 6), kind = int(r, 0, 1), ans = kind ? DAYS[(i + 1) % 7] : DAYS[(i + 6) % 7]; B.mcq("Days and Months", "Yesterday and tomorrow", 2, kind ? `Today is ${DAYS[i]}. What day is tomorrow?` : `Today is ${DAYS[i]}. What day was yesterday?`, ans, distinct(r, DAYS, 3, [ans, DAYS[i]]), `${kind ? "Tomorrow" : "Yesterday"} is ${ans}.`); });
+    g(2, () => { const i = int(r, 0, 11), k = int(r, 2, 3), ans = MONTHS[(i + k) % 12]; B.mcq("Days and Months", "Months of the year", 2, `Which month is ${k === 2 ? "two" : "three"} months after ${MONTHS[i]}?`, ans, distinct(r, MONTHS, 3, [ans, MONTHS[i]]), `Count ${k} months on from ${MONTHS[i]}: ${ans}.`); });
+    g(2, () => { const i = int(r, 0, 6), form = int(r, 0, 1); if (form) B.mcq("Days and Months", "Days in Malay and English", 1, `"${DAYS_MS[i]}" in English is ...`, DAYS_SUN[i], distinct(r, DAYS_SUN, 3, [DAYS_SUN[i]]), `${DAYS_MS[i]} = ${DAYS_SUN[i]}.`); else B.mcq("Days and Months", "Days in Malay and English", 1, `"${DAYS_SUN[i]}" in Malay is ...`, DAYS_MS[i], distinct(r, DAYS_MS, 3, [DAYS_MS[i]]), `${DAYS_SUN[i]} = ${DAYS_MS[i]}.`); });
+    g(2, () => { const i = int(r, 0, 11), form = int(r, 0, 1); if (form) B.mcq("Days and Months", "Months in Malay and English", 1, `"${MONTHS_MS[i]}" in English is ...`, MONTHS[i], distinct(r, MONTHS, 3, [MONTHS[i]]), `${MONTHS_MS[i]} = ${MONTHS[i]}.`); else B.mcq("Days and Months", "Months in Malay and English", 1, `"${MONTHS[i]}" in Malay is ...`, MONTHS_MS[i], distinct(r, MONTHS_MS, 3, [MONTHS_MS[i]]), `${MONTHS[i]} = ${MONTHS_MS[i]}.`); });
+    g(1, () => { const i = int(r, 0, 11), j = int(r, 0, 11); B.tf("Days and Months", "Months of the year", 1, `${MONTHS[i]} is the ${ORD[j]} month of the year.`, i === j, `${MONTHS[i]} is month number ${i + 1}.`); });
+    g(1, () => { const i = int(r, 0, 6), j = int(r, 0, 6); B.tf("Days and Months", "Days of the week", 1, `${DAYS[j]} comes after ${DAYS[i]}.`, j === (i + 1) % 7, `${DAYS[(i + 1) % 7]} comes after ${DAYS[i]}.`); });
+  }
   g(1, () => { const i = int(r, 0, 11); B.mcq("Days and Months", "Months of the year", 1, `What is the ${ORD[i]} month of the year?`, MONTHS[i], distinct(r, MONTHS, 3, [MONTHS[i]]), `${MONTHS[i]} is month number ${i + 1}.`); });
 
   // ----- grammar -----
@@ -151,10 +169,7 @@ export function build(year, B, r) {
     g(2, () => { const [pl, was] = pick(r, [["I", "was"], ["They", "were"], ["We", "were"], ["She", "was"], ["The children", "were"], ["My father", "was"], ["The shops", "were"], ["It", "was"], ["You", "were"], ["Ali and Siti", "were"]]); const where = pick(r, ["at home last night", "very tired yesterday", "in Melaka last week", "late this morning", "happy at the party"]); B.mcq("Grammar", "was / were", 2, `${pl} ___ ${where}.`, was, [was === "was" ? "were" : "was", "is"], `"${pl}" takes "${was}" in the past tense.`); });
     g(2, () => { const s = pick(r, ["my cat is sleeping on the sofa", "we went to langkawi last year", "ali likes to play football", "the sun rises in the east", "my birthday is in june", "she visited kuala lumpur on monday"]); const proper = (t) => t.replace(/\b(ali|langkawi|kuala lumpur|june|monday)\b/g, (m) => m.split(" ").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")); const right = proper(s)[0].toUpperCase() + proper(s).slice(1) + "."; B.mcq("Writing", "Capital letters and full stops", 2, `Which sentence is written correctly?`, right, distinct(r, [s + ".", proper(s), s[0].toUpperCase() + s.slice(1) + ".", right.toLowerCase()], 3, [right]), `A sentence begins with a capital letter, names have capital letters, and it ends with a full stop.`); });
   }
-  const bag = gens.flatMap(([w, fn]) => Array(w).fill(fn));
-  for (let i = 0; i < 60000 && B.items.length < 900; i++) {
-    try { pick(r, bag)(); } catch (e) { if (/duplicate option/.test(e.message)) continue; throw e; }
-  }
+  run(B, gens);
 }
 function d(p, s) { return p === s + "s" ? 1 : p === s + "es" || p.endsWith("ies") ? 2 : 3; }
 export const WORDS = W;

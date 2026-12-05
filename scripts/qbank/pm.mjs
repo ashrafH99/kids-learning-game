@@ -1,6 +1,6 @@
 // PENDIDIKAN MORAL — KSSR Tahun 1–6. Nilai murni through everyday scenarios (each scenario is used
 // at most three times per bank, once in each question form, with different names, so the bank is not filled with near-copies).
-import { int, pick, distinct } from "./lib.mjs";
+import { int, pick, distinct, run } from "./lib.mjs";
 
 const NILAI = {
   "baik hati": "sikap mengambil berat dan membantu orang lain dengan ikhlas",
@@ -82,6 +82,14 @@ Keluarga|kerjasama|{n} membantu ayah mencuci kereta bersama-sama abangnya.
 Keluarga|kerjasama|{n} dan keluarganya bersama-sama menyediakan juadah untuk majlis kenduri.
 Keluarga|keadilan|{n} membahagikan kek sama banyak kepada adik-adiknya.
 Keluarga|keadilan|{n} memberi giliran yang sama kepada adik-adiknya untuk bermain permainan video.
+Keluarga|kasih sayang|{n} memeluk dan mengucapkan terima kasih kepada ibunya.
+Keluarga|kasih sayang|{n} membuat kad ucapan sempena hari jadi ayahnya.
+Keluarga|hormat|{n} meminta izin ibu bapa sebelum keluar bermain.
+Keluarga|hormat|{n} bercakap dengan lembut kepada datuk dan neneknya.
+Keluarga|bertanggungjawab|{n} mengemas tempat tidurnya sendiri setiap pagi.
+Keluarga|bertanggungjawab|{n} menjaga adiknya ketika ibu sedang memasak.
+Keluarga|kerjasama|{n} membantu ayah mencuci kereta pada hujung minggu.
+Keluarga|berterima kasih|{n} mengucapkan terima kasih kepada ibu yang menyediakan sarapan.
 Sekolah|hormat|{n} memberi salam kepada guru apabila bertemu di kantin.
 Sekolah|hormat|{n} berdiri dan mengucapkan selamat pagi apabila guru masuk ke kelas.
 Sekolah|hormat|{n} mendengar dengan teliti ketika guru sedang mengajar.
@@ -155,6 +163,12 @@ Alam Sekitar|kasih sayang|{n} meletakkan bekas air untuk burung yang singgah di 
 Alam Sekitar|kasih sayang|{n} membawa kucing yang cedera ke klinik haiwan.
 Alam Sekitar|bertanggungjawab|{n} tidak membuang sampah ke dalam sungai ketika berkelah.
 Alam Sekitar|bertanggungjawab|{n} memadamkan unggun api sebelum meninggalkan tapak perkhemahan.
+Alam Sekitar|bertanggungjawab|{n} menutup paip air dengan rapat selepas menggunakannya.
+Alam Sekitar|bertanggungjawab|{n} menutup lampu dan kipas apabila keluar dari bilik darjah.
+Alam Sekitar|bertanggungjawab|{n} mengutip sampah yang bertaburan di tepi pantai.
+Alam Sekitar|menghargai|{n} menyiram pokok bunga di sekolah setiap pagi.
+Alam Sekitar|menghargai|{n} menggunakan kedua-dua belah kertas sebelum membuangnya.
+Alam Sekitar|kasih sayang|{n} tidak mengusik sarang burung di atas pokok.
 Negara|patriotisme|{n} berdiri tegak semasa lagu Negaraku dinyanyikan.
 Negara|patriotisme|{n} memasang Jalur Gemilang di rumahnya sempena Hari Kebangsaan.
 Negara|patriotisme|{n} bangga menggunakan barangan buatan Malaysia.
@@ -165,6 +179,12 @@ Negara|patriotisme|{n} menjaga nama baik negara ketika melancong ke luar negara.
 Negara|patriotisme|{n} menyertai perarakan Hari Kebangsaan di sekolah.
 Negara|hormat|{n} menghormati Jalur Gemilang dengan tidak meletakkannya di atas lantai.
 Negara|toleransi|{n} mempelajari tarian tradisional kaum lain sempena Hari Malaysia.
+Negara|patriotisme|{n} menghias kelasnya dengan Jalur Gemilang sempena bulan kemerdekaan.
+Negara|patriotisme|{n} berasa bangga apabila pasukan negara memenangi pingat emas.
+Negara|hormat|{n} berdiri tegak semasa lagu negeri dimainkan di majlis sekolah.
+Negara|hormat|{n} menghormati pemimpin negara walaupun pendapatnya berbeza.
+Negara|patriotisme|{n} menggunakan bahasa Melayu dengan baik dan betul.
+Negara|toleransi|{n} menghormati perayaan kaum lain sempena Hari Malaysia.
 Negara|kerjasama|{n} bersama rakan pelbagai kaum menjayakan Minggu Perpaduan di sekolah.`.split("\n").map((l) => l.split("|"));
 const CTX_YEARS = { "Diri Sendiri": [1, 6], Keluarga: [1, 6], Sekolah: [1, 6], Kejiranan: [1, 6], Masyarakat: [1, 6], "Alam Sekitar": [1, 6], Negara: [1, 6] };
 // What should you do? [context, situation, good action, bad actions]
@@ -212,8 +232,12 @@ export function build(year, B, r) {
   g(1, 6, 2, () => { const b = pick(r, BAD), form = r() < 0.5; if (form) B.tf("Perlakuan Moral", "Perbuatan tidak baik", 1, `Perbuatan ini baik: ${b}`, false, "Perbuatan ini tidak wajar dan perlu dielakkan."); else B.mcq("Perlakuan Moral", "Perbuatan tidak baik", 1, `Perbuatan manakah TIDAK wajar dilakukan?`, b, distinct(r, ["Membantu ibu memasak.", "Menghormati guru.", "Menjaga kebersihan kelas.", "Mengucapkan terima kasih.", "Membuang sampah ke dalam tong.", "Meminta maaf apabila bersalah.", "Menyiapkan kerja rumah.", "Berkongsi alat tulis dengan rakan."], 3), `${b} Perbuatan ini tidak wajar.`); });
   g(1, 6, 3, () => { const v = pick(r, N), d = NILAI[v], form = int(r, 0, 2); if (form === 0) B.mcq("Nilai Murni", "Maksud nilai", 2, `Nilai manakah bermaksud "${d}"?`, v, distinct(r, far(v), 3), `${v}: ${d}.`); else if (form === 1) B.mcq("Nilai Murni", "Maksud nilai", 2, `Apakah maksud nilai ${v}?`, d, distinct(r, far(v).map((x) => NILAI[x]), 3), `${v}: ${d}.`); else { const w = r() < 0.5 ? v : pick(r, far(v)); B.tf("Nilai Murni", "Maksud nilai", 2, `Nilai ${w} bermaksud ${d}.`, w === v, `${v}: ${d}.`); } });
 
-  const bag = gens.flatMap(([w, fn]) => Array(w).fill(fn));
-  for (let i = 0; i < 80000 && B.items.length < 900; i++) {
-    try { pick(r, bag)(); } catch (e) { if (/duplicate option/.test(e.message)) continue; throw e; }
-  }
+  run(B, gens);
+}
+
+// Small contexts grouped so every topic gets an equal share of the bank; detail kept in the subtopic.
+const PM_AREA = { Kejiranan: "Masyarakat", "Alam Sekitar": "Alam Sekitar dan Negara", Negara: "Alam Sekitar dan Negara", "Perlakuan Moral": "Nilai Murni" };
+export function topicOf(q) {
+  const area = PM_AREA[q.topic];
+  return area ? { ...q, topic: area, subtopic: `${q.topic} · ${q.subtopic || q.topic}` } : q;
 }

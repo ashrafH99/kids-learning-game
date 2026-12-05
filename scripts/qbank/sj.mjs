@@ -1,5 +1,5 @@
 // SEJARAH — KSSR Sejarah Tahun 4–6. Tahun 1–3: pengayaan "Kenali Malaysia" (same as the built-in seeds).
-import { int, pick, distinct, facts } from "./lib.mjs";
+import { int, pick, distinct, facts, run } from "./lib.mjs";
 
 // negeri | ibu negeri | bandar diraja | gelaran pemerintah | gelaran negeri | zon
 const STATES = `Johor|Johor Bahru|Muar|Sultan|Darul Takzim|Selatan
@@ -104,8 +104,17 @@ export function build(year, B, r) {
   g(6, 6, 2, facts(B, r, "Ekonomi Negara", "Sumber ekonomi", 2, ECON, { q: (a) => `Apakah pernyataan yang tepat tentang ${a}?`, st: (a, b) => `${cap(a)}: ${b}.`, why: (a, b) => `${cap(a)}: ${b}.` }));
   g(6, 6, 2, facts(B, r, "Kebanggaan Negara", "Tokoh sukan", 1, SUKAN, { q: (a) => `${a} terkenal dalam sukan ...`, rq: (b) => `Siapakah atlet negara yang terkenal dalam sukan ${b}?`, st: (a, b) => `${a} terkenal dalam sukan ${b}.`, why: (a, b) => `${a}: ${b}.` }));
 
-  const bag = gens.flatMap(([w, fn]) => Array(w).fill(fn));
-  for (let i = 0; i < 80000 && B.items.length < 900; i++) {
-    try { pick(r, bag)(); } catch (e) { if (/duplicate option/.test(e.message)) continue; throw e; }
-  }
+  run(B, gens);
+}
+
+// Year 4–6 topics grouped into three KSSR themes so every theme gets an equal share of the
+// bank; the detailed topic is kept in the subtopic.
+const SJ_AREA = {
+  "Mengenali Sejarah": "Sejarah Negara", "Zaman Prasejarah": "Sejarah Negara", "Kerajaan Melayu Awal": "Sejarah Negara", "Kesultanan Melayu Melaka": "Sejarah Negara",
+  Penjajahan: "Sejarah Negara", "Tokoh Pejuang": "Sejarah Negara", Kemerdekaan: "Sejarah Negara",
+  "Lambang Negara": "Identiti Negara", "Rukun Negara": "Identiti Negara", "Kedaulatan Negara": "Identiti Negara", "Kebanggaan Negara": "Identiti Negara", "Ekonomi Negara": "Identiti Negara",
+};
+export function topicOf(q) {
+  const area = SJ_AREA[q.topic];
+  return area ? { ...q, topic: area, subtopic: `${q.topic} · ${q.subtopic || q.topic}` } : q;
 }

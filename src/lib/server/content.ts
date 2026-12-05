@@ -80,35 +80,58 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
 }
 
 /**
- * Built-in questions, in load order:
- *   1. content/questions/<subject>.psv       — the original hand-written seeds (Normal tier)
- *   2. content/questions/bank/<subject>.psv  — the generated Question Bank (scripts/qbank),
- *      with a 10th column giving the tier (normal | premium | pro).
+ * Built-in questions: content/questions/bank/<subject>.psv, built by scripts/qbank/generate.mjs
+ * (500 per subject per school year, spread evenly over the topics, with a 10th column giving
+ * the tier: normal | premium | pro). The bank files already include the original hand-written
+ * questions; content/questions/<subject>.psv is read only for a subject with no bank file.
  * db.ts adds them to a bank only while that bank still has room (see syncSeeds).
  */
+let seedCache: Question[] | null = null;
 export function loadSeedQuestions(): Question[] {
-  const out: Question[] = [];
-  const read = (dir: string, withTier: boolean) => {
-    if (!fs.existsSync(dir)) return;
-    for (const file of fs.readdirSync(dir).sort()) {
-      if (!file.endsWith(".psv")) continue;
-      const subject = file.replace(".psv", "") as SubjectId;
-      if (!SUBJECT_IDS.includes(subject)) continue;
-      const lines = fs.readFileSync(path.join(dir, file), "utf8").split(/\r?\n/);
-      lines.forEach((line, i) => {
+  if (!seedCache) {
+    const out: Question[] = [];
+    const read = (file: string, subject: SubjectId, withTier: boolean) => {
+      const name = path.relative(CONTENT_DIR, file);
+      fs.readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
         if (!line.trim() || line.trim().startsWith("#")) return;
         const parts = line.split("|");
         const q = buildQuestion(subject, parts.slice(0, 9), "seed");
-        if (typeof q === "string") return console.warn(`[content] ${file}:${i + 1} skipped — ${q}`);
+        if (typeof q === "string") return console.warn(`[content] ${name}:${i + 1} skipped — ${q}`);
         const tier = withTier ? parts[9]?.trim() : "normal";
-        if (!isTier(tier)) return console.warn(`[content] ${file}:${i + 1} skipped — invalid tier "${parts[9]}"`);
+        if (!isTier(tier)) return console.warn(`[content] ${name}:${i + 1} skipped — invalid tier "${parts[9]}"`);
         out.push({ ...q, tier });
       });
+    };
+    for (const subject of SUBJECT_IDS) {
+      const bank = path.join(CONTENT_DIR, "questions", "bank", `${subject}.psv`);
+      const hand = path.join(CONTENT_DIR, "questions", `${subject}.psv`);
+      if (fs.existsSync(bank)) read(bank, subject, true);
+      else if (fs.existsSync(hand)) read(hand, subject, false);
     }
-  };
-  read(path.join(CONTENT_DIR, "questions"), false);
-  read(path.join(CONTENT_DIR, "questions", "bank"), true);
-  return out;
+    seedCache = out;
+  }
+  return seedCache.map((q) => ({ ...q }));
+}
+
+/**
+ * Fingerprint of a built-in question version. content/questions/bank/shipped.txt lists the
+ * fingerprint of every version ever shipped, so a question still carrying one of them was
+ * never edited by the Super Admin and may be replaced or retired when the bank changes.
+ * Must match shippedKey() in scripts/qbank/generate.mjs.
+ */
+export function shippedKey(q: Question): string {
+  const answer = q.type === "match" ? q.options.join(";") : q.answer;
+  const parts = [q.id, q.tier || "normal", q.topic, q.subtopic || q.topic, q.type, q.question, q.options.join(";"), answer, q.explanation || ""];
+  return crypto.createHash("sha1").update(parts.map((x) => String(x ?? "").trim()).join("|")).digest("hex").slice(0, 16);
+}
+
+let shippedCache: Set<string> | null = null;
+export function loadShipped(): Set<string> {
+  if (!shippedCache) {
+    const f = path.join(CONTENT_DIR, "questions", "bank", "shipped.txt");
+    shippedCache = new Set(fs.existsSync(f) ? fs.readFileSync(f, "utf8").split(/\r?\n/).filter(Boolean) : []);
+  }
+  return shippedCache;
 }
 
 export function loadVocab(): VocabWord[] {

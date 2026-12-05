@@ -123,3 +123,19 @@ export function facts(B, r, topic, sub, d, rows, { q, rq, st, why }) {
     return B.tf(topic, sub, d, st(a, pick(r, otherB)), false, ex);
   };
 }
+
+/**
+ * Runs every generator until it stops producing new questions (or reaches `perGen`),
+ * so each topic contributes its whole pool of distinct questions. generate.mjs then
+ * picks an even number per topic from these candidates.
+ */
+export function run(B, gens, perGen = 400) {
+  for (const [, fn] of gens) {
+    let made = 0, misses = 0;
+    while (made < perGen && misses < 300) {
+      const before = B.items.length;
+      try { fn(); } catch (e) { if (!/duplicate option/.test(e.message)) throw e; }
+      if (B.items.length > before) { made++; misses = 0; } else misses++;
+    }
+  }
+}
