@@ -8,9 +8,13 @@ import { buyItem, claimQuest, coinHistory, examHistory, leaderboard, saveAvatar,
 import * as P from "@/lib/server/parent";
 import * as QB from "@/lib/server/questionBank";
 import { getSettings } from "@/lib/server/economy";
+import * as IMG from "@/lib/server/images";
+import * as AI from "@/lib/server/ai";
 import { adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
+// AI question generation can take up to a few minutes.
+export const maxDuration = 300;
 
 type Ctx = { params: Record<string, string>; body: any; url: URL; ip: string; ua: string };
 type Handler = (c: Ctx) => Promise<unknown> | unknown;
@@ -146,10 +150,45 @@ const routes: Record<string, Handler> = {
     return read((db) => QB.listBank(db, { year, subject: url.searchParams.get("subject") || undefined, tier: url.searchParams.get("tier") || undefined, q: url.searchParams.get("q") || undefined }));
   },
   "GET /admin/questions/summary": async () => { await requireAdmin(); return read((db) => QB.bankSummary(db)); },
-  "POST /admin/questions": async ({ body }) => { await requireAdmin(); return tx((db) => QB.createBankQuestion(db, body)); },
-  "PATCH /admin/questions/:id": async ({ params, body }) => { await requireAdmin(); return tx((db) => QB.updateBankQuestion(db, params.id, body)); },
+  "POST /admin/questions": async ({ body }) => { await requireAdmin(); await checkImages(body.extra); return tx((db) => QB.createBankQuestion(db, body)); },
+  "PATCH /admin/questions/:id": async ({ params, body }) => { await requireAdmin(); await checkImages(body.extra); return tx((db) => QB.updateBankQuestion(db, params.id, body)); },
+  // ---------- picture library (Super Admin only) ----------
+  "GET /admin/images": async () => {
+    await requireAdmin();
+    const list = await IMG.listImages();
+    return read((db) => list.map((m) => ({ ...m, url: `/api/img/${m.id}?v=${m.version}`, used: IMG.imageUsage(db, m.id).length })));
+  },
+  "POST /admin/images": async ({ body }) => { await requireAdmin(); return IMG.saveImage(body); },
+  "POST /admin/images/:id/replace": async ({ params, body }) => { await requireAdmin(); return IMG.saveImage(body, params.id); },
+  "PATCH /admin/images/:id": async ({ params, body }) => { await requireAdmin(); return IMG.updateImageDetails(params.id, body); },
+  "DELETE /admin/images/:id": async ({ params, url }) => {
+    await requireAdmin();
+    const used = read((db) => IMG.imageUsage(db, params.id).length);
+    if (used && url.searchParams.get("force") !== "1") throw new HttpError(409, `This picture is used by ${used} question(s). Remove it anyway? Those questions will be shown without it.`, "image_in_use");
+    if (!(await IMG.imageExists(params.id))) throw new HttpError(404, "Picture not found");
+    const changed = tx((db) => IMG.stripImage(db, params.id));
+    await IMG.removeImage(params.id);
+    return { ok: true, questionsUpdated: changed };
+  },
+  // ---------- AI question drafts (Super Admin only; never published without approval) ----------
+  "GET /admin/ai/status": async () => { await requireAdmin(); return AI.aiStatus(); },
+  "GET /admin/drafts": async ({ url }) => { await requireAdmin(); return read((db) => AI.listDrafts(db, url.searchParams.get("status") || "pending")); },
+  // generate / regenerate call the AI outside the store lock (see UNLOCKED below).
+  "POST /admin/drafts/generate": async ({ body }) => {
+    const { p, existing } = await withStore(async () => { await requireAdmin(); return read((db) => AI.generationContext(db, body)); });
+    const raw = await AI.generate(p, existing);
+    return withStore(async () => { await requireAdmin(); return tx((db) => AI.saveDrafts(db, p, raw)); });
+  },
+  "PATCH /admin/drafts/:id": async ({ params, body }) => { await requireAdmin(); return tx((db) => AI.editDraft(db, params.id, body)); },
+  "POST /admin/drafts/:id/approve": async ({ params, body }) => { await requireAdmin(); return tx((db) => AI.approveDraft(db, params.id, body)); },
+  "POST /admin/drafts/:id/reject": async ({ params, body }) => { await requireAdmin(); return tx((db) => AI.rejectDraft(db, params.id, body)); },
+  "POST /admin/drafts/:id/regenerate": async ({ params }) => {
+    const { d, existing } = await withStore(async () => { await requireAdmin(); return read((db) => AI.regenerationContext(db, params.id)); });
+    const raw = await AI.regenerate(d, existing);
+    return withStore(async () => { await requireAdmin(); return tx((db) => AI.replaceDraft(db, params.id, raw)); });
+  },
   "DELETE /admin/questions/:id": async ({ params }) => { await requireAdmin(); tx((db) => QB.deleteBankQuestion(db, params.id)); return { ok: true }; },
-  "POST /admin/questions/import": async ({ body }) => { await requireAdmin(); return tx((db) => QB.importBankCsv(db, String(body.csv || ""), body.tier)); },
+  "POST /admin/questions/import": async ({ body }) => { await requireAdmin(); for (const id of new Set(String(body.csv || "").match(/img_[a-z0-9]{8,32}/g) || [])) await checkImages({ image: id }); return tx((db) => QB.importBankCsv(db, String(body.csv || ""), body.tier)); },
 
   // ---------- student ----------
   "GET /student/home": async () => { const s = await requireStudent(); return read((db) => studentHome(db, s)); },
@@ -238,6 +277,13 @@ const routes: Record<string, Handler> = {
   },
 };
 
+/** Pictures named in a question's extra must exist in the library. */
+async function checkImages(extra: any) {
+  if (!extra || typeof extra !== "object") return;
+  const ids = [extra.image, ...(Array.isArray(extra.optImg) ? extra.optImg : [])].filter((x) => typeof x === "string" && x);
+  for (const id of ids) if (!(await IMG.imageExists(id))) throw new HttpError(400, `Picture ${id} is not in the picture library`);
+}
+
 function me(db: Parameters<Parameters<typeof tx>[0]>[0], id: string) {
   const s = db.students.find((x) => x.id === id);
   if (!s) throw new HttpError(401, "Student login required");
@@ -287,7 +333,10 @@ async function rememberFamily(parentId: string) {
   });
 }
 
-function match(method: string, path: string): { h: Handler; params: Record<string, string> } | null {
+/** Routes that manage the store lock themselves, so a slow AI call never holds it. */
+const UNLOCKED = new Set(["POST /admin/drafts/generate", "POST /admin/drafts/:id/regenerate"]);
+
+function match(method: string, path: string): { h: Handler; params: Record<string, string>; key: string } | null {
   const segs = path.split("/").filter(Boolean);
   for (const [key, h] of Object.entries(routes)) {
     const [m, pattern] = key.split(" ");
@@ -295,14 +344,35 @@ function match(method: string, path: string): { h: Handler; params: Record<strin
     const ps = pattern.split("/").filter(Boolean);
     if (ps.length !== segs.length) continue;
     const params: Record<string, string> = {};
-    if (ps.every((p, i) => (p.startsWith(":") ? ((params[p.slice(1)] = decodeURIComponent(segs[i])), true) : p === segs[i]))) return { h, params };
+    if (ps.every((p, i) => (p.startsWith(":") ? ((params[p.slice(1)] = decodeURIComponent(segs[i])), true) : p === segs[i]))) return { h, params, key };
   }
   return null;
+}
+
+/** GET /api/img/:id: a picture from the library, as bytes (public; children's questions show it). */
+async function serveImage(id: string) {
+  try {
+    const img = await IMG.readImage(id);
+    if (!img) return new NextResponse("Not found", { status: 404 });
+    return new NextResponse(new Uint8Array(img.bytes), {
+      headers: {
+        "Content-Type": img.mime, "Content-Length": String(img.bytes.length),
+        "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
+        "ETag": `"${id}-${img.version}"`, "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      },
+    });
+  } catch (e) {
+    console.error(e);
+    return new NextResponse("Error", { status: 500 });
+  }
 }
 
 async function handle(req: NextRequest) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api/, "");
+  const img = req.method === "GET" && /^\/img\/([^/]+)$/.exec(path);
+  if (img) return serveImage(decodeURIComponent(img[1]));
   const m = match(req.method, path);
   if (!m) return NextResponse.json({ error: "Not found" }, { status: 404 });
   try {
@@ -319,7 +389,8 @@ async function handle(req: NextRequest) {
     }
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
     const ua = req.headers.get("user-agent") || "";
-    const data = await withStore(() => Promise.resolve(m.h({ params: m.params, body, url, ip, ua })));
+    const run = () => Promise.resolve(m.h({ params: m.params, body, url, ip, ua }));
+    const data = UNLOCKED.has(m.key) ? await run() : await withStore(run);
     return NextResponse.json(data ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof HttpError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status });

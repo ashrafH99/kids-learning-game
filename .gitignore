@@ -1,6 +1,7 @@
 node_modules
 .next
 data/*.json
+data/images/
 !data/.gitkeep
 .env*.local
 *.tsbuildinfo

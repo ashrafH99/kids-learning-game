@@ -1,4 +1,5 @@
 // Shared helpers for the Question Bank generator (see scripts/qbank/generate.mjs).
+import { validateExtra, validateInteractive, identityText, extraCell } from "../../src/lib/qformat.ts";
 // Every question is validated here exactly like the server validates content
 // (src/lib/server/content.ts buildQuestion), so a bad question can never be written.
 
@@ -38,28 +39,42 @@ export class Bank {
   key(text) { return text.trim().toLowerCase().replace(/\s+/g, " "); }
   has(text) { return this.seen.has(this.key(text)); }
   add(q) {
+    if (q.extra && !Object.keys(q.extra).length) delete q.extra;
     const err = validate(q);
     if (err) throw new Error(`[${this.subject} Y${this.year}] ${err}: ${q.question}`);
-    const k = this.key(q.question);
+    const k = this.key(identityText(q));
     if (this.seen.has(k)) { this.rejected++; return false; }
     this.seen.add(k);
     this.items.push({ difficulty: 1, subtopic: "", explanation: "", ...q });
     return true;
   }
-  mcq(topic, subtopic, difficulty, question, answer, wrong, explanation) {
+  /** extra.opt (pictures per option) may be given as a function of the option text. */
+  mcq(topic, subtopic, difficulty, question, answer, wrong, explanation, extra) {
     const opts = [String(answer), ...wrong.map(String)];
     if (new Set(opts.map((o) => o.trim().toLowerCase())).size !== opts.length) throw new Error(`[${this.subject} Y${this.year}] duplicate option: ${question} → ${opts.join(" / ")}`);
-    return this.add({ topic, subtopic, difficulty, type: "mcq", question, options: opts, answer: String(answer), explanation });
+    if (extra && typeof extra.opt === "function") extra = { ...extra, opt: opts.map(extra.opt) };
+    return this.add({ topic, subtopic, difficulty, type: "mcq", question, options: opts, answer: String(answer), explanation, extra });
   }
-  tf(topic, subtopic, difficulty, question, truth, explanation) {
-    return this.add({ topic, subtopic, difficulty, type: "tf", question, options: [], answer: truth ? "true" : "false", explanation });
+  tf(topic, subtopic, difficulty, question, truth, explanation, extra) {
+    return this.add({ topic, subtopic, difficulty, type: "tf", question, options: [], answer: truth ? "true" : "false", explanation, extra });
   }
-  fill(topic, subtopic, difficulty, question, answers, explanation) {
+  fill(topic, subtopic, difficulty, question, answers, explanation, extra) {
     const a = [...new Set((Array.isArray(answers) ? answers : [answers]).map(String))];
-    return this.add({ topic, subtopic, difficulty, type: "fill", question, options: [], answer: a.join("~"), explanation });
+    return this.add({ topic, subtopic, difficulty, type: "fill", question, options: [], answer: a.join("~"), explanation, extra });
   }
-  match(topic, subtopic, difficulty, question, pairs, explanation) {
-    return this.add({ topic, subtopic, difficulty, type: "match", question, options: pairs.map(([l, r]) => `${l}=${r}`), answer: "", explanation });
+  match(topic, subtopic, difficulty, question, pairs, explanation, extra) {
+    return this.add({ topic, subtopic, difficulty, type: "match", question, options: pairs.map(([l, r]) => `${l}=${r}`), answer: "", explanation, extra });
+  }
+  /** Items given in the correct order; `alts` are other orders that are also correct. */
+  order(topic, subtopic, difficulty, question, items, explanation, extra, alts = []) {
+    return this.add({ topic, subtopic, difficulty, type: "order", question, options: items.map(String), answer: [items.join(";"), ...alts.map((a) => a.join(";"))].join("~"), explanation, extra });
+  }
+  /** Parts of a sentence/working; `wrong` is the index of the part that is wrong. */
+  spot(topic, subtopic, difficulty, question, parts, wrong, explanation, extra) {
+    return this.add({ topic, subtopic, difficulty, type: "spot", question, options: parts.map(String), answer: String(wrong), explanation, extra });
+  }
+  numberline(topic, subtopic, difficulty, question, value, line, explanation, extra = {}) {
+    return this.add({ topic, subtopic, difficulty, type: "numberline", question, options: [], answer: String(value), explanation, extra: { ...extra, line } });
   }
 }
 
@@ -81,7 +96,17 @@ export function validate(q) {
     if (q.options.length < 2 || q.options.some((o) => (o.match(/=/g) || []).length !== 1 || /[;|]/.test(o))) return "match pairs";
     const L = q.options.map((o) => o.split("=")[0].trim()), R = q.options.map((o) => o.split("=")[1].trim());
     if (new Set(L).size !== L.length || new Set(R).size !== R.length) return "match items must be unique";
+  } else if (q.type === "order" || q.type === "spot") {
+    if (q.options.some((o) => !o.trim() || o !== o.trim() || /[;|]/.test(o))) return "bad item text";
+    const e = validateInteractive(q.type, q.options, q.answer);
+    if (e) return e;
+  } else if (q.type === "numberline") {
+    if (!Number.isFinite(Number(q.answer))) return "numberline answer";
   } else return "bad type";
+  const xe = validateExtra(q.type, q.options, q.answer, q.extra);
+  if (xe) return "extra: " + xe;
+  if (q.type === "numberline" && !q.extra?.line) return "numberline needs a line";
+  if (q.extra?.passage && /[|]/.test(q.extra.passage.text)) return "| in passage";
   return null;
 }
 
@@ -96,7 +121,9 @@ export function balance(items, r) {
 }
 
 export function toLine(year, q, tier) {
-  return [year, q.topic, q.subtopic || q.topic, q.difficulty, q.type, q.question, q.options.join(";"), q.answer, q.explanation || "", tier].join("|");
+  const cells = [year, q.topic, q.subtopic || q.topic, q.difficulty, q.type, q.question, q.options.join(";"), q.answer, q.explanation || "", tier];
+  if (q.extra && Object.keys(q.extra).length) cells.push(extraCell(q.extra));
+  return cells.join("|");
 }
 
 /**

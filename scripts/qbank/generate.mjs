@@ -9,6 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { Bank, rng, shuffle, toLine } from "./lib.mjs";
+import { identityText } from "../../src/lib/qformat.ts";
+import * as rich from "./rich.mjs";
 
 const SUBJECTS = ["bm", "en", "mt", "sn", "sj", "pi", "pm"];
 const YEARS = [1, 2, 3, 4, 5, 6];
@@ -64,7 +66,10 @@ function evenSplit(total, avail) {
 function topicOrder(items, r) {
   const bySub = new Map();
   for (const q of shuffle(r, items.filter((q) => !q.seed))) { if (!bySub.has(q.subtopic)) bySub.set(q.subtopic, []); bySub.get(q.subtopic).push(q); }
-  const lists = [...bySub.values()].map((l) => l.sort((a, b) => a.difficulty - b.difficulty));
+  // Subtopics with pictures / interactive formats go first in the round-robin, so even the
+  // Normal tier (the first questions of each topic) has plenty of them.
+  const lists = [...bySub.values()].map((l) => l.sort((a, b) => a.difficulty - b.difficulty))
+    .sort((a, b) => Number(!!b[0].extra) - Number(!!a[0].extra));
   const out = items.filter((q) => q.seed);
   for (let i = 0; out.length < items.length; i++) for (const l of lists) if (l[i]) out.push(l[i]);
   return out;
@@ -77,9 +82,11 @@ const shipped = new Set(fs.existsSync(SHIPPED) ? fs.readFileSync(SHIPPED, "utf8"
 const sha = (s) => crypto.createHash("sha1").update(s).digest("hex");
 /** Must match shippedKey() in src/lib/server/content.ts. */
 function shippedKey(subject, year, q, tier) {
-  const id = `${subject}-y${year}-` + sha((q.question.trim() + "|" + q.topic.trim()).trim()).slice(0, 10);
+  const id = `${subject}-y${year}-` + sha((identityText(q) + "|" + q.topic.trim()).trim()).slice(0, 10);
   const answer = q.type === "match" ? q.options.join(";") : q.answer;
-  return sha([id, tier, q.topic, q.subtopic || q.topic, q.type, q.question, q.options.join(";"), answer, q.explanation || ""].map((x) => String(x).trim()).join("|")).slice(0, 16);
+  const parts = [id, tier, q.topic, q.subtopic || q.topic, q.type, q.question, q.options.join(";"), answer, q.explanation || ""];
+  if (q.extra && Object.keys(q.extra).length) parts.push(JSON.stringify(q.extra));
+  return sha(parts.map((x) => String(x).trim()).join("|")).slice(0, 16);
 }
 
 const only = process.argv.slice(2);
@@ -89,12 +96,13 @@ for (const subject of only.length ? only : SUBJECTS) {
   const fix = mod.topicOf || ((q) => q);
   const hand = seeds(subject);
   const lines = [`# ${subject.toUpperCase()} — built by scripts/qbank/generate.mjs. Do not edit by hand; edit the generator and run it again.`,
-    "# year|topic|subtopic|difficulty|type|question|options|answer|explanation|tier"];
+    "# year|topic|subtopic|difficulty|type|question|options|answer|explanation|tier|extra(JSON, optional)"];
   const report = [];
   for (const year of YEARS) {
     const B = new Bank(subject, year);
     for (const q of hand.get(year)) B.seen.add(B.key(q.question)); // never repeat a hand-written question
     mod.build(year, B, rng(`${subject}-${year}`));
+    rich.build(subject, year, B, rng(`${subject}-${year}-rich`)); // pictures + interactive formats
     const gen = B.items.map(fix);
     const genTopics = new Set(gen.map((q) => q.topic));
     const biggest = [...genTopics].sort((a, b) => gen.filter((q) => q.topic === b).length - gen.filter((q) => q.topic === a).length)[0];

@@ -4,6 +4,7 @@ import { SCHOOL_YEARS, SUBJECT_IDS } from "../subjects";
 import { newId, touchQuestions } from "./db";
 import { HttpError } from "./auth";
 import { buildQuestion } from "./content";
+import { identityText } from "../qformat";
 import { TIERS, TIER_LIMIT, bank, isTier, tierRank, tierSlice } from "./family";
 
 /**
@@ -77,7 +78,7 @@ function tierOf(b: QIn, fallback: Tier): Tier {
 }
 
 export function createBankQuestion(db: DB, b: QIn) {
-  const built = buildQuestion(b.subject as SubjectId, fieldsFrom(b), "custom");
+  const built = buildQuestion(b.subject as SubjectId, fieldsFrom(b), "custom", b.extra);
   if (typeof built === "string") throw new HttpError(400, built);
   if (b.lang === "en" || b.lang === "ms") built.lang = b.lang;
   if (b.reference) { built.reference = b.reference; built.verified = !!b.verified; }
@@ -90,8 +91,8 @@ export function createBankQuestion(db: DB, b: QIn) {
 }
 
 function isDuplicate(db: DB, q: Question, exceptId?: string) {
-  const text = q.question.trim().toLowerCase();
-  return bank(db, q.subject, q.year).some((x) => x.id !== exceptId && x.question.trim().toLowerCase() === text);
+  const text = identityText(q).toLowerCase();
+  return bank(db, q.subject, q.year).some((x) => x.id !== exceptId && identityText(x).toLowerCase() === text);
 }
 
 function find(db: DB, id: string) {
@@ -103,12 +104,12 @@ function find(db: DB, id: string) {
 export function updateBankQuestion(db: DB, id: string, b: QIn) {
   const old = find(db, id);
   let next: Question = { ...old };
-  const content = ["year", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation"].some((k) => k in b);
+  const content = ["year", "topic", "subtopic", "difficulty", "type", "question", "options", "answer", "explanation", "extra"].some((k) => k in b);
   if (content) {
     const merged = { ...old, ...b, subject: old.subject } as QIn;
-    const q = buildQuestion(old.subject, fieldsFrom(merged), old.source);
+    const q = buildQuestion(old.subject, fieldsFrom(merged), old.source, "extra" in b ? b.extra : old.extra);
     if (typeof q === "string") throw new HttpError(400, q);
-    next = { ...next, ...q, id: old.id, source: old.source, ownerId: null, lang: merged.lang || q.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified };
+    next = { ...next, ...q, extra: q.extra, id: old.id, source: old.source, ownerId: null, lang: merged.lang || q.lang, reference: merged.reference || old.reference, verified: merged.verified ?? old.verified };
     if (isDuplicate(db, next, id)) throw new HttpError(409, "This question is already in the bank", "duplicate");
   } else {
     if (b.reference !== undefined) next.reference = String(b.reference);
@@ -153,6 +154,7 @@ export function parseCsv(text: string): string[][] {
 }
 
 export const CSV_HEADER = ["year", "subject", "topic", "subtopic", "type", "question", "options", "answer", "explanation"];
+/** Optional CSV columns: tier, difficulty (1–3) and extra (JSON: pictures, passage, learning standard, KBAT...). */
 
 /** CSV import; an optional "tier" column (normal/premium/pro) places each row, default = the chosen tier. */
 export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
@@ -169,7 +171,8 @@ export function importBankCsv(db: DB, text: string, defaultTier: unknown) {
     const subject = col(r, "subject").trim().toLowerCase() as SubjectId;
     const tierCell = col(r, "tier").trim().toLowerCase();
     if (tierCell && !isTier(tierCell)) { errors.push(`Row ${i + 2}: tier must be normal, premium or pro`); return; }
-    const built = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), "1", col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import");
+    const diff = col(r, "difficulty").trim() || "1";
+    const built = buildQuestion(subject, [col(r, "year"), col(r, "topic"), col(r, "subtopic"), diff, col(r, "type"), col(r, "question"), col(r, "options"), col(r, "answer"), col(r, "explanation")], "import", col(r, "extra").trim() || undefined);
     if (typeof built === "string") { errors.push(`Row ${i + 2}: ${built}`); return; }
     if (isDuplicate(db, built)) { skipped++; return; }
     const q: Question = { ...built, id: newId("q_"), ownerId: null, tier: (tierCell as Tier) || fallback };

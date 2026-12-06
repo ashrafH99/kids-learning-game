@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import type { Question, QType, SubjectId, VocabWord } from "../types";
 import { SUBJECT_IDS, isSchoolYear, MIN_YEAR, MAX_YEAR } from "../subjects";
 import { isTier } from "../tiers";
+import { QTYPES, identityText, parseExtra, validateExtra, validateInteractive } from "../qformat";
 
 /**
  * Seed content lives in /content (NOT in frontend components).
@@ -14,6 +15,11 @@ import { isTier } from "../tiers";
  *   - tf answer = true/false (options empty)
  *   - fill answer = accepted answers separated by "~" (options empty)
  *   - match options = "left=right;left=right;..." (answer empty)
+ *   - order options = the items in the correct order (answer empty, or other accepted orders after "~")
+ *   - spot options = the parts the child taps; answer = number of the wrong part (0 = first)
+ *   - numberline answer = the value; the line itself is in the extra column
+ * Bank files add a 10th column (tier) and an optional 11th (extra: JSON with pictures,
+ * passage, learning standard, KBAT flag... see src/lib/qformat.ts).
  * Lines starting with # are comments. New files/lines are merged automatically on server start.
  */
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -30,8 +36,8 @@ export function parseLine(subject: SubjectId, line: string, source: Question["so
   return buildQuestion(subject, line.split("|"), source);
 }
 
-/** Validate + build a question from the 9 standard fields. Returns an error string when invalid. */
-export function buildQuestion(subject: SubjectId, rawParts: string[], source: Question["source"]): Question | string {
+/** Validate + build a question from the 9 standard fields (+ optional extra). Returns an error string when invalid. */
+export function buildQuestion(subject: SubjectId, rawParts: string[], source: Question["source"], extraRaw?: unknown): Question | string {
   const parts = rawParts.map((p) => (p ?? "").trim());
   if (!SUBJECT_IDS.includes(subject)) return `Invalid subject: ${subject}`;
   if (parts.length < 9) return `Expected 9 columns, got ${parts.length}`;
@@ -41,7 +47,7 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
   const type = typeS as QType;
   if (!isSchoolYear(year)) return `Invalid year: ${yearS} (must be ${MIN_YEAR}–${MAX_YEAR})`;
   if (![1, 2, 3].includes(difficulty)) return `Invalid difficulty: ${diffS}`;
-  if (!["mcq", "tf", "fill", "match"].includes(type)) return `Invalid type: ${typeS}`;
+  if (!(QTYPES as readonly string[]).includes(type)) return `Invalid type: ${typeS}`;
   if (!question) return "Empty question";
   const options = optionsS ? optionsS.split(";").map((o) => o.trim()).filter(Boolean) : [];
   let answer = answerS;
@@ -57,9 +63,23 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
   } else if (type === "match") {
     if (options.length < 2 || options.some((o) => !o.includes("="))) return "Match options must be left=right pairs";
     answer = options.join(";");
+  } else if (type === "order") {
+    if (options.length && !answer) answer = options.join(";");
+    const e = validateInteractive(type, options, answer);
+    if (e) return e;
+  } else if (type === "spot") {
+    const e = validateInteractive(type, options, answer);
+    if (e) return e;
+  } else if (type === "numberline") {
+    if (!answer || !Number.isFinite(Number(answer))) return "Number line answer must be a number";
   }
+  const extra = parseExtra(extraRaw);
+  if (typeof extra === "string") return extra;
+  const xe = validateExtra(type, options, answer, extra);
+  if (xe) return xe;
+  if (type === "numberline" && !extra?.line) return "Number line question needs a line (extra.line)";
   return {
-    id: questionId(subject, year, question + "|" + topic),
+    id: questionId(subject, year, identityText({ type, question, options, extra: extra || undefined }) + "|" + topic),
     year,
     subject,
     topic,
@@ -76,6 +96,7 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
     enabled: true,
     source,
     updatedAt: new Date().toISOString(),
+    ...(extra ? { extra } : {}),
   };
 }
 
@@ -95,7 +116,7 @@ export function loadSeedQuestions(): Question[] {
       fs.readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
         if (!line.trim() || line.trim().startsWith("#")) return;
         const parts = line.split("|");
-        const q = buildQuestion(subject, parts.slice(0, 9), "seed");
+        const q = buildQuestion(subject, parts.slice(0, 9), "seed", withTier ? parts.slice(10).join("|").trim() : undefined);
         if (typeof q === "string") return console.warn(`[content] ${name}:${i + 1} skipped — ${q}`);
         const tier = withTier ? parts[9]?.trim() : "normal";
         if (!isTier(tier)) return console.warn(`[content] ${name}:${i + 1} skipped — invalid tier "${parts[9]}"`);
@@ -122,6 +143,9 @@ export function loadSeedQuestions(): Question[] {
 export function shippedKey(q: Question): string {
   const answer = q.type === "match" ? q.options.join(";") : q.answer;
   const parts = [q.id, q.tier || "normal", q.topic, q.subtopic || q.topic, q.type, q.question, q.options.join(";"), answer, q.explanation || ""];
+  // Questions with pictures etc. include them, so a changed picture counts as a new version.
+  // Questions without extra keep their earlier fingerprints.
+  if (q.extra && Object.keys(q.extra).length) parts.push(JSON.stringify(q.extra));
   return crypto.createHash("sha1").update(parts.map((x) => String(x ?? "").trim()).join("|")).digest("hex").slice(0, 16);
 }
 

@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "lint": "tsc --noEmit",
-    "validate-content": "node scripts/validate-content.mjs",
-    "test:e2e": "node scripts/e2e-test.mjs"
+    "validate-content": "node --experimental-transform-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate-content.mjs",
+    "test:e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-test.mjs",
+    "test:formats": "node --experimental-transform-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/format-test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "next": "^15.5.29",

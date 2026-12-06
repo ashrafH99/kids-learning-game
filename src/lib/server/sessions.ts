@@ -43,6 +43,26 @@ export function grade(q: Question, answer: string): boolean {
         return false;
       }
     }
+    case "order": {
+      // The child sends the items in the order they placed them (a JSON array).
+      try {
+        const given = JSON.parse(answer);
+        if (!Array.isArray(given) || given.length !== q.options.length) return false;
+        const seq = given.map((x) => norm(String(x))).join(";");
+        const alts = (q.answer || q.options.join(";")).split("~");
+        return alts.some((alt) => alt.split(";").map(norm).join(";") === seq);
+      } catch {
+        return false;
+      }
+    }
+    case "spot":
+      return answer.trim() === q.answer;
+    case "numberline": {
+      const a = Number(answer), b = Number(q.answer);
+      return answer.trim() !== "" && Number.isFinite(a) && Math.abs(a - b) < 1e-9;
+    }
+    default:
+      return false;
   }
 }
 
@@ -50,6 +70,8 @@ export function grade(q: Question, answer: string): boolean {
 export function displayAnswer(q: Question): string {
   if (q.type === "fill") return q.answer.split("~")[0];
   if (q.type === "match") return q.options.map((o) => o.replace("=", " → ")).join(" · ");
+  if (q.type === "order") return q.options.join(q.extra?.join ?? ", ");
+  if (q.type === "spot") return q.options[Number(q.answer)] ?? q.answer;
   return q.answer;
 }
 
@@ -60,25 +82,50 @@ export function questionFor(db: DB, item: SessionItem): Question {
   return q;
 }
 
+/** Address the quiz screen loads an uploaded picture from. */
+export const imageUrl = (id: string) => `/api/img/${encodeURIComponent(id)}`;
+
 export function toPublic(db: DB, s: Session, idx: number): PublicQuestion {
   const item = s.items[idx];
   const q = questionFor(db, item);
   const pub: PublicQuestion = { idx, id: q.id, subject: q.subject, topic: q.topic, type: q.type, lang: q.lang, question: q.question, options: [] };
-  if (q.type === "mcq") pub.options = item.order || q.options;
+  const x = q.extra;
+  if (q.type === "mcq") {
+    pub.options = item.order || q.options;
+    // Pictures follow their option through the shuffle.
+    if (x?.opt) pub.opt = pub.options.map((o) => x.opt![q.options.indexOf(o)] ?? null);
+    if (x?.optImg) pub.optImg = pub.options.map((o) => { const id = x.optImg![q.options.indexOf(o)]; return id ? imageUrl(id) : null; });
+  }
   if (q.type === "match") {
     pub.options = q.options.map((o) => o.split("=")[0].trim());
     pub.right = item.order || q.options.map((o) => o.split("=")[1].trim());
+    if (x?.matchVis) pub.matchVis = x.matchVis;
   }
+  // order: the items, shuffled (never in the answer order); spot: the parts in reading order.
+  if (q.type === "order") pub.options = item.order || q.options;
+  if (q.type === "spot") pub.options = q.options;
+  if (q.type === "numberline" && x?.line) pub.line = x.line;
+  if (x?.visual) pub.visual = x.visual;
+  if (x?.passage) pub.passage = x.passage;
+  if (x?.image) { pub.image = imageUrl(x.image); pub.imageAlt = x.imageAlt; }
+  if (x?.kbat) pub.kbat = true;
   if (q.type === "fill" && q.subtopic.startsWith("emoji:")) pub.media = q.subtopic.slice(6);
   if (q.type === "fill" && s.kind === "game:spelling") pub.hint = shuffle(q.answer.split("~")[0].toUpperCase().split("")).join(" ");
   return pub;
 }
 
-function makeItem(q: Question, gen = false): SessionItem {
+export function makeItem(q: Question, gen = false): SessionItem {
   const item: SessionItem = { qid: gen ? null : q.id };
   if (gen) item.gen = q;
   if (q.type === "mcq") item.order = shuffle(q.options);
   if (q.type === "match") item.order = shuffle(q.options.map((o) => o.split("=")[1].trim()));
+  if (q.type === "order") {
+    // Never start in a correct order (that would give the answer away).
+    const correct = new Set((q.answer || q.options.join(";")).split("~").map((a) => a.toLowerCase()));
+    let o = shuffle(q.options);
+    for (let i = 0; i < 20 && correct.has(o.join(";").toLowerCase()); i++) o = shuffle(q.options);
+    item.order = o;
+  }
   return item;
 }
 
@@ -204,6 +251,8 @@ export function startSession(db: DB, student: Student, p: StartParams) {
     count = c.count;
     time = c.time;
     if (c.types) pool = pool.filter((q) => c.types!.includes(q.type));
+    // Timed rounds skip long reading passages (there is no time to read them).
+    if (c.time) pool = pool.filter((q) => !q.extra?.passage);
     if (kind === "mixed") {
       // round-robin across subjects for a true mix
       const bySub = mixEnabled.map((s) => shuffle(pool.filter((q) => q.subject === s))).filter((a) => a.length);
@@ -232,7 +281,7 @@ export function startSession(db: DB, student: Student, p: StartParams) {
       pool = familyPool.filter((q) => q.year === year && q.subject === "sn");
       count = 10; time = 150;
     } else if (game === "tf_speed") {
-      pool = pool.filter((q) => q.type === "tf");
+      pool = pool.filter((q) => q.type === "tf" && !q.extra?.passage);
       count = 15; time = 60;
     } else if (game === "memory") {
       items = []; // card layout is visual; reward is validated on finish
@@ -409,7 +458,8 @@ export function sessionResult(db: DB, s: Session, student: Student, newAchieveme
     return {
       idx: i, question: q?.question ?? "(soalan dipadam)", type: q?.type, topic: q?.topic, subject: q?.subject,
       yourAnswer: a?.answer ?? "", correct: a?.correct ?? false, correctAnswer: q ? displayAnswer(q) : "", explanation: q?.explanation ?? "",
-      options: q?.type === "mcq" ? q.options : undefined,
+      options: q?.type === "mcq" ? q.options : q?.type === "spot" ? q.options : undefined,
+      join: q?.type === "order" ? q.extra?.join ?? ", " : undefined,
     };
   });
   const correct = review.filter((r) => r.correct).length;

@@ -1,7 +1,9 @@
 // Core domain types for EduQuest Malaysia.
+import type { QExtra, QTypeName, Visual } from "./qformat";
+export type { QExtra, Visual } from "./qformat";
 export type Lang = "ms" | "en";
 export type SubjectId = "bm" | "en" | "mt" | "sn" | "sj" | "pi" | "pm";
-export type QType = "mcq" | "tf" | "fill" | "match";
+export type QType = QTypeName; // mcq | tf | fill | match | order | spot | numberline
 export type Mode = "practice" | "exam" | "challenge" | "game";
 
 export interface Question {
@@ -14,8 +16,8 @@ export interface Question {
   type: QType;
   lang: Lang;
   question: string;
-  options: string[]; // mcq: choices; match: "left=right" pairs
-  answer: string; // mcq: option text; tf: "true"/"false"; fill: alternatives joined by "~"
+  options: string[]; // mcq: choices; match: "left=right" pairs; order: items in the correct order; spot: the parts to tap
+  answer: string; // mcq: option text; tf: "true"/"false"; fill: alternatives joined by "~"; order: items joined by ";" (other accepted orders after "~"); spot: index of the wrong part; numberline: the value
   explanation: string;
   reference: string;
   verified: boolean; // true only once a teacher has verified the DSKP reference
@@ -26,6 +28,8 @@ export interface Question {
   ownerId?: string | null;
   /** Question Bank tier this question belongs to (missing = "normal"). Set only by the Super Admin. */
   tier?: Tier;
+  /** Pictures, passage, learning standard, KBAT flag, number line... (see src/lib/qformat.ts). */
+  extra?: QExtra;
 }
 
 export type Tier = "normal" | "premium" | "pro";
@@ -43,6 +47,18 @@ export interface PublicQuestion {
   right?: string[]; // for match: shuffled right items
   hint?: string;
   media?: string; // emoji etc. for mini games
+  visual?: Visual;
+  passage?: { title?: string; text: string };
+  image?: string; // URL of an uploaded picture
+  imageAlt?: string;
+  /** mcq: picture per option (same order as options). */
+  opt?: (Visual | null)[];
+  optImg?: (string | null)[];
+  /** match: picture per left item (same order as options). */
+  matchVis?: (Visual | null)[];
+  /** numberline: the line to tap on. */
+  line?: { min: number; max: number; step: number; label?: number };
+  kbat?: boolean;
 }
 
 export interface AvatarConfig {
@@ -259,6 +275,8 @@ export interface DB {
   visitors: { id: string; at: string }[];
   /** Failed owner-login counter for lockout. */
   adminLogin: { fails: number; lockedUntil: string | null };
+  /** AI question drafts awaiting Super Admin review (src/lib/server/ai.ts). Never served to children. */
+  drafts?: import("./server/ai").Draft[];
 }
 
 export interface VocabWord {

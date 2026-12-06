@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { identityText } from "../src/lib/qformat.ts";
 
 const BASE = process.env.BASE || "http://localhost:3000";
 const DB_FILE = path.join(process.env.EDUQUEST_DATA_DIR || "data", "eduquest-db.json");
@@ -44,6 +45,7 @@ function correctAnswer(qid) {
   const q = question(qid);
   if (q.type === "match") return JSON.stringify(Object.fromEntries(q.options.map((o) => o.split("=").map((s) => s.trim()))));
   if (q.type === "fill") return q.answer.split("~")[0];
+  if (q.type === "order") return JSON.stringify(q.answer.split("~")[0].split(";")); // the quiz sends the placed items
   return q.answer;
 }
 const sessionQids = (sid) => db().sessions.find((s) => s.id === sid).items.map((i) => i.qid);
@@ -411,7 +413,8 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   {
     const all = db().questions.filter((q) => !q.ownerId && q.enabled), seenText = new Set();
     let dup = 0;
-    for (const q of all) { const k = `${q.subject}|${q.year}|${q.question.trim().toLowerCase()}`; if (seenText.has(k)) dup++; seenText.add(k); }
+    // Same rule as the server: picture questions may share wording when their pictures differ.
+    for (const q of all) { const k = `${q.subject}|${q.year}|${identityText(q).toLowerCase()}`; if (seenText.has(k)) dup++; seenText.add(k); }
     ok(all.length === 42 * 500 && dup === 0, `${all.length} questions stored, no question repeated inside a bank`);
     const bad = all.filter((q) => (q.type === "mcq" && (!q.options.includes(q.answer) || new Set(q.options).size !== q.options.length)) || (q.type === "tf" && !["true", "false"].includes(q.answer)));
     ok(bad.length === 0, "every stored question has a valid answer (MCQ answer is one of its distinct options)");
@@ -523,6 +526,89 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   r = await owner(`/admin/questions/${proQ}`, { method: "DELETE" });
   r = await owner("/admin/questions?subject=mt&year=3&tier=pro");
   ok(r.status === 200 && !r.data.some((q) => q.id === proQ), "owner deletes a question");
+
+  step("Picture library and visual question formats (Super Admin only)");
+  const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  for (const [who, c] of [["anonymous", anon], ["parent", parent], ["child", s1]]) {
+    const st = await Promise.all([c("/admin/images"), c("/admin/images", { body: { data: PNG } }), c("/admin/drafts"), c("/admin/ai/status"), c("/admin/drafts/generate", { body: { subject: "mt", year: 1, topic: "x" } })]);
+    ok(st.every((x) => x.status === 401), `${who} cannot use the picture library or AI drafts (401)`);
+  }
+  r = await owner("/admin/images", { body: { data: PNG, name: "Dot", alt: "A dot" } });
+  ok(r.status === 200 && /^img_/.test(r.data.id) && r.data.mime === "image/png" && r.data.width === 1, "owner uploads a PNG (type and size read from the file itself)");
+  const imgId = r.data.id;
+  r = await owner("/admin/images", { body: { data: "data:image/svg+xml;base64," + Buffer.from("<svg onload='alert(1)'/>").toString("base64") } });
+  ok(r.status === 400, "SVG (could carry scripts) is refused");
+  r = await owner("/admin/images", { body: { data: Buffer.alloc(800 * 1024, 1).toString("base64") } });
+  ok(r.status === 413, "a picture over the size limit is refused");
+  let img = await fetch(BASE + "/api/img/" + imgId);
+  ok(img.status === 200 && img.headers.get("content-type") === "image/png" && (await img.arrayBuffer()).byteLength > 50, "anyone can view a library picture (children's questions show it)");
+  ok((await fetch(BASE + "/api/img/img_doesnotexist1")).status === 404 && (await fetch(BASE + "/api/img/..%2F..%2Fetc")).status === 404, "unknown or malformed picture ids give 404");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 2, topic: "Gambar", subtopic: "x", difficulty: 1, type: "mcq", question: "E2E: which picture is red?", options: "Merah;Biru;Hijau", answer: "Merah", explanation: "x", enabled: false, extra: { image: imgId, imageAlt: "dot", optImg: [imgId, null, null], kbat: true, std: "E2E" } } });
+  ok(r.status === 200 && r.data.extra.image === imgId && r.data.extra.optImg[0] === imgId, "owner adds a question with a picture and option pictures");
+  const picQ = r.data.id;
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 2, topic: "Gambar", subtopic: "x", difficulty: 1, type: "mcq", question: "E2E: missing picture", options: "A;B", answer: "A", explanation: "x", enabled: false, extra: { image: "img_notinlibrary1" } } });
+  ok(r.status === 400, "a picture that is not in the library is refused");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Membilang", subtopic: "x", difficulty: 1, type: "mcq", question: "E2E: how many apples?", options: "4;5;6", answer: "6", explanation: "x", enabled: false, extra: { visual: { k: "count", items: [{ e: "🍎", n: 5 }] }, check: "count" } } });
+  ok(r.status === 400 && /5/.test(r.data.error), "a picture that does not match the answer is refused (5 apples drawn, answer 6)");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Susun", subtopic: "x", difficulty: 1, type: "order", question: "E2E: order from smallest", options: "2;7;9", answer: "", explanation: "x", enabled: false } });
+  ok(r.status === 200 && r.data.answer === "2;7;9", "owner adds a 'put in order' question");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Garis", subtopic: "x", difficulty: 1, type: "numberline", question: "E2E: tap 7", options: "", answer: "7", explanation: "x", enabled: false } });
+  ok(r.status === 400, "a number line question without a line is refused");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Garis", subtopic: "x", difficulty: 1, type: "numberline", question: "E2E: tap 7", options: "", answer: "7", explanation: "x", enabled: false, extra: { line: { min: 0, max: 10, step: 1 } } } });
+  ok(r.status === 200, "owner adds a number line question");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Salah", subtopic: "x", difficulty: 1, type: "spot", question: "E2E: tap the mistake", options: "2+2=4;3+3=7;4+4=8", answer: "1", explanation: "x", enabled: false } });
+  ok(r.status === 200, "owner adds a 'spot the mistake' question");
+  r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Salah", subtopic: "x", difficulty: 1, type: "spot", question: "E2E: tap the mistake 2", options: "a;b;c", answer: "5", explanation: "x", enabled: false } });
+  ok(r.status === 400, "spot-the-mistake answer must point at one of the parts");
+  r = await owner("/admin/images/" + imgId + "/replace", { body: { data: PNG } });
+  ok(r.status === 200 && r.data.version === 2 && r.data.name === "Dot", "owner replaces a picture (same id, questions update, name kept)");
+  r = await owner("/admin/images");
+  ok(r.status === 200 && r.data.find((m) => m.id === imgId)?.used === 1, "library shows how many questions use each picture");
+  r = await owner("/admin/images/" + imgId, { method: "DELETE" });
+  ok(r.status === 409 && r.data.code === "image_in_use", "removing a picture in use asks for confirmation");
+  r = await owner("/admin/images/" + imgId + "?force=1", { method: "DELETE" });
+  ok(r.status === 200 && r.data.questionsUpdated === 1, "confirmed removal takes the picture off its questions");
+  r = await owner("/admin/questions?subject=mt&year=2&q=E2E: which picture");
+  ok(r.data[0]?.id === picQ && !r.data[0].extra.image && !r.data[0].extra.optImg && r.data[0].extra.kbat === true, "the question keeps working without the picture (other details kept)");
+  ok((await fetch(BASE + "/api/img/" + imgId)).status === 404, "removed picture is gone");
+
+  step("AI question drafts: never published without Super Admin approval");
+  r = await owner("/admin/ai/status");
+  ok(r.status === 200 && typeof r.data.configured === "boolean", "AI status is reported honestly (connected or not)");
+  if (!r.data.configured) {
+    r = await owner("/admin/drafts/generate", { body: { subject: "mt", year: 1, topic: "Membilang", count: 3 } });
+    ok(r.status === 503 && r.data.code === "ai_not_configured" && /ANTHROPIC_API_KEY/.test(r.data.error), "without ANTHROPIC_API_KEY, generation says exactly what to set (no fake questions)");
+    r = await owner("/admin/drafts");
+    ok(r.status === 200 && r.data.drafts.length === 0, "no drafts were made up");
+  } else {
+    r = await owner("/admin/drafts/generate", { body: { subject: "mt", year: 1, topic: "x", difficulty: 9 } });
+    ok(r.status === 400, "invalid generation settings are refused");
+    r = await owner("/admin/drafts/generate", { body: { subject: "mt", year: 1, topic: "Membilang", std: "Membilang objek", difficulty: 1, format: "count_select", tier: "premium", count: 3 } });
+    ok(r.status === 200 && r.data.drafts.length === 3, `owner generates drafts (AI called outside the store lock)${r.status !== 200 ? " → " + r.status + " " + JSON.stringify(r.data) : ""}`);
+    if (r.status !== 200) throw new Error("AI generation failed");
+    const [dGood, dBad, dOrder] = r.data.drafts;
+    ok(dGood.issues.length === 0 && dGood.q.extra.visual.k === "count" && dGood.q.extra.std && dGood.tier === "premium", "a good draft passes every check and keeps its metadata");
+    ok(dBad.issues.some((i) => /5/.test(i)), "a draft whose picture does not match its answer is flagged");
+    ok(dOrder.q.type === "order" && dOrder.issues.length === 0, "an ordering draft passes");
+    r = await owner("/admin/questions?subject=mt&year=1&q=Mock AI");
+    ok(r.data.length === 0, "drafts are NOT in the Question Bank (children never see them)");
+    r = await owner(`/admin/drafts/${dBad.id}/approve`, { body: { enabled: false } });
+    ok(r.status === 400 && r.data.code === "draft_invalid", "a draft with problems cannot be approved");
+    r = await owner(`/admin/drafts/${dBad.id}`, { method: "PATCH", body: { answer: "5" } });
+    ok(r.status === 200 && r.data.issues.length === 0, "owner edits the draft and it passes the checks");
+    r = await owner(`/admin/drafts/${dBad.id}/approve`, { body: { enabled: false } });
+    ok(r.status === 200 && r.data.question.tier === "premium" && r.data.question.extra.check === "count", "owner approves: question added to the bank with its tier and metadata");
+    r = await owner(`/admin/drafts/${dBad.id}/approve`, { body: {} });
+    ok(r.status === 409, "a draft cannot be approved twice");
+    r = await owner(`/admin/drafts/${dOrder.id}/reject`, { body: { reason: "too easy" } });
+    ok(r.status === 200 && r.data.status === "rejected", "owner rejects a draft");
+    r = await owner(`/admin/drafts/${dOrder.id}/regenerate`, { body: {} });
+    ok(r.status === 200 && r.data.status === "pending" && /baharu/.test(r.data.q.question), "owner regenerates a rejected draft: a new version waits for review");
+    r = await owner("/admin/drafts?status=pending");
+    ok(r.data.counts.approved === 1 && r.data.counts.pending === 2, "review queue counts are right");
+    r = await owner("/admin/questions?subject=mt&year=1&q=Mock AI");
+    ok(r.data.length === 1 && r.data[0].question.includes("epal"), "only the approved draft is in the bank");
+  }
 
   const before = (await owner("/admin/stats")).data;
   await v1("/track/visit", { method: "POST", body: {}, headers: BROWSER });

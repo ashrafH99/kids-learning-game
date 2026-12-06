@@ -92,8 +92,10 @@ There is no sign-up for it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characte
 | `EDUQUEST_SETUP_CODE` | Optional. If set, parents must enter this code to sign up (invite-only site) |
 | `EDUQUEST_DATA_DIR` | Local mode: where to store the database (default `./data`) |
 | `EDUQUEST_SECURE_COOKIES=1` | Local mode: mark cookies `Secure` when serving over HTTPS |
+| `ANTHROPIC_API_KEY` | Optional. Turns on **AI question drafts** in `/admin/drafts` (server-only, never sent to the browser). Get a key at console.anthropic.com → API Keys. Without it the page says AI is not connected; everything else works |
+| `EDUQUEST_AI_MODEL` | Optional. AI model for drafts (default `claude-opus-5-5`) |
 
-**Backups:** local mode: copy `data/eduquest-db.json`. Postgres: use Supabase/Neon backups, or `pg_dump --table=eduquest_store`.
+**Backups:** local mode: copy `data/eduquest-db.json` and `data/images/`. Postgres: use Supabase/Neon backups, or `pg_dump --table='eduquest_*'`.
 
 ---
 
@@ -135,6 +137,8 @@ Wrong answers never deduct coins. The default daily earning limit is 600 coins (
 ---
 
 ## Curriculum content
+- **Visual and interactive questions**: besides multiple choice, true/false, fill-in and matching, the bank has *put in order* (tap or drag; sentences, numbers, life cycles, events), *spot the mistake*, *number line* (tap the point), picture options, picture matching, passages (comprehension) and labelled diagrams. Pictures are drawn by the app from small specs (counting objects, fraction shapes, clocks, Malaysian money, rulers, scales, jugs, bar charts, pictographs, place-value blocks, grids, 3D cubes, coordinates, plant/insect/fish/circuit/water-cycle/tooth diagrams). For every counting, money, clock, measuring, fraction or area picture the server checks that **what is drawn matches the answer** (5 apples drawn ⇒ the answer must be 5), so a wrong picture can never reach a child.
+- Every year has its own content (number ranges, topics and KBAT/HOTS questions grow with the year). Questions carry their **learning standard in words**, a **KBAT** flag and their **format**; nothing is labelled as an official UASA question. English questions test English (no "translate this word" questions).
 - **21,000 questions**: all 7 subjects × 6 years, 500 per subject per year (see Question Bank tiers below). Questions are stored in `content/questions/`, not in components.
 - **Every sample question is flagged "unverified"**: DSKP references are placeholders (`KSSR Tahun N · Topic — sampel, rujukan DSKP perlu disahkan guru`). No official DSKP codes were invented. Verify and edit them in the Super Admin Question Bank (`/admin/questions`).
 - **Sejarah** is a KSSR subject from **Year 4**. Year 1–3 Sejarah content is clearly labelled *“Kenali Malaysia (Pengayaan)”* enrichment.
@@ -149,6 +153,12 @@ npm run validate-content
 ```
 
 ```bash
+npm run test:formats
+```
+
+`validate-content` loads all 21,000 questions through the server's own parser (answer keys, pictures match the answer, no duplicates, no "UASA" labels). `test:formats` checks, for every question, that the right answer as the quiz sends it is graded correct, wrong answers are graded wrong, and what a child receives never contains the answer key ("put in order" items never start in order).
+
+```bash
 EDUQUEST_DATA_DIR=/tmp/eq-test PORT=3100 npm start
 ```
 
@@ -160,7 +170,9 @@ BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 
 To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
-The E2E script covers your 16-step family journey plus the parent and child account system and security checks: about 180 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, Question Bank tiers (Super Admin only, enforced on the server), PIN lockout and CSV import. Use an empty data dir for each run.
+To include the AI drafts flow without calling a real AI, run `node scripts/mock-anthropic.mjs` and start the server with `ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://localhost:4545`. Without a key the test checks that generation refuses honestly and says what to set.
+
+The E2E script covers your 16-step family journey plus the parent and child account system and security checks: about 225 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, Question Bank tiers (Super Admin only, enforced on the server), PIN lockout, CSV import, the picture library (upload, replace, remove, SVG refused, parents and children refused) and AI drafts (never published without approval). Use an empty data dir for each run.
 
 ## Tech
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · jsPDF. Server logic lives in `src/lib/server/`, and the single API router is in `src/app/api/[...path]/route.ts`.
@@ -233,3 +245,8 @@ index eduquest_questions_bank_idx (subject, year, tier, position)
 The table and index are created automatically on first start. Older databases that kept all questions in one JSON row are converted automatically on the first request after deploying. Only changed questions are written. Each server keeps an in-memory index per bank, and other server instances reload when the bank changes. Tested with every bank full: child requests take about 5–12 ms.
 
 **Adding a subject or school year later:** add the subject to `SubjectId`, `SUBJECT_IDS` and `SUBJECTS` in `src/lib/subjects.ts` (optionally with `content/questions/<id>.psv`), or extend `SCHOOL_YEARS` in the same file. The new banks appear in the admin grid automatically; no database change is needed.
+
+## Pictures and AI question drafts (Super Admin only)
+- **Pictures** (`/admin/images`): upload, replace, rename/describe and remove pictures. Pictures are shrunk in the browser (at most 1024 px, WebP/JPEG) and the server accepts only real PNG, JPEG or WebP files up to 700 KB (SVG is refused). In the Question Bank editor, add a picture to the question or to each answer option; the editor shows a live preview of what the child will see. Replacing a picture updates every question using it; removing one asks first and takes it off its questions. Pictures are stored in Postgres (`eduquest_images`) or in `data/images/` in local mode. Use your own pictures or ones you may use, with no copyrighted characters.
+- **AI drafts** (`/admin/drafts`, needs `ANTHROPIC_API_KEY`): choose year, subject, topic, learning standard, difficulty, format and tier; the AI writes KSSR-style questions as **drafts**. Each draft is checked like every other question (answer key, picture matches the answer, duplicates, no "UASA" label) and is **never shown to children until you approve it**. You can edit, reject (with a reason) or regenerate it. Approving adds it to the Question Bank with its tier (tier limits apply; if a bank is full you can add it switched off). The AI call runs on the server only, outside the database lock.
+- Every route is protected by the Super Admin session on the server (`requireAdmin`); parents and children get 401.

@@ -10,6 +10,7 @@ import { sfx } from "@/lib/client/sound";
 import { SUBJECTS } from "@/lib/subjects";
 import Loading from "@/components/Loading";
 import ReadAloud from "@/components/ReadAloud";
+import Visual, { NumberLineSvg } from "@/components/Visual";
 import type { PublicQuestion } from "@/lib/types";
 
 const AUTO_ADVANCE = new Set(["beat_clock", "game:tf_speed", "game:math"]);
@@ -138,18 +139,34 @@ function Runner({ s, onDone }: { s: any; onDone: (r: any) => void }) {
           <span className="chip text-white" style={{ background: meta?.color }}>{meta?.icon} {q.topic}</span>
           <span className="ml-auto text-slate-500">{L("Soalan", "Question")} {idx + 1}/{qs.length}</span>
         </div>
-        {q.media && <div className="mb-2 text-center text-7xl">{q.media}</div>}
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
-          <ReadAloud q={q} />
-        </div>
-        <div className="mt-5">
-          <QuestionInput key={idx} q={q} disabled={!!feedback || busy} onAnswer={submit} selected={saved[idx]?.answer} exam={isExam} feedback={feedback} />
+        <div key={idx} className="animate-slide-in">
+          {q.media && <div className="mb-2 text-center text-7xl">{q.media}</div>}
+          {q.kbat && <div className="mb-2"><span className="chip bg-fuchsia-100 text-fuchsia-800" title={L("Kemahiran Berfikir Aras Tinggi", "Higher-order thinking")}>🧠 KBAT</span></div>}
+          {q.passage && (
+            <div className="mb-4 max-h-72 overflow-y-auto rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-lg leading-relaxed" data-testid="passage">
+              {q.passage.title && <div className="mb-1 font-black text-amber-900">📖 {q.passage.title}</div>}
+              {q.passage.text.split(/\n+/).map((para, i) => <p key={i} className="mb-2 last:mb-0">{para}</p>)}
+            </div>
+          )}
+          <div className="flex items-start gap-3">
+            <h2 className="min-w-0 flex-1 text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
+            <ReadAloud q={q} />
+          </div>
+          {(q.visual || q.image) && (
+            <div className="mt-4 rounded-2xl bg-white/70 p-3 ring-2 ring-indigo-100" data-testid="visual">
+              {q.visual && <Visual v={q.visual} />}
+              {q.image && <img src={q.image} alt={q.imageAlt || L("Gambar soalan", "Question picture")} className="mx-auto max-h-72 rounded-xl object-contain" loading="lazy" />}
+            </div>
+          )}
+          <div className="mt-5">
+            <QuestionInput key={idx} q={q} disabled={!!feedback || busy} onAnswer={submit} selected={saved[idx]?.answer} exam={isExam} feedback={feedback} />
+          </div>
         </div>
         {feedback && !AUTO_ADVANCE.has(s.kind) && (
-          <div className={`mt-5 animate-pop rounded-2xl p-4 ${feedback.correct ? "bg-emerald-50" : "bg-rose-50"}`}>
+          <div className={`relative mt-5 animate-pop rounded-2xl p-4 ${feedback.correct ? "bg-emerald-50" : "bg-rose-50"}`} data-testid="feedback">
+            {feedback.correct && <Burst />}
             <div className={`text-2xl font-black ${feedback.correct ? "text-emerald-600" : "text-rose-600"}`}>
-              {feedback.correct ? `🎉 ${L("Betul! Hebat!", "Correct! Great job!")}` : `💪 ${L("Belum tepat — tak apa, cuba lagi!", "Not quite — that's okay, keep going!")}`}
+              {feedback.correct ? cheer(idx, L) : `💪 ${L("Cuba lagi! Kamu boleh!", "Try Again! You can do it!")}`}
             </div>
             {!feedback.correct && <div className="mt-1 font-bold">{L("Jawapan betul:", "Correct answer:")} <span className="text-emerald-700">{fmt(feedback.correctAnswer, q, L)}</span></div>}
             {feedback.explanation && <div className="mt-1 text-slate-700">💡 {feedback.explanation}</div>}
@@ -158,7 +175,7 @@ function Runner({ s, onDone }: { s: any; onDone: (r: any) => void }) {
               {feedback.xp > 0 && <span className="chip bg-violet-100 text-violet-800">+{feedback.xp} XP</span>}
               {feedback.correct && feedback.coins === 0 && !feedback.capped && <span className="chip bg-slate-100 text-slate-600">{L("Syiling soalan ini sudah dituntut hari ini", "Coins for this question already earned today")}</span>}
             </div>
-            <button onClick={() => next()} className="btn-primary mt-4 w-full">{idx + 1 >= qs.length ? L("Lihat Keputusan", "See Results") : L("Seterusnya", "Next")} →</button>
+            <button onClick={() => next()} className="btn-primary mt-4 w-full" data-testid="next">{idx + 1 >= qs.length ? L("Lihat Keputusan", "See Results") : L("Seterusnya", "Next")} →</button>
           </div>
         )}
         {feedback && AUTO_ADVANCE.has(s.kind) && (
@@ -199,11 +216,30 @@ function Runner({ s, onDone }: { s: any; onDone: (r: any) => void }) {
   );
 }
 
-function fmt(ans: string, q: { type?: string; lang?: string }, L: (a: string, b: string) => string) {
+const CHEERS: [string, string][] = [["🎉 Hebat!", "🎉 Awesome!"], ["🌟 Syabas!", "🌟 Great Job!"], ["🚀 Bagus sekali!", "🚀 Fantastic!"], ["🏅 Tepat sekali!", "🏅 Spot on!"]];
+function cheer(i: number, L: (a: string, b: string) => string) { const c = CHEERS[i % CHEERS.length]; return L(c[0], c[1]); }
+
+/** A little star burst for a correct answer. */
+function Burst() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
+      {Array.from({ length: 10 }, (_, i) => {
+        const a = (i / 10) * 2 * Math.PI;
+        return <span key={i} className="absolute animate-burst text-2xl" style={{ ["--bx" as any]: `${Math.cos(a) * 110}px`, ["--by" as any]: `${Math.sin(a) * 60 - 20}px` }}>{i % 2 ? "⭐" : "✨"}</span>;
+      })}
+    </div>
+  );
+}
+
+function fmt(ans: string, q: { type?: string; lang?: string; options?: string[]; join?: string }, L: (a: string, b: string) => string) {
   if (q.type === "tf") return ans === "true" ? (q.lang === "en" ? "True" : "Betul") : ans === "false" ? (q.lang === "en" ? "False" : "Salah") : ans;
   if (q.type === "match" && ans.startsWith("{")) {
     try { return Object.entries(JSON.parse(ans)).map(([a, b]) => `${a} → ${b}`).join(" · "); } catch { return ans; }
   }
+  if (q.type === "order" && ans.startsWith("[")) {
+    try { return (JSON.parse(ans) as string[]).join(q.join ?? (q.options && q.options.some((o) => / /.test(o)) ? " → " : " ")); } catch { return ans; }
+  }
+  if (q.type === "spot" && /^\d+$/.test(ans) && q.options) return q.options[Number(ans)] ?? ans;
   return ans || L("(tiada jawapan)", "(no answer)");
 }
 
@@ -222,16 +258,21 @@ function QuestionInput({ q, disabled, onAnswer, selected, exam, feedback }: { q:
     return "bg-slate-100 opacity-60";
   };
 
-  if (q.type === "mcq")
+  if (q.type === "mcq") {
+    const pictures = !!(q.opt?.some(Boolean) || q.optImg?.some(Boolean));
     return (
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${pictures ? "grid-cols-2" : "sm:grid-cols-2"}`}>
         {q.options.map((o, i) => (
-          <button key={o} disabled={disabled} onClick={() => onAnswer(o)} className={`btn min-h-16 justify-start text-left text-lg ${stateFor(o)}`}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/60 text-sm text-indigo-900">{"ABCD"[i]}</span>{o}
+          <button key={o} disabled={disabled} onClick={() => onAnswer(o)} data-testid="option" className={`btn min-h-16 text-lg ${pictures ? "flex-col justify-center gap-2 text-center" : "justify-start text-left"} ${stateFor(o)}`}>
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/60 text-sm text-indigo-900 ${pictures ? "self-start" : ""}`}>{"ABCDEF"[i]}</span>
+            {q.opt?.[i] && <span className="pointer-events-none block w-full rounded-xl bg-white p-1"><Visual v={q.opt[i]!} small /></span>}
+            {q.optImg?.[i] && <img src={q.optImg[i]!} alt="" className="pointer-events-none max-h-28 rounded-xl object-contain" loading="lazy" />}
+            <span>{o}</span>
           </button>
         ))}
       </div>
     );
+  }
   if (q.type === "tf") {
     const opts: [string, string][] = [["true", q.lang === "en" ? "✔ True" : "✔ Betul"], ["false", q.lang === "en" ? "✘ False" : "✘ Salah"]];
     return (
@@ -250,6 +291,9 @@ function QuestionInput({ q, disabled, onAnswer, selected, exam, feedback }: { q:
         {exam && <button disabled={disabled || !text.trim()} className="btn-ghost w-full">{L("Simpan jawapan", "Save answer")}</button>}
       </form>
     );
+  if (q.type === "order") return <OrderInput q={q} disabled={disabled} onAnswer={onAnswer} selected={selected} exam={exam} feedback={feedback} />;
+  if (q.type === "spot") return <SpotInput q={q} disabled={disabled} onAnswer={onAnswer} selected={selected} exam={exam} feedback={feedback} />;
+  if (q.type === "numberline") return <LineInput q={q} disabled={disabled} onAnswer={onAnswer} selected={selected} exam={exam} feedback={feedback} />;
   // match
   const right = q.right || [];
   const usedRight = new Set(Object.values(pairs));
@@ -269,8 +313,11 @@ function QuestionInput({ q, disabled, onAnswer, selected, exam, feedback }: { q:
       <p className="mb-3 text-sm font-bold text-slate-500">{L("Ketik item di kiri, kemudian padanannya di kanan.", "Tap an item on the left, then its match on the right.")}</p>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          {q.options.map((l) => (
-            <button key={l} disabled={disabled} onClick={() => setPickLeft(l)} className={`btn w-full justify-start text-left ${pairs[l] ? colorOf(l) : "bg-indigo-50"} ${pickLeft === l ? "ring-4 ring-violet-500" : ""}`}>{l}</button>
+          {q.options.map((l, i) => (
+            <button key={l} disabled={disabled} onClick={() => setPickLeft(l)} className={`btn w-full justify-start text-left ${pairs[l] ? colorOf(l) : "bg-indigo-50"} ${pickLeft === l ? "ring-4 ring-violet-500" : ""}`}>
+              {q.matchVis?.[i] && <span className="pointer-events-none block w-20 shrink-0 rounded-lg bg-white p-0.5 sm:w-24"><Visual v={q.matchVis[i]!} small /></span>}
+              <span>{l}</span>
+            </button>
           ))}
         </div>
         <div className="space-y-2">
@@ -282,6 +329,108 @@ function QuestionInput({ q, disabled, onAnswer, selected, exam, feedback }: { q:
       </div>
       {!exam && <button disabled={disabled || Object.keys(pairs).length < q.options.length} onClick={() => onAnswer(JSON.stringify(pairs))} className="btn-primary mt-4 w-full">{L("Semak", "Check")} ✓</button>}
       {feedback && !feedback.correct && <p className="mt-2 text-sm font-bold text-emerald-700">✔ {feedback.correctAnswer}</p>}
+    </div>
+  );
+}
+
+type InputProps = { q: PublicQuestion; disabled: boolean; onAnswer: (a: string) => void; selected?: string; exam: boolean; feedback: any };
+
+/**
+ * Put items in order (sentence building, ordering numbers, sequencing steps).
+ * Touch: tap an item to place it next, tap a placed item to send it back.
+ * Mouse: the same, or drag items into the answer row and between places.
+ */
+function OrderInput({ q, disabled, onAnswer, selected, exam, feedback }: InputProps) {
+  const { L } = useLang();
+  const items = q.options;
+  const initial = (() => {
+    try {
+      const prev = selected ? (JSON.parse(selected) as string[]) : [];
+      const used = new Set<number>();
+      return prev.map((t) => { const i = items.findIndex((x, k) => x === t && !used.has(k)); used.add(i); return i; }).filter((i) => i >= 0);
+    } catch { return []; }
+  })();
+  const [placed, setPlaced] = useState<number[]>(initial);
+  const drag = useRef<{ from: "pool" | "slot"; i: number } | null>(null);
+  const pool = items.map((_, i) => i).filter((i) => !placed.includes(i));
+  const full = placed.length === items.length;
+  const sentence = items.some((o) => !/^[\d\s.,]+$/.test(o)) && !items.some((o) => o.split(" ").length > 3);
+
+  function update(next: number[]) {
+    setPlaced(next);
+    if (exam && next.length === items.length) onAnswer(JSON.stringify(next.map((i) => items[i])));
+  }
+  const place = (i: number, at = placed.length) => { if (disabled) return; sfx.click(); const n = placed.filter((x) => x !== i); n.splice(Math.min(at, n.length), 0, i); update(n); };
+  const unplace = (i: number) => { if (disabled) return; sfx.click(); update(placed.filter((x) => x !== i)); };
+  const onDropAt = (at: number) => { const d = drag.current; drag.current = null; if (!d) return; place(d.i, at); };
+  const chip = "btn min-h-14 px-4 text-lg font-black";
+
+  return (
+    <div data-testid="order">
+      <p className="mb-2 text-sm font-bold text-slate-500">{L("Ketik (atau seret) mengikut urutan yang betul. Ketik sekali lagi untuk alih semula.", "Tap (or drag) the items in the right order. Tap again to take one back.")}</p>
+      <div className={`flex min-h-20 flex-wrap items-center gap-2 rounded-2xl border-4 border-dashed p-3 transition ${full ? "border-violet-300 bg-violet-50" : "border-indigo-200 bg-white"}`}
+        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onDropAt(placed.length); }} data-testid="order-answer">
+        {placed.length === 0 && <span className="text-sm font-bold text-slate-400">{L("Jawapan kamu di sini", "Your answer goes here")}</span>}
+        {placed.map((i, k) => (
+          <button key={i} type="button" draggable={!disabled} disabled={disabled} onDragStart={() => (drag.current = { from: "slot", i })}
+            onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); e.stopPropagation(); onDropAt(k); }}
+            onClick={() => unplace(i)} className={`${chip} animate-pop bg-violet-600 text-white shadow-[0_4px_0_#4c1d95]`} data-testid="order-placed">
+            {!sentence && <span className="mr-1 text-xs opacity-70">{k + 1}.</span>}{items[i]}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap justify-center gap-2" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const d = drag.current; drag.current = null; if (d?.from === "slot") unplace(d.i); }}>
+        {pool.map((i) => (
+          <button key={i} type="button" draggable={!disabled} disabled={disabled} onDragStart={() => (drag.current = { from: "pool", i })} onClick={() => place(i)}
+            className={`${chip} bg-indigo-50 shadow-[0_4px_0_#c7d2fe] hover:bg-indigo-100`} data-testid="order-item">{items[i]}</button>
+        ))}
+      </div>
+      {!exam && (
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn-ghost" disabled={disabled || !placed.length} onClick={() => update([])}>↺ {L("Semula", "Reset")}</button>
+          <button type="button" className="btn-primary flex-1" disabled={disabled || !full} onClick={() => onAnswer(JSON.stringify(placed.map((i) => items[i])))} data-testid="check">{L("Semak", "Check")} ✓</button>
+        </div>
+      )}
+      {feedback && !feedback.correct && <p className="mt-2 text-sm font-bold text-emerald-700">✔ {feedback.correctAnswer}</p>}
+    </div>
+  );
+}
+
+/** Tap the part that is wrong (spelling, grammar, punctuation, a wrong step...). */
+function SpotInput({ q, disabled, onAnswer, selected, exam, feedback }: InputProps) {
+  const { L } = useLang();
+  const [pick, setPick] = useState<number | null>(selected !== undefined && /^\d+$/.test(selected) ? Number(selected) : null);
+  const right = feedback ? q.options.indexOf(feedback.correctAnswer) : -1;
+  return (
+    <div data-testid="spot">
+      <p className="mb-3 text-sm font-bold text-slate-500">{L("Ketik bahagian yang salah.", "Tap the part that is wrong.")}</p>
+      <div className="flex flex-wrap gap-2 rounded-2xl bg-white p-3 text-xl leading-relaxed ring-2 ring-indigo-100">
+        {q.options.map((t, i) => {
+          const st = feedback ? (i === right ? "bg-emerald-500 text-white" : i === pick ? "bg-rose-500 text-white animate-shake" : "bg-slate-50") : pick === i ? "bg-violet-600 text-white ring-4 ring-violet-300" : "bg-indigo-50 hover:bg-indigo-100";
+          return (
+            <button key={i} type="button" disabled={disabled} onClick={() => { setPick(i); sfx.click(); if (exam) onAnswer(String(i)); }}
+              className={`rounded-xl px-3 py-2 font-bold transition ${st}`} data-testid="spot-part">{t}</button>
+          );
+        })}
+      </div>
+      {!exam && <button type="button" className="btn-primary mt-4 w-full" disabled={disabled || pick === null} onClick={() => onAnswer(String(pick))} data-testid="check">{L("Semak", "Check")} ✓</button>}
+    </div>
+  );
+}
+
+/** Tap the right place on a number line. */
+function LineInput({ q, disabled, onAnswer, selected, exam }: InputProps) {
+  const { L } = useLang();
+  const [pick, setPick] = useState<number | null>(selected ? Number(selected) : null);
+  if (!q.line) return null;
+  return (
+    <div data-testid="numberline">
+      <p className="mb-2 text-sm font-bold text-slate-500">{L("Ketik titik yang betul pada garis nombor.", "Tap the right point on the number line.")}</p>
+      <div className="rounded-2xl bg-white p-2 ring-2 ring-indigo-100">
+        <NumberLineSvg {...q.line} pick={pick} onPick={disabled ? undefined : (v) => { setPick(v); sfx.click(); if (exam) onAnswer(String(v)); }} />
+      </div>
+      {pick !== null && <p className="mt-2 text-center text-lg font-black text-violet-700">{L("Pilihan kamu", "Your choice")}: {pick}</p>}
+      {!exam && <button type="button" className="btn-primary mt-3 w-full" disabled={disabled || pick === null} onClick={() => onAnswer(String(pick))} data-testid="check">{L("Semak", "Check")} ✓</button>}
     </div>
   );
 }

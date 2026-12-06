@@ -79,7 +79,7 @@ function speakable(text: string, lang: SpeechLang) {
  * (A, B, C, D for multiple choice; True/False or Betul/Salah; both columns for matching).
  * Fill-in questions have no options. Hints, pictures and answers are never read.
  */
-export function readAloudScript(q: Pick<PublicQuestion, "type" | "lang" | "question" | "options" | "right">): Segment[] {
+export function readAloudScript(q: Pick<PublicQuestion, "type" | "lang" | "question" | "options" | "right"> & { passage?: PublicQuestion["passage"] }): Segment[] {
   const base: SpeechLang = q.lang === "en" ? "en" : "ms";
   const qLang = detectLang(q.question) ?? base;
   const out: Segment[] = [];
@@ -88,8 +88,15 @@ export function readAloudScript(q: Pick<PublicQuestion, "type" | "lang" | "quest
     const t = speakable(text, lang);
     if (t) out.push({ text: label ? `${label}. ${t}${/[.!?]$/.test(t) ? "" : "."}` : t, lang });
   };
+  // A reading passage comes first (title, then each paragraph), then the question.
+  if (q.passage) {
+    if (q.passage.title) add(q.passage.title, base);
+    q.passage.text.split(/\n+/).forEach((p) => add(p, base));
+  }
   add(q.question, base);
-  if (q.type === "mcq") q.options.forEach((o, i) => add(o, qLang, "ABCDEFGH"[i]));
+  if (q.type === "order") q.options.forEach((o) => add(o, qLang)); // shown shuffled, so reading them gives nothing away
+  else if (q.type === "spot") add(q.options.join(" "), qLang); // the sentence as written, mistake included
+  else if (q.type === "mcq") q.options.forEach((o, i) => add(o, qLang, "ABCDEFGH"[i]));
   else if (q.type === "tf") {
     const [t, f] = base === "en" ? ["True", "False"] : ["Betul", "Salah"];
     out.push({ text: `${t}. ${f}.`, lang: base });

@@ -182,7 +182,11 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
     <section className="mt-16 sm:mt-20">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Parents &amp; Children</h2>
-        <Link href="/admin/questions" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">Question Bank →</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/questions" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">Question Bank →</Link>
+          <Link href="/admin/drafts" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">AI Drafts →</Link>
+          <Link href="/admin/images" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">Pictures →</Link>
+        </div>
       </div>
       {families.length === 0 ? (
         <p className="mt-6 text-gray-500">No parents registered yet.</p>

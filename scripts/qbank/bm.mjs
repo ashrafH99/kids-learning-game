@@ -3,7 +3,7 @@
 import { int, pick, distinct, shuffle, run } from "./lib.mjs";
 import { WORDS } from "./en.mjs";
 
-const PJ = {
+export const PJ = {
   seekor: ["kucing", "ayam", "ikan", "lembu", "burung", "kambing", "gajah", "semut", "itik", "arnab", "harimau", "monyet", "kuda", "ular", "katak", "rama-rama", "kerbau", "rusa", "tikus", "nyamuk"],
   sebuah: ["rumah", "kereta", "buku", "bas", "kapal", "beg", "almari", "kampung", "sekolah", "komputer", "meja", "basikal", "kedai", "bandar", "negeri", "motosikal", "lori", "masjid", "televisyen", "kamus"],
   sebatang: ["pensel", "pokok", "pen", "jalan", "sungai", "kayu", "tiang", "lilin", "pembaris", "jarum", "berus gigi", "batang paip"],

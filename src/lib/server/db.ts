@@ -7,6 +7,7 @@ import { loadSeedQuestions, loadShipped, loadVocab, shippedKey } from "./content
 import { TIERS, TIER_LIMIT, tierRank } from "../tiers";
 import { SHOP_ITEMS } from "../shopCatalog";
 import postgres from "postgres";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 /**
  * STORAGE
@@ -236,6 +237,21 @@ const SCHEMA = [
      updated_at timestamptz not null default now()
    )`,
   `create index if not exists eduquest_questions_bank_idx on eduquest_questions (subject, year, tier, position)`,
+  // Super Admin picture library (used by questions). Pictures are stored here, not in the JSON
+  // store, so loading the store never downloads image bytes.
+  `create table if not exists eduquest_images (
+     id text primary key,
+     mime text not null,
+     bytes bytea not null,
+     width integer not null,
+     height integer not null,
+     name text not null default '',
+     alt text not null default '',
+     size integer not null,
+     version integer not null default 1,
+     created_at timestamptz not null default now(),
+     updated_at timestamptz not null default now()
+   )`,
 ];
 type PgState = {
   sql: postgres.Sql; ready?: Promise<unknown>; versions: Record<string, number>; saved: Record<string, string>;
@@ -243,6 +259,8 @@ type PgState = {
   savedQ: Map<string, string>; pos: Map<string, number>; maxPos: number;
 };
 type G2 = typeof globalThis & { __eduquestPg?: PgState };
+/** The SQL transaction of the request that is running (per async context, so concurrent requests never share it). */
+const txStore = new AsyncLocalStorage<postgres.TransactionSql>();
 const g2 = globalThis as G2;
 const LOCK_ID = 727274001;
 
@@ -312,7 +330,7 @@ export async function withStore<T>(fn: () => Promise<T>): Promise<T> {
       if (cold) syncSeeds(db);
       g.__eduquestDb = db;
 
-      try { out = await fn(); } catch (e) { failed = e; } // keep committed in-memory changes (e.g. failed-login counters)
+      try { out = await txStore.run(t, fn); } catch (e) { failed = e; } // keep committed in-memory changes (e.g. failed-login counters)
 
       const cur = g.__eduquestDb!; // tx() rollback may have swapped the object
       if (JSON.stringify(cur.questionsRev) !== st.saved.questionsRev) await saveQuestions(t, st, cur.questions);
@@ -334,6 +352,21 @@ export async function withStore<T>(fn: () => Promise<T>): Promise<T> {
   if (failed) throw failed;
   return out as T;
 }
+
+/**
+ * SQL handle for side tables (e.g. eduquest_images): inside withStore() this is the request's
+ * transaction (the pool has one connection, so a second query outside it would wait forever);
+ * outside withStore() it is the plain connection. Null in local mode.
+ */
+export async function sqlHandle(): Promise<postgres.Sql | postgres.TransactionSql | null> {
+  if (!PG_URL) return null;
+  const t = txStore.getStore();
+  if (t) return t;
+  const st = pg();
+  await st.ready;
+  return st.sql;
+}
+export const DATA_PATH = DATA_DIR;
 
 /** Write only the questions that were added, changed or deleted since the last save. */
 async function saveQuestions(t: postgres.TransactionSql, st: PgState, questions: Question[]) {
