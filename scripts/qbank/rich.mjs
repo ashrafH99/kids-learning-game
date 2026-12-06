@@ -9,6 +9,7 @@ import { PJ } from "./bm.mjs";
 import { EVENTS, STATES, PM as PM_LIST, TOKOH } from "./sj.mjs";
 import { CHAINS, SENSE, STATE, PLANT_PARTS } from "./sn.mjs";
 import { KITAB, SIFAT_RASUL, ASMA } from "./pi.mjs";
+import { far } from "./pm.mjs";
 
 // ---------------------------------------------------------------- shared data
 // [emoji, Malay, English]
@@ -438,7 +439,7 @@ const BM_SENT = [
 ];
 const BM_SALAH = [ // [ayat betul, index perkataan salah, perkataan salah, penjelasan]
   ["Saya pergi ke sekolah dengan basikal.", 3, "sekola", "Ejaan yang betul ialah \"sekolah\"."], ["Ibu membeli sayur di pasar.", 2, "sayor", "Ejaan yang betul ialah \"sayur\"."], ["Adik minum susu setiap pagi.", 2, "susuh", "Ejaan yang betul ialah \"susu\"."],
-  ["Kami bermain di padang selepas sekolah.", 1, "bermian", "Ejaan yang betul ialah \"bermain\"."], ["Ayah membaca surat khabar di ruang tamu.", 1, "membca", "Ejaan yang betul ialah \"membaca\"."], ["Kucing itu tidur di atas kerusi.", 0, "Kuching", "Ejaan yang betul ialah \"Kucing\"."],
+  ["Kami bermain di padang selepas sekolah.", 1, "bermian", "Ejaan yang betul ialah \"bermain\"."], ["Ayah membaca surat khabar di ruang tamu.", 1, "membca", "Ejaan yang betul ialah \"membaca\"."], ["Kucing itu tidur di atas kerusi.", 0, "Kucin", "Ejaan yang betul ialah \"Kucing\"."],
   ["Saya suka makan buah rambutan.", 4, "rambotan", "Ejaan yang betul ialah \"rambutan\"."], ["Murid-murid berbaris di tapak perhimpunan.", 1, "berbaris", null], ["Hujan turun dengan lebat semalam.", 3, "lebah", "Perkataan yang betul ialah \"lebat\" (lebah ialah serangga)."],
   ["Kakak menyapu sampah di halaman.", 1, "menyapuh", "Ejaan yang betul ialah \"menyapu\"."], ["Pak cik itu seorang nelayan.", 4, "nelayang", "Ejaan yang betul ialah \"nelayan\"."], ["Datuk menanam pokok pisang.", 1, "menanan", "Ejaan yang betul ialah \"menanam\"."],
 ].filter((x) => x[3]);
@@ -741,9 +742,9 @@ function piBuild(year, B, r) {
 const PM_CASE = [
   ["Semasa rehat, Kumar melihat seorang murid baharu duduk bersendirian.", "Mengajak murid itu makan bersama", ["Membiarkannya kerana tidak kenal", "Mengejeknya", "Menyuruhnya pergi"], "baik hati", "Menegur dan mengajak rakan baharu menunjukkan nilai baik hati."],
   ["Mei Ling terpecahkan pasu bunga di kelas.", "Memberitahu guru dengan jujur", ["Menyembunyikan serpihan pasu", "Menyalahkan kawan", "Pura-pura tidak tahu"], "kejujuran", "Mengaku kesilapan menunjukkan nilai kejujuran."],
-  ["Seorang warga emas mahu melintas jalan yang sibuk.", "Membantu warga emas itu melintas dengan selamat", ["Berlari melintas dahulu", "Melihat sahaja", "Membunyikan hon"], "hormat", "Membantu warga emas menunjukkan nilai hormat dan prihatin."],
+  ["Seorang warga emas mahu melintas jalan yang sibuk.", "Membantu warga emas itu melintas dengan selamat", ["Berlari melintas dahulu", "Melihat sahaja", "Membunyikan hon"], "baik hati", "Membantu warga emas menunjukkan nilai baik hati."],
   ["Kelas Daniel kotor selepas sambutan hari jadi.", "Bergotong-royong membersihkan kelas", ["Pulang tanpa mengemas", "Menunggu tukang sapu", "Membuang sampah ke luar tingkap"], "kerjasama", "Bekerjasama membersihkan kelas menunjukkan nilai kerjasama."],
-  ["Priya mendapat markah rendah dalam ujian.", "Berusaha belajar lebih gigih", ["Berputus asa", "Menyalahkan guru", "Meniru jawapan kawan"], "rajin", "Terus berusaha menunjukkan nilai rajin."],
+  ["Priya mendapat markah rendah dalam ujian.", "Berusaha belajar lebih gigih", ["Berputus asa", "Menyalahkan guru", "Meniru jawapan kawan"], "kerajinan", "Terus berusaha menunjukkan nilai kerajinan."],
 ];
 const PM_ACTS = [ // [good actions..., one bad action, value]
   [["Menolong ibu menyapu lantai", "Menyiram pokok bunga", "Mengemas katil sendiri"], "Membiarkan pinggan kotor di atas meja", "bertanggungjawab"],
@@ -760,7 +761,7 @@ function pmBuild(year, B, r) {
     B.mcq("Perlakuan Moral", "Situasi (KBAT)", 3, `${sit} Apakah tindakan yang paling baik?`, a, w, why, { kbat: true, std: std(S("Mengaplikasikan nilai dalam situasi harian")) });
   });
   g.push(() => {
-    const [sit, , , value] = pick(r, PM_CASE), opts = distinct(r, PM_CASE.map((c) => c[3]), 3, [value]);
+    const [sit, , , value] = pick(r, PM_CASE), opts = distinct(r, far(value), 3, [value]);
     B.mcq("Nilai Murni", "Kenal pasti nilai", 2, `${sit} Nilai apakah yang perlu ditunjukkan?`, value, opts, `Nilai yang sesuai ialah ${value}.`, { std: std(S("Mengenal pasti nilai murni")) });
   });
   g.push(() => { // spot the wrong action

@@ -55,7 +55,8 @@ const mock = (voiceSet) => {
   let sp = await spoken(p);
   const msRate = sp[0] && sp[0].rate;
   ok(sp.length >= 2 && sp[0].lang === "ms-MY" && sp[0].voice === "Google Bahasa Melayu", `question read with the Malay voice (${sp[0] && sp[0].voice})`);
-  ok(sp[0].text.replace(/\s+/g, " ").includes(qText.replace(/[_]{2,}/g, "").trim().split(/\s+/)[0]), "first part is the question text");
+  // A reading passage (if any) is read before the question, so look at the first few parts.
+  ok(sp.slice(0, 4).some((x) => x.text.replace(/\s+/g, " ").includes(qText.replace(/[_]{2,}/g, "").trim().split(/\s+/)[0])), "the question text is read (after the passage, if there is one)");
   console.log("     read:", JSON.stringify(sp.map((x) => x.text)).slice(0, 300));
   console.log("     screen options:", JSON.stringify(opts).slice(0, 200));
   ok(await p.getByTestId("read-aloud").getAttribute("aria-label") === "Read aloud", "after reading, the button is back to 🔊 (replay)");

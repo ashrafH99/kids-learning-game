@@ -93,6 +93,7 @@ export function readAloudScript(q: Pick<PublicQuestion, "type" | "lang" | "quest
     if (q.passage.title) add(q.passage.title, base);
     q.passage.text.split(/\n+/).forEach((p) => add(p, base));
   }
+  if (q.type === "tf") out.push({ text: base === "en" ? "True or false?" : "Betul atau salah?", lang: base });
   add(q.question, base);
   if (q.type === "order") q.options.forEach((o) => add(o, qLang)); // shown shuffled, so reading them gives nothing away
   else if (q.type === "spot") add(q.options.join(" "), qLang); // the sentence as written, mistake included

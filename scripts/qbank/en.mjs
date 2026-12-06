@@ -20,6 +20,7 @@ football,bola sepak,sport,2;badminton,badminton,sport,2;swimming,berenang,sport,
 happy,gembira,feeling,1;sad,sedih,feeling,1;angry,marah,feeling,1;tired,penat,feeling,2;hungry,lapar,feeling,1;thirsty,dahaga,feeling,2;scared,takut,feeling,2;sleepy,mengantuk,feeling,2;excited,teruja,feeling,3;proud,bangga,feeling,3;bored,bosan,feeling,3;sick,sakit,feeling,2`
   .split(/;\s*/).map((x) => x.trim().split(",")).filter((x) => x.length === 4).map(([en, ms, cat, lv]) => ({ en, ms, cat, lv: Number(lv) }));
 
+const CAT_PL = { animal: "animals", fruit: "fruits", food: "food or drinks", colour: "colours", body: "parts of the body", family: "family members", school: "things or people at school", home: "things at home", clothes: "things we wear", job: "jobs", place: "places", transport: "kinds of transport", nature: "things in nature", sport: "sports", feeling: "feelings" };
 const CAT = { animal: "an animal", fruit: "a fruit", food: "food or drink", colour: "a colour", body: "a part of the body", family: "a family member", school: "a thing or person at school", home: "a thing at home", clothes: "something we wear", job: "a job", place: "a place", transport: "a kind of transport", nature: "something in nature", sport: "a sport", feeling: "a feeling" };
 
 const PLURAL = `cat cats;dog dogs;book books;pen pens;ball balls;car cars;apple apples;tree trees;bird birds;girl girls;boy boys;key keys;toy toys;day days;
@@ -106,7 +107,7 @@ export function build(year, B, r) {
 
   // ----- vocabulary (no translation questions: words are taught through pictures, groups and context; see rich.mjs) -----
   g(4, () => { const c = pick(r, clearCats), right = pick(r, clearWords.filter((x) => x.cat === c)), o = distinct(r, clearWords.filter((x) => x.cat !== c).map((x) => x.en), 3, [right.en]); B.mcq("Vocabulary", "Word groups", 1, `Which word is ${CAT[c]}?`, right.en, o, `"${right.en}" is ${CAT[c]}.`); });
-  g(4, () => { const c = pick(r, clearCats), group = distinct(r, clearWords.filter((x) => x.cat === c).map((x) => x.en), 3), odd = pick(r, clearWords.filter((x) => x.cat !== c)); if (group.length < 3) return; B.mcq("Vocabulary", "Odd one out", 2, `Which word does not belong? ${shuffle(r, [...group, odd.en]).join(", ")}`, odd.en, group, `${group.join(", ")} are all ${CAT[c]}. "${odd.en}" is not.`); });
+  g(4, () => { const c = pick(r, clearCats), group = distinct(r, clearWords.filter((x) => x.cat === c).map((x) => x.en), 3), odd = pick(r, clearWords.filter((x) => x.cat !== c)); if (group.length < 3) return; B.mcq("Vocabulary", "Odd one out", 2, `Which word does not belong? ${shuffle(r, [...group, odd.en]).join(", ")}`, odd.en, group, `${group.join(", ")} are all ${CAT_PL[c]}. "${odd.en}" is not.`); });
 
   // ----- numbers, days, months -----
   g(2, () => { const n = int(r, 0, year === 1 ? 20 : 100); B.mcq("Numbers", "Number words", 1, `How do you write ${n} in words?`, numWord(n), distinct(r, [numWord(Math.min(100, n + 1)), numWord(Math.max(0, n - 1)), numWord(Math.min(100, n + 10)), numWord(Math.max(0, n - 10)), numWord((n * 7) % 100)], 3, [numWord(n)]), `${n} is "${numWord(n)}".`); });
@@ -131,7 +132,7 @@ export function build(year, B, r) {
   g(1, () => { const i = int(r, 0, 11); B.mcq("Days and Months", "Months of the year", 1, `What is the ${ORD[i]} month of the year?`, MONTHS[i], distinct(r, MONTHS, 3, [MONTHS[i]]), `${MONTHS[i]} is month number ${i + 1}.`); });
 
   // ----- grammar -----
-  g(3, () => { const w = pick(r, words.filter((x) => !/s$/.test(x.en) && !["food", "colour", "feeling", "sport", "nature"].includes(x.cat) && !/ /.test(x.en))); const a = an(w.en); B.mcq("Grammar", "Articles a / an", 1, `Choose the correct word: I can see ___ ${w.en}.`, a, [a === "a" ? "an" : "a", "the two"].slice(0, 1).concat("some").filter((x) => x !== a), `We use "${a}" before "${w.en}" because it begins with a ${a === "an" ? "vowel" : "consonant"} sound.`); });
+  g(3, () => { const w = pick(r, words.filter((x) => !/s$/.test(x.en) && !["food", "colour", "feeling", "sport", "nature"].includes(x.cat) && !/ /.test(x.en))); const a = an(w.en); B.mcq("Grammar", "Articles a / an", 1, `Choose the correct word: I can see ___ ${w.en}.`, a, [a === "a" ? "an" : "a"], `We use "${a}" before "${w.en}" because it begins with a ${a === "an" ? "vowel" : "consonant"} sound.`); });
   const plurals = PLURAL.filter((_, i) => year >= 3 || i < 40);
   g(4, () => { const [s, p] = pick(r, plurals); const wrong = distinct(r, [s + "s", s + "es", s.replace(/y$/, "ies"), s.replace(/f$|fe$/, "ves"), p + "s", s + "en"].filter((x) => x !== p), 3); B.mcq("Grammar", "Plural nouns", d(p, s), `What is the plural of "${s}"?`, p, wrong, `One ${s}, two ${p}.`); });
   g(2, () => { const [s, p] = pick(r, plurals); if (s === p) return; B.fill("Grammar", "Plural nouns", d(p, s), `One ${s}, many ___.`, p, `The plural of "${s}" is "${p}".`); });

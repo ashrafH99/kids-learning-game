@@ -1,6 +1,7 @@
 // PENDIDIKAN MORAL — KSSR Tahun 1–6. Nilai murni through everyday scenarios (each scenario is used
 // at most three times per bank, once in each question form, with different names, so the bank is not filled with near-copies).
 import { int, pick, distinct, run } from "./lib.mjs";
+import { SCEN_MORE, ACT_MORE } from "./pm_more.mjs";
 
 const NILAI = {
   "baik hati": "sikap mengambil berat dan membantu orang lain dengan ikhlas",
@@ -22,13 +23,13 @@ const NILAI = {
 };
 const N = Object.keys(NILAI);
 // Values that often overlap in one situation: never offered as the "wrong" value for each other.
-const CLOSE = [["baik hati", "kasih sayang", "kerjasama", "berterima kasih"], ["hormat", "hemah tinggi", "toleransi"], ["bertanggungjawab", "kerajinan", "berdikari", "menghargai"], ["toleransi", "keadilan"], ["kejujuran", "keberanian"], ["kesederhanaan", "menghargai"], ["patriotisme", "hormat"], ["bertanggungjawab", "keberanian"], ["kasih sayang", "hormat", "bertanggungjawab"]];
-const far = (v) => N.filter((x) => x !== v && !CLOSE.some((g) => g.includes(v) && g.includes(x)));
+const CLOSE = [["baik hati", "kasih sayang", "kerjasama", "berterima kasih"], ["hormat", "hemah tinggi", "toleransi"], ["bertanggungjawab", "kerajinan", "berdikari", "menghargai"], ["toleransi", "keadilan"], ["kejujuran", "keberanian"], ["kesederhanaan", "menghargai"], ["patriotisme", "hormat"], ["bertanggungjawab", "keberanian"], ["kasih sayang", "hormat", "bertanggungjawab"], ["hormat", "kejujuran"], ["berterima kasih", "hemah tinggi"], ["kerajinan", "baik hati", "kasih sayang"], ["hemah tinggi", "kesederhanaan"]];
+export const far = (v) => N.filter((x) => x !== v && !CLOSE.some((g) => g.includes(v) && g.includes(x)));
 const NAMES = ["Ali", "Mei Ling", "Kumar", "Siti", "Daniel", "Aina", "Arif", "Priya", "Wei Jie", "Nurul", "Hafiz", "Jessica", "Rajesh", "Farah", "Amir", "Li Ying"];
 // context | nilai | situation ({n} = name)
 const SCEN = `Diri Sendiri|berdikari|{n} memakai kasut sekolah sendiri tanpa bantuan ibu.
 Diri Sendiri|berdikari|{n} mengemas katil sendiri setiap pagi.
-Diri Sendiri|berdikari|{n} menyiapkan kerja rumah sendiri tanpa meniru rakan.
+Diri Sendiri|berdikari|{n} menyiapkan kerja rumah sendiri tanpa meminta bantuan orang lain.
 Diri Sendiri|berdikari|{n} menyediakan buku sekolah sendiri mengikut jadual waktu.
 Diri Sendiri|berdikari|{n} membasuh pinggan sendiri selepas makan.
 Diri Sendiri|berdikari|{n} belajar menggosok baju sekolahnya sendiri.
@@ -214,11 +215,11 @@ const BAD = ["Menconteng dinding tandas sekolah.", "Meniru kerja rumah rakan.", 
 export function build(year, B, r) {
   const gens = [];
   const g = (y0, y1, w, fn) => { if (year >= y0 && year <= y1) gens.push([w, fn]); };
-  const scen = SCEN.filter(([c]) => year >= CTX_YEARS[c][0] && year <= CTX_YEARS[c][1]);
+  const scen = [...SCEN, ...SCEN_MORE].filter(([c]) => year >= CTX_YEARS[c][0] && year <= CTX_YEARS[c][1]);
   const used = new Map(); // scenario → names used in this bank
   const scenario = () => {
     const sc = pick(r, scen), names = used.get(sc) || [];
-    if (names.length >= 3) return; // one situation, at most three different question forms
+    if (names.length >= 1) return; // each situation once per bank: never the same story with another name
     const n = pick(r, NAMES.filter((x) => !names.some((u) => u.n === x)));
     const [ctx, v, t] = sc, text = t.replace("{n}", n), done = new Set(names.map((x) => x.form)), forms = [0, 1, 2].filter((f) => !done.has(f)), form = pick(r, forms);
     let ok;
@@ -228,9 +229,9 @@ export function build(year, B, r) {
     if (ok) used.set(sc, [...names, { n, form }]);
   };
   g(1, 6, 12, scenario);
-  g(1, 6, 3, () => { const [ctx, s, good, bad] = pick(r, ACT.filter(([c]) => year >= CTX_YEARS[c][0])); const form = int(r, 0, 2); if (form === 0) B.mcq(ctx, "Tindakan wajar", 1, `${s} Apakah tindakan yang sepatutnya kamu lakukan?`, good, bad, `${good} ialah tindakan yang baik.`); else { const x = form === 1 ? good : pick(r, bad); B.tf(ctx, "Tindakan wajar", 1, `${s} Tindakan yang wajar: ${x.toLowerCase()}.`, x === good, `Tindakan yang wajar: ${good.toLowerCase()}.`); } });
+  g(1, 6, 3, () => { const [ctx, s, good, bad] = pick(r, [...ACT, ...ACT_MORE].filter(([c]) => year >= CTX_YEARS[c][0])); const form = int(r, 0, 2); if (form === 0) B.mcq(ctx, "Tindakan wajar", 1, `${s} Apakah tindakan yang sepatutnya kamu lakukan?`, good, bad, `${good} ialah tindakan yang baik.`); else { const x = form === 1 ? good : pick(r, bad); B.tf(ctx, "Tindakan wajar", 1, `${s} Tindakan yang wajar: ${x.toLowerCase()}.`, x === good, `Tindakan yang wajar: ${good.toLowerCase()}.`); } });
   g(1, 6, 2, () => { const b = pick(r, BAD), form = r() < 0.5; if (form) B.tf("Perlakuan Moral", "Perbuatan tidak baik", 1, `Perbuatan ini baik: ${b}`, false, "Perbuatan ini tidak wajar dan perlu dielakkan."); else B.mcq("Perlakuan Moral", "Perbuatan tidak baik", 1, `Perbuatan manakah TIDAK wajar dilakukan?`, b, distinct(r, ["Membantu ibu memasak.", "Menghormati guru.", "Menjaga kebersihan kelas.", "Mengucapkan terima kasih.", "Membuang sampah ke dalam tong.", "Meminta maaf apabila bersalah.", "Menyiapkan kerja rumah.", "Berkongsi alat tulis dengan rakan."], 3), `${b} Perbuatan ini tidak wajar.`); });
-  g(1, 6, 3, () => { const v = pick(r, N), d = NILAI[v], form = int(r, 0, 2); if (form === 0) B.mcq("Nilai Murni", "Maksud nilai", 2, `Nilai manakah bermaksud "${d}"?`, v, distinct(r, far(v), 3), `${v}: ${d}.`); else if (form === 1) B.mcq("Nilai Murni", "Maksud nilai", 2, `Apakah maksud nilai ${v}?`, d, distinct(r, far(v).map((x) => NILAI[x]), 3), `${v}: ${d}.`); else { const w = r() < 0.5 ? v : pick(r, far(v)); B.tf("Nilai Murni", "Maksud nilai", 2, `Nilai ${w} bermaksud ${d}.`, w === v, `${v}: ${d}.`); } });
+  g(1, 6, 3, () => { const v = pick(r, N), d = NILAI[v], form = int(r, 0, 2); if (form === 0) B.mcq("Nilai Murni", "Maksud nilai", 2, `Nilai manakah bermaksud "${d}"?`, v, distinct(r, far(v), 3), `${v[0].toUpperCase() + v.slice(1)}: ${d}.`); else if (form === 1) B.mcq("Nilai Murni", "Maksud nilai", 2, `Apakah maksud nilai ${v}?`, d, distinct(r, far(v).map((x) => NILAI[x]), 3), `${v[0].toUpperCase() + v.slice(1)}: ${d}.`); else { const w = r() < 0.5 ? v : pick(r, far(v)); B.tf("Nilai Murni", "Maksud nilai", 2, `Nilai ${w} bermaksud ${d}.`, w === v, `${v[0].toUpperCase() + v.slice(1)}: ${d}.`); } });
 
   run(B, gens);
 }

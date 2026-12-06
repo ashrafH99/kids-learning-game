@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { Bank, rng, shuffle, toLine } from "./lib.mjs";
+import { Bank, rng, shuffle, toLine, sceneKeys } from "./lib.mjs";
 import { identityText } from "../../src/lib/qformat.ts";
 import * as rich from "./rich.mjs";
 
@@ -100,7 +100,7 @@ for (const subject of only.length ? only : SUBJECTS) {
   const report = [];
   for (const year of YEARS) {
     const B = new Bank(subject, year);
-    for (const q of hand.get(year)) B.seen.add(B.key(q.question)); // never repeat a hand-written question
+    for (const q of hand.get(year)) { B.seen.add(B.key(q.question)); sceneKeys(q).forEach((k) => B.seen.add(k)); } // never repeat a hand-written question, even with another name
     mod.build(year, B, rng(`${subject}-${year}`));
     rich.build(subject, year, B, rng(`${subject}-${year}-rich`)); // pictures + interactive formats
     const gen = B.items.map(fix);

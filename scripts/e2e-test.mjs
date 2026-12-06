@@ -427,8 +427,17 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     // Questions are spread evenly over each bank's topics, in every tier (Normal, Normal+Premium, all).
     const spread = {};
     for (const q of all) for (const [t, ranks] of [["normal", ["normal"]], ["premium", ["normal", "premium"]], ["pro", ["normal", "premium", "pro"]]]) if (ranks.includes(q.tier || "normal")) { const b = (spread[`${q.subject}${q.year} ${t}`] ??= {}); b[q.topic] = (b[q.topic] || 0) + 1; }
-    const uneven = Object.entries(spread).filter(([, c]) => Math.max(...Object.values(c)) - Math.min(...Object.values(c)) > 1);
-    ok(uneven.length === 0, `topics are even in every bank and tier (largest and smallest topic differ by at most 1)${uneven.length ? ": " + uneven.slice(0, 3).map(([k, c]) => k + " " + JSON.stringify(c)).join("; ") : ""}`);
+    // A topic that has run out of different questions keeps what it has (no near-repeats to pad it);
+    // the topics that still have questions share the rest evenly, and no topic takes over a bank.
+    const uneven = Object.entries(spread).filter(([k, c]) => { const v = Object.values(c), total = v.reduce((a, b) => a + b, 0), max = Math.max(...v); return max > total / 2 && v.length > 1; });
+    ok(uneven.length === 0, `topics are spread over every bank and tier (no topic takes more than half)${uneven.length ? ": " + uneven.slice(0, 3).map(([k, c]) => k + " " + JSON.stringify(c)).join("; ") : ""}`);
+    const sceneSeen = new Map(), repeats = [];
+    for (const q of all) {
+      if (["order", "spot", "match", "numberline"].includes(q.type) || q.extra?.visual || q.extra?.passage || q.extra?.opt || q.extra?.image || q.extra?.line) continue;
+      const k = `${q.subject}${q.year}|` + q.question.replace(/\b(Ali|Aina|Mei Ling|Kumar|Siti|Ah Kow|Devi|Farid|Nurul|Jason|Priya|Hakim|Daniel|Arif|Wei Jie|Hafiz|Jessica|Rajesh|Farah|Amir|Li Ying|Ravi|Aisyah|Sofia)\b/g, "{n}").toLowerCase();
+      if (sceneSeen.has(k)) repeats.push(q.question); else sceneSeen.set(k, q.id);
+    }
+    ok(repeats.length === 0, `no question repeats in a bank with only a different child's name${repeats.length ? ": " + repeats.slice(0, 2).join(" / ") : ""}`);
   }
   r = await owner("/admin/questions?subject=mt&year=3");
   ok(r.status === 200 && r.data.length === 500 && ["normal", "premium", "pro"].every((t) => r.data.some((q) => q.tier === t)), "owner lists the Maths Year 3 bank (500 questions in three tiers)");

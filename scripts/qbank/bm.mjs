@@ -55,7 +55,7 @@ const CAT_MS = { animal: "haiwan", fruit: "buah-buahan", colour: "warna", body: 
 export function build(year, B, r) {
   const gens = [];
   const g = (w, fn) => gens.push([w, fn]);
-  const words = WORDS.filter((w) => w.lv <= Math.min(4, year + 1) && CAT_MS[w.cat] && !["fish", "chicken", "orange", "crab", "duck", "coconut", "cook", "baby", "watch", "glasses", "sick", "leg", "foot"].includes(w.en));
+  const words = WORDS.filter((w) => w.lv <= Math.min(4, year + 1) && CAT_MS[w.cat] && !["fish", "chicken", "orange", "crab", "duck", "coconut", "cook", "baby", "watch", "glasses", "sick", "leg", "foot", "hungry", "thirsty", "sleepy", "tired"].includes(w.en));
   const cats = Object.keys(CAT_MS).filter((c) => words.filter((w) => w.cat === c).length >= 4);
 
   // kosa kata

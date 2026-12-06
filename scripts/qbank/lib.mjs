@@ -1,5 +1,6 @@
 // Shared helpers for the Question Bank generator (see scripts/qbank/generate.mjs).
 import { validateExtra, validateInteractive, identityText, extraCell } from "../../src/lib/qformat.ts";
+import { CORRECTIONS } from "./corrections.mjs";
 // Every question is validated here exactly like the server validates content
 // (src/lib/server/content.ts buildQuestion), so a bad question can never be written.
 
@@ -34,17 +35,41 @@ export const rm = (sen) => { const w = Math.floor(sen / 100), c = sen % 100; ret
  * Collects questions for one subject, one school year. `add` checks the question,
  * refuses duplicates (same text in the same bank) and records the topic for balancing.
  */
+// Every child's name used by the generators, masked out when comparing questions.
+const NAMES = ["Ali", "Aina", "Mei Ling", "Kumar", "Siti", "Ah Kow", "Devi", "Farid", "Nurul", "Jason", "Priya", "Hakim", "Daniel", "Arif", "Wei Jie", "Hafiz", "Jessica", "Rajesh", "Farah", "Amir", "Li Ying", "Ravi", "Aisyah", "Sofia", "Aiman", "Mei", "Zaid", "Sara", "Ahmad", "Aminah", "Raju", "Ah Chong", "Siva", "Lim", "Muthu", "Hana", "Irfan", "Zara", "Adam", "Iman", "Wani"];
+const NAME_RE = new RegExp(`\\b(${[...NAMES].sort((a, b) => b.length - a.length).join("|")})\\b`, "g");
+// First linking word of a statement: "Ibu negeri Kedah ialah …" → stem "ibu negeri kedah ialah".
+const STEM_RE = /^(.*?\b(ialah|adalah|bermaksud|melambangkan|menunjukkan nilai|petanda|dengan cara|menggunakan|terletak di|diturunkan kepada|dihidangkan semasa|disambut oleh|bergelar|is|are|means|comes after|comes before)\b)/;
+export function sceneKeys(q) {
+  const x = q.extra || {};
+  if (["order", "spot", "match", "numberline"].includes(q.type) || x.visual || x.passage || x.opt || x.image || x.matchVis || x.line) return [];
+  const t = q.question.replace(/\b(a\.s|s\.a\.w|S\.A\.W|r\.a|s\.w\.t)\./g, (m) => m.replace(/\./g, "")).replace(/\b(saw|swt|as)\b/gi, (m) => m.toLowerCase()).replace(NAME_RE, "{n}").replace(/\s+/g, " ").trim().toLowerCase();
+  const keys = ["scene:" + t];
+  const first = t.match(/^(.+?[.!?])\s+\S/);
+  if (first && first[1].length >= 20 && !first[1].endsWith("?")) keys.push("scene1:" + first[1]);
+  if (q.type === "tf") { const m = t.match(STEM_RE); if (m && m[1].length >= 12) keys.push("stem:" + m[1]); }
+  return keys;
+}
+
 export class Bank {
   constructor(subject, year) { this.subject = subject; this.year = year; this.items = []; this.seen = new Set(); this.rejected = 0; }
   key(text) { return text.trim().toLowerCase().replace(/\s+/g, " "); }
   has(text) { return this.seen.has(this.key(text)); }
   add(q) {
+    // "Nabi Musa a.s.." / "s.a.w.." → one full stop (an ellipsis "..." is left alone).
+    const dots = (t) => String(t ?? "").replace(/([A-Za-z])\.\.(?!\.)/g, "$1.");
+    q = { ...q, question: dots(q.question), explanation: dots(q.explanation), options: q.options.map(dots), answer: q.type === "mcq" || q.type === "order" ? q.answer.split("~").map((a) => a.split(";").map(dots).join(";")).join("~") : q.answer };
     if (q.extra && !Object.keys(q.extra).length) delete q.extra;
     const err = validate(q);
     if (err) throw new Error(`[${this.subject} Y${this.year}] ${err}: ${q.question}`);
     const k = this.key(identityText(q));
     if (this.seen.has(k)) { this.rejected++; return false; }
+    // No repeats in disguise: the same scenario with another child's name, the same situation
+    // asked again in another form, or the same true/false stem with a different claim.
+    const scenes = sceneKeys(q);
+    if (scenes.some((x) => this.seen.has(x))) { this.rejected++; return false; }
     this.seen.add(k);
+    scenes.forEach((x) => this.seen.add(x));
     this.items.push({ difficulty: 1, subtopic: "", explanation: "", ...q });
     return true;
   }
@@ -56,7 +81,17 @@ export class Bank {
     return this.add({ topic, subtopic, difficulty, type: "mcq", question, options: opts, answer: String(answer), explanation, extra });
   }
   tf(topic, subtopic, difficulty, question, truth, explanation, extra) {
-    return this.add({ topic, subtopic, difficulty, type: "tf", question, options: [], answer: truth ? "true" : "false", explanation, extra });
+    // The explanation always starts with the verdict, so a false statement is never left looking like a fact.
+    const [yes, no] = this.subject === "en" ? ["True", "False"] : ["Betul", "Salah"];
+    let ex = String(explanation || "").trim();
+    // A bare "Salah." / "Pernyataan ini salah." teaches nothing: use the written correction.
+    if (!truth && /^(Salah\.|Pernyataan ini salah\.|False\.|This statement is false\.)?$/.test(ex)) {
+      if (!CORRECTIONS[question]) throw new Error(`[${this.subject} Y${this.year}] false statement with no correction (add it to corrections.mjs): ${question}`);
+      ex = CORRECTIONS[question];
+    }
+    const verdict = truth ? yes : no;
+    const full = new RegExp(`^(${yes}|${no})[.!:]`).test(ex) ? ex : `${verdict}.${ex ? " " + ex : ""}`;
+    return this.add({ topic, subtopic, difficulty, type: "tf", question, options: [], answer: truth ? "true" : "false", explanation: full, extra });
   }
   fill(topic, subtopic, difficulty, question, answers, explanation, extra) {
     const a = [...new Set((Array.isArray(answers) ? answers : [answers]).map(String))];

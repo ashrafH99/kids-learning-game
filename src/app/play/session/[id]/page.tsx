@@ -148,6 +148,11 @@ function Runner({ s, onDone }: { s: any; onDone: (r: any) => void }) {
               {q.passage.text.split(/\n+/).map((para, i) => <p key={i} className="mb-2 last:mb-0">{para}</p>)}
             </div>
           )}
+          {q.type === "tf" && (
+            <div data-testid="tf-prompt" className="mb-2 inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-black text-amber-800">
+              🤔 {q.lang === "en" ? "True or false? Is this statement correct?" : "Betul atau salah? Adakah pernyataan ini betul?"}
+            </div>
+          )}
           <div className="flex items-start gap-3">
             <h2 className="min-w-0 flex-1 text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
             <ReadAloud q={q} />
