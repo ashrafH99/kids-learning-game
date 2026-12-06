@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { BAD_LANGUAGE_MESSAGE, findBadWord } from "@/lib/badwords";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { read, tx, newId, storageInfo, withStore } from "@/lib/server/db";
@@ -236,6 +237,7 @@ const routes: Record<string, Handler> = {
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     if (name.length < 2) throw new HttpError(400, "Name is required");
+    if (findBadWord(name)) throw new HttpError(400, BAD_LANGUAGE_MESSAGE, "bad_language");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "Valid email is required");
     if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
     return tx((db) => {
@@ -296,6 +298,7 @@ async function signup({ body, ip }: Ctx) {
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   if (name.length < 2 || name.length > 60) throw new HttpError(400, "Name is required");
+  if (findBadWord(name)) throw new HttpError(400, BAD_LANGUAGE_MESSAGE, "bad_language");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) throw new HttpError(400, "Valid email is required");
   if (password.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
   if (password.length > 200) throw new HttpError(400, "Password is too long");

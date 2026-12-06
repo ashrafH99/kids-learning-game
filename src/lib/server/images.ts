@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA_PATH, newId, sqlHandle, touchQuestions } from "./db";
 import { HttpError } from "./auth";
+import { BAD_LANGUAGE_MESSAGE, findBadWord } from "../badwords";
 import type { DB } from "../types";
 
 /**
@@ -62,7 +63,11 @@ function decode(body: any): { bytes: Buffer; mime: string; width: number; height
   if (!info.width || !info.height || info.width > MAX_DIM || info.height > MAX_DIM) throw new HttpError(400, `Picture must be at most ${MAX_DIM}×${MAX_DIM} pixels`);
   return { bytes, ...info };
 }
-const clean = (s: unknown, max: number) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+const clean = (s: unknown, max: number) => {
+  const v = String(s ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+  if (findBadWord(v)) throw new HttpError(400, BAD_LANGUAGE_MESSAGE, "bad_language");
+  return v;
+};
 
 function localMeta(): ImageMeta[] {
   try { return JSON.parse(fs.readFileSync(LOCAL_META, "utf8")); } catch { return []; }

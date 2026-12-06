@@ -6,6 +6,7 @@ import type { Question, QType, SubjectId, VocabWord } from "../types";
 import { SUBJECT_IDS, isSchoolYear, MIN_YEAR, MAX_YEAR } from "../subjects";
 import { isTier } from "../tiers";
 import { QTYPES, identityText, parseExtra, validateExtra, validateInteractive } from "../qformat";
+import { findBadWord, stringsIn } from "../badwords";
 
 /**
  * Seed content lives in /content (NOT in frontend components).
@@ -78,6 +79,8 @@ export function buildQuestion(subject: SubjectId, rawParts: string[], source: Qu
   const xe = validateExtra(type, options, answer, extra);
   if (xe) return xe;
   if (type === "numberline" && !extra?.line) return "Number line question needs a line (extra.line)";
+  const bad = findBadWord(topic, subtopic, question, ...options, answer, explanation, ...stringsIn(extra));
+  if (bad) return `Unsuitable word "${bad}": questions must not contain rude or bad language`;
   return {
     id: questionId(subject, year, identityText({ type, question, options, extra: extra || undefined }) + "|" + topic),
     year,

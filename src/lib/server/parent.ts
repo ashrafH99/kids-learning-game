@@ -5,6 +5,7 @@ import { CATEGORIES } from "../shopCatalog";
 import { levelInfo, myDate } from "../game";
 import { newId } from "./db";
 import { HttpError, hashSecret, verifySecret } from "./auth";
+import { BAD_LANGUAGE_MESSAGE, findBadWord } from "../badwords";
 import { familyShopItems, childAccess, childQuestions, familyTier, TIER_LIMIT } from "./family";
 import { BASES, HAIR_COLORS, SKIN_TONES, SHOP_ITEMS } from "../shopCatalog";
 import { getSettings, parentAdjust, studentStats } from "./economy";
@@ -55,6 +56,7 @@ function checkReligiousSubject(v: unknown): ReligiousSubject {
 export function createStudent(db: DB, parent: Parent, b: { fullName?: string; username?: string; pin?: string; pinConfirm?: string; year?: number; avatar?: Partial<AvatarConfig>; religiousSubject?: string }) {
   const fullName = (b.fullName || "").trim();
   if (fullName.length < 2 || fullName.length > 60) throw new HttpError(400, "Child's name is required (2–60 characters)");
+  if (findBadWord(fullName, b.username)) throw new HttpError(400, BAD_LANGUAGE_MESSAGE, "bad_language");
   // Children log in by choosing their profile + PIN. A username is optional (kept for older clients).
   let username = (b.username || "").trim().toLowerCase();
   if (username) {
@@ -84,6 +86,7 @@ export function updateStudent(db: DB, parent: Parent, id: string, b: { fullName?
   if (b.religiousSubject !== undefined) s.religiousSubject = checkReligiousSubject(b.religiousSubject);
   if (b.fullName !== undefined) {
     if (b.fullName.trim().length < 2 || b.fullName.trim().length > 60) throw new HttpError(400, "Invalid name");
+    if (findBadWord(b.fullName)) throw new HttpError(400, BAD_LANGUAGE_MESSAGE, "bad_language");
     s.fullName = b.fullName.trim();
   }
   if (b.year !== undefined) {

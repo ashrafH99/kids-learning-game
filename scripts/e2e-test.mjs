@@ -77,6 +77,12 @@ r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName:
 ok(r.status === 409, "duplicate username rejected");
 r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Bad Pin", username: "badpin", pin: "12a4", year: 1 } });
 ok(r.status === 400, "non-4-digit PIN rejected");
+r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Budak B0D0H", pin: "1357", year: 1 } });
+ok(r.status === 400 && r.data.code === "bad_language", "a child name with bad language is refused");
+r = await parent("/parent/students", { body: { religiousSubject: "pi", fullName: "Ali", username: "stupidboy", pin: "1357", year: 1 } });
+ok(r.status === 400 && r.data.code === "bad_language", "a username with bad language is refused");
+r = await anon("/auth/signup", { body: { name: "Bangang", email: "rude@example.com", password: "supersecret1" } });
+ok(r.status === 400 && r.data.code === "bad_language", "a parent name with bad language is refused");
 ok(!JSON.stringify(db().students).includes('"1234"'), "PINs are stored hashed, never in plain text");
 
 step("4. Student 1 logs in");
@@ -548,6 +554,17 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   const picQ = r.data.id;
   r = await owner("/admin/questions", { body: { subject: "mt", year: 2, topic: "Gambar", subtopic: "x", difficulty: 1, type: "mcq", question: "E2E: missing picture", options: "A;B", answer: "A", explanation: "x", enabled: false, extra: { image: "img_notinlibrary1" } } });
   ok(r.status === 400, "a picture that is not in the library is refused");
+  for (const [field, val] of [["question", "Siapakah yang bodoh?"], ["options", "pandai;b o d o h;rajin"], ["explanation", "You are stupid"], ["topic", "Sial"]]) {
+    const body = { subject: "bm", year: 2, topic: "Kosa Kata", subtopic: "x", difficulty: 1, type: "mcq", question: "E2E: pilih perkataan", options: "pandai;rajin;tekun", answer: "pandai", explanation: "x", enabled: false };
+    body[field] = val;
+    if (field === "options") body.answer = "pandai";
+    r = await owner("/admin/questions", { body });
+    ok(r.status === 400 && /Unsuitable word/.test(r.data.error), `a question with bad language in its ${field} is refused`);
+  }
+  r = await owner("/admin/questions", { body: { subject: "pi", year: 3, topic: "Najis", subtopic: "x", difficulty: 1, type: "tf", question: "E2E: Anjing dan babi tergolong dalam najis mughallazah.", answer: "true", explanation: "x", enabled: false } });
+  ok(r.status === 200, "ordinary words that look similar are still allowed (anjing, babi in a najis lesson)");
+  r = await owner("/admin/images", { body: { data: PNG, name: "bodoh" } });
+  ok(r.status === 400 && r.data.code === "bad_language", "a picture name with bad language is refused");
   r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Membilang", subtopic: "x", difficulty: 1, type: "mcq", question: "E2E: how many apples?", options: "4;5;6", answer: "6", explanation: "x", enabled: false, extra: { visual: { k: "count", items: [{ e: "🍎", n: 5 }] }, check: "count" } } });
   ok(r.status === 400 && /5/.test(r.data.error), "a picture that does not match the answer is refused (5 apples drawn, answer 6)");
   r = await owner("/admin/questions", { body: { subject: "mt", year: 1, topic: "Susun", subtopic: "x", difficulty: 1, type: "order", question: "E2E: order from smallest", options: "2;7;9", answer: "", explanation: "x", enabled: false } });

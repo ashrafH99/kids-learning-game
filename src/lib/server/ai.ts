@@ -4,6 +4,7 @@ import type { DB, Question, SubjectId, Tier } from "../types";
 import { SUBJECTS, SUBJECT_IDS, isSchoolYear } from "../subjects";
 import { FORMATS, QTYPES, identityText, parseExtra, type QExtra } from "../qformat";
 import { HttpError } from "./auth";
+import { BAD_LANGUAGE_MESSAGE, findBadWord } from "../badwords";
 import { newId } from "./db";
 import { buildQuestion } from "./content";
 import { bank, isTier } from "./family";
@@ -71,6 +72,7 @@ function parseParams(b: any): DraftParams {
   if (!isTier(tier)) throw new HttpError(400, "Tier must be normal, premium or pro");
   const count = Math.max(1, Math.min(MAX_PER_REQUEST, Math.floor(Number(b?.count || 5))));
   const note = b?.note ? String(b.note).trim().slice(0, 300) : undefined;
+  if (findBadWord(topic, std, note)) throw new HttpError(400, BAD_LANGUAGE_MESSAGE, "bad_language");
   return { subject, year, topic, std, difficulty: difficulty as 1 | 2 | 3, format, tier, count, note };
 }
 
@@ -116,6 +118,7 @@ function systemPrompt() {
 Rules:
 - Follow the KSSR (Kurikulum Standard Sekolah Rendah, Semakan) content and learning standards for the given year and subject. Describe the learning standard in words in "std"; never invent DSKP code numbers.
 - Never call a question an official UASA, UPSR or exam question.
+- Never use rude, insulting or bad language in any language (for example "bodoh", "bangang", "stupid", "idiot"), not even as a wrong option, an antonym or the meaning of an idiom. Leave such words out and choose a different item.
 - Language: English for English (EN). Bahasa Melayu for every other subject (BM, Matematik, Sains, Sejarah, Pendidikan Islam, Pendidikan Moral). Simple, correct, age-appropriate wording for the year.
 - Malaysian context: Malaysian names from different communities, RM and sen, metric units, local food, places and festivals. Never use copyrighted characters, brands, celebrities or real children.
 - Pendidikan Islam must follow mainstream Ahli Sunnah wal Jamaah teaching as taught in Malaysian schools; if unsure of a fact, do not write that question.
