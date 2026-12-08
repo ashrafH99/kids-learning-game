@@ -76,7 +76,6 @@ export default function OwnerControlPanel() {
             </section>
             {err && <p className="mt-8 text-sm text-red-600">{err}</p>}
             <DemoLink />
-            <EmailStatus />
             {stats && <Families families={stats.families} onChanged={load} />}
           </>
         )}
@@ -270,29 +269,6 @@ function DemoLink() {
         {st?.enabled && <button className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold hover:border-black" onClick={off}>Turn off</button>}
       </div>
       {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
-    </section>
-  );
-}
-
-/** Whether parents can reset a forgotten password by email (needs RESEND_API_KEY and EMAIL_FROM). */
-function EmailStatus() {
-  const [st, setSt] = useState<{ ready: boolean; apiKeySet: boolean; fromSet: boolean } | null>(null);
-  useEffect(() => { call("/admin/email").then(setSt).catch(() => {}); }, []);
-  if (!st) return null;
-  return (
-    <section className="mt-8 rounded-2xl border border-gray-200 p-6" data-testid="email-status">
-      <h2 className="text-xl font-black tracking-tight">Password reset emails: {st.ready ? <span className="text-green-700">On</span> : <span className="text-amber-600">Not set up</span>}</h2>
-      {st.ready ? (
-        <p className="mt-2 text-sm text-gray-500">Parents who forget their password can get a reset link by email (Parent Login → Forgot password?).</p>
-      ) : (
-        <div className="mt-2 text-sm text-gray-500">
-          <p>To let parents reset a forgotten password by email, add these in Vercel → Settings → Environment Variables, then redeploy:</p>
-          <ul className="mt-2 space-y-1">
-            <li>{st.apiKeySet ? "✓" : "✗"} <code>RESEND_API_KEY</code>: an API key from resend.com</li>
-            <li>{st.fromSet ? "✓" : "✗"} <code>EMAIL_FROM</code>: the sender on a domain you verified in Resend, e.g. <code>EduQuest &lt;noreply@yourdomain.com&gt;</code></li>
-          </ul>
-        </div>
-      )}
     </section>
   );
 }

@@ -13,7 +13,7 @@ import * as IMG from "@/lib/server/images";
 import * as AI from "@/lib/server/ai";
 import * as DEMO from "@/lib/server/demo";
 import * as RESET from "@/lib/server/reset";
-import { emailConfigured, emailSetupCheck, sendEmail, siteUrl } from "@/lib/server/email";
+import { emailConfigured, sendEmail, siteUrl } from "@/lib/server/email";
 import { adminResetParentPassword, adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
@@ -175,7 +175,6 @@ const routes: Record<string, Handler> = {
     return { ok: true };
   },
   "POST /admin/parents/:id/reset-password": async ({ params }) => { await requireAdmin(); return tx((db) => adminResetParentPassword(db, params.id)); },
-  "GET /admin/email": async () => { await requireAdmin(); return { ready: emailConfigured(), ...emailSetupCheck() }; },
   "GET /admin/demo": async () => { await requireAdmin(); return read((db) => DEMO.demoStatus(db)); },
   "POST /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.newDemoLink(db)); },
   "DELETE /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.disableDemo(db)); },
