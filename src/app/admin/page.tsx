@@ -74,6 +74,7 @@ export default function OwnerControlPanel() {
               <Stat label="Children Played" value={stats?.childrenPlayed} />
             </section>
             {err && <p className="mt-8 text-sm text-red-600">{err}</p>}
+            <DemoLink />
             {stats && <Families families={stats.families} onChanged={load} />}
           </>
         )}
@@ -227,6 +228,45 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+/** Private demo link: lets the owner open a Pro demo child or parent without logging in. */
+function DemoLink() {
+  const [st, setSt] = useState<{ enabled: boolean; createdAt: string | null } | null>(null);
+  const [link, setLink] = useState("");
+  const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { call("/admin/demo").then(setSt).catch((e) => setErr(e.message)); }, []);
+  async function make() {
+    if (st?.enabled && !confirm("Make a new demo link? The old link will stop working.")) return;
+    try { const r = await call("/admin/demo", { method: "POST", body: "{}" }); setLink(`${location.origin}/demo/${r.token}`); setSt(r); setCopied(false); } catch (e: any) { setErr(e.message); }
+  }
+  async function off() {
+    if (!confirm("Turn the demo link off? It will stop working at once.")) return;
+    try { setSt(await call("/admin/demo", { method: "DELETE" })); setLink(""); } catch (e: any) { setErr(e.message); }
+  }
+  return (
+    <section className="mt-16 rounded-2xl border border-gray-200 p-6 sm:mt-20" data-testid="demo-card">
+      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Demo account</h2>
+      <p className="mt-2 max-w-2xl text-gray-500">A private link that opens a demo child (any year, Pro access) or the demo parent dashboard without a password, so you can check new questions and features. Keep the link to yourself: anyone who has it can open the demo. The demo family is left out of the numbers above.</p>
+      <p className="mt-3 text-sm">{st === null ? "Loading…" : st.enabled ? <>Status: <b className="text-green-700">On</b>{st.createdAt && <> · made {new Date(st.createdAt).toLocaleString()}</>}</> : <>Status: <b>Off</b></>}</p>
+      {link && (
+        <div className="mt-4 rounded-xl bg-green-50 p-4">
+          <p className="text-sm font-semibold text-green-800">Your demo link (shown only now, so bookmark or copy it):</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code data-testid="demo-link" className="break-all rounded bg-white px-2 py-1 text-sm">{link}</code>
+            <button className="rounded-full border border-gray-300 px-3 py-1 text-sm font-semibold hover:border-black" onClick={async () => { await navigator.clipboard?.writeText(link); setCopied(true); }}>{copied ? "Copied" : "Copy"}</button>
+            <a className="rounded-full bg-black px-3 py-1 text-sm font-semibold text-white" href={link} target="_blank" rel="noreferrer">Open</a>
+          </div>
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button data-testid="demo-make" className="rounded-full bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800" onClick={make}>{st?.enabled ? "Make a new demo link" : "Make demo link"}</button>
+        {st?.enabled && <button className="rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold hover:border-black" onClick={off}>Turn off</button>}
+      </div>
+      {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
     </section>
   );
 }

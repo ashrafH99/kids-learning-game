@@ -1,4 +1,5 @@
 import "server-only";
+import { demoIds } from "./demo";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import type { DB } from "../types";
@@ -88,7 +89,10 @@ export async function requireAdmin() {
 }
 
 /** The four Owner Control Panel numbers, computed live from the database. */
-export function ownerStats(db: DB) {
+export function ownerStats(all: DB) {
+  // The built-in demo family is left out of every number and list.
+  const demo = demoIds(all);
+  const db: DB = { ...all, parents: all.parents.filter((p) => !demo.parents.has(p.id)), students: all.students.filter((s) => !demo.students.has(s.id)), sessions: all.sessions.filter((s) => !demo.students.has(s.studentId)) };
   const students = new Set(db.students.map((s) => s.id));
   const played = new Set(
     db.sessions

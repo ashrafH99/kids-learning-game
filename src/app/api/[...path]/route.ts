@@ -11,6 +11,7 @@ import * as QB from "@/lib/server/questionBank";
 import { getSettings } from "@/lib/server/economy";
 import * as IMG from "@/lib/server/images";
 import * as AI from "@/lib/server/ai";
+import * as DEMO from "@/lib/server/demo";
 import { adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
@@ -99,6 +100,18 @@ const routes: Record<string, Handler> = {
     await setSession("student", res.id);
     return { ok: true };
   },
+  // Private demo link (made by the Super Admin): opens the demo family without a password.
+  "POST /auth/demo": async ({ body }) => {
+    const as = body.as === "parent" ? "parent" : "student";
+    const religious = body.religious === "pm" ? "pm" : "pi";
+    const id = tx((db) => {
+      DEMO.checkDemoToken(db, body.token);
+      return as === "parent" ? DEMO.demoFamily(db).id : DEMO.demoChild(db, Number(body.year), religious).id;
+    });
+    await setSession(as, id);
+    // The device stays linked to its own family (the demo never replaces the family cookie).
+    return { ok: true, as };
+  },
   "POST /auth/logout": async () => {
     await clearSession();
     return { ok: true };
@@ -140,6 +153,9 @@ const routes: Record<string, Handler> = {
     await setAdminSession();
     return { ok: true };
   },
+  "GET /admin/demo": async () => { await requireAdmin(); return read((db) => DEMO.demoStatus(db)); },
+  "POST /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.newDemoLink(db)); },
+  "DELETE /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.disableDemo(db)); },
   "POST /admin/logout": async () => { await clearAdminSession(); return { ok: true }; },
   "GET /admin/stats": async () => { await requireAdmin(); return read((db) => ownerStats(db)); },
   // Question Bank + tiers: Super Admin only (parents and children have no route to these).
@@ -233,6 +249,7 @@ const routes: Record<string, Handler> = {
   "POST /parent/parents": async ({ body }) => {
     const p = await requireParent();
     if (!p.isOwner) throw new HttpError(403, "Only the main parent can add parents");
+    if (read((db) => db.parents.find((x) => x.id === p.id)?.demo)) throw new HttpError(403, "Parents cannot be added to the demo family");
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");

@@ -649,6 +649,44 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   ok(r.data.websiteVisitors === before.websiteVisitors + 2, "unique visitors: 2 new browsers counted once each, bot ignored");
   ok(r.data.parentsRegistered === before.parentsRegistered + 1 && r.data.childrenRegistered === before.childrenRegistered + 1, "registrations update the numbers immediately");
   ok(r.data.childrenPlayed === before.childrenPlayed + 1, "a child playing for the first time increases 'Children Played'");
+
+  // ---------- private demo link ----------
+  const stranger = client(), demoKid = client(), demoDad = client(), oldLink = client();
+  r = await stranger("/admin/demo", { method: "POST", body: {} });
+  ok(r.status === 401, "only the Super Admin can make a demo link");
+  r = await stranger("/auth/demo", { body: { token: "x".repeat(32), year: 1 } });
+  ok(r.status === 404, "demo cannot be opened before a link is made (or with a made-up link)");
+  r = await owner("/admin/demo", { method: "POST", body: {} });
+  const demoToken = r.data.token;
+  ok(r.status === 200 && /^[A-Za-z0-9_-]{30,}$/.test(demoToken) && r.data.enabled, "Super Admin makes a demo link (long random secret)");
+  r = await owner("/admin/demo");
+  ok(r.data.enabled && !JSON.stringify(r.data).includes(demoToken), "the link's secret is not shown again (only a hash is stored)");
+  const statsBeforeDemo = (await owner("/admin/stats")).data;
+  r = await demoKid("/auth/demo", { body: { token: demoToken, year: 3, religious: "pm" } });
+  ok(r.status === 200, "demo link opens a demo child without a password");
+  r = await demoKid("/student/home");
+  ok(r.status === 200 && r.data.student?.year === 3, "demo child is the chosen school year");
+  ok(r.data.access?.tier === "pro", "demo child has full (Pro) access");
+  r = await demoKid("/session/start", { body: { mode: "practice", subject: "pm" } });
+  ok(r.status === 200, "demo child can play");
+  await demoKid(`/session/${r.data.id}/answer`, { body: { idx: 0, answer: "x" } });
+  for (const path of ["/admin/stats", "/admin/questions", "/parent/overview"]) {
+    r = await demoKid(path);
+    ok(r.status === 401, `demo child cannot open ${path}`);
+  }
+  r = await demoDad("/auth/demo", { body: { token: demoToken, as: "parent" } });
+  ok(r.status === 200 && (await demoDad("/parent/overview")).status === 200, "demo link opens the demo parent dashboard");
+  r = await demoDad("/parent/parents", { body: { name: "Intruder", email: "intruder@example.com", password: "intruder-pass1" } });
+  ok(r.status === 403, "no parent login can be added to the demo family");
+  ok((await demoDad("/admin/stats")).status === 401, "demo parent cannot open admin data");
+  r = await owner("/admin/stats");
+  ok(r.data.parentsRegistered === statsBeforeDemo.parentsRegistered && r.data.childrenRegistered === statsBeforeDemo.childrenRegistered && r.data.childrenPlayed === statsBeforeDemo.childrenPlayed && !r.data.families.some((f) => /demo/i.test(f.parentName || f.name || "")), "the demo family is left out of the owner's numbers and family list");
+  r = await owner("/admin/demo", { method: "POST", body: {} });
+  ok((await oldLink("/auth/demo", { body: { token: demoToken, year: 1 } })).status === 404, "making a new link stops the old one");
+  ok((await oldLink("/auth/demo", { body: { token: r.data.token, year: 1 } })).status === 200, "the new link works");
+  await owner("/admin/demo", { method: "DELETE" });
+  ok((await stranger("/auth/demo", { body: { token: r.data.token, year: 1 } })).status === 404, "turning the demo off stops the link at once");
+
   await owner("/admin/logout", { method: "POST", body: {} });
   r = await owner("/admin/stats");
   ok(r.status === 401, "owner logout ends access");
