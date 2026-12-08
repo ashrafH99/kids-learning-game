@@ -1,0 +1,301 @@
+# English for Malay question sentences (scripts/qbank/translate.mjs)
+{d1} pensel dipangkah (diambil).	{d1} pencils are crossed out (taken away).
+{d1} petang dalam sistem {d2} jam ialah ...	{d1} in the evening in the {d2}-hour system is ...
+{d1} pisang dikongsi sama banyak kepada {d2} buah bakul.	{d1} bananas are shared equally among {d2} baskets.
+{d1} pisang dikongsi sama banyak kepada {d2} orang murid.	{d1} bananas are shared equally among {d2} pupils.
+{d1} strawberi dikongsi sama banyak kepada {d2} orang kawan.	{d1} strawberries are shared equally among {d2} friends.
+{d1} strawberi dikongsi sama banyak kepada {d2} orang murid.	{d1} strawberries are shared equally among {d2} pupils.
+{d1} strawberi dipangkah (diambil).	{d1} strawberries are crossed out (taken away).
+{d1} telur dikongsi sama banyak kepada {d2} orang murid.	{d1} eggs are shared equally among {d2} pupils.
+{d1} telur dipangkah (diambil).	{d1} eggs are crossed out (taken away).
+{d1} telur tambah {d2} telur.	{d1} eggs plus {d2} eggs.
+{d1} {d2} + ___ = {d3} {d4}	{d1} {d2} + ___ = {d3} {d4}
+{d1} {d2} + ___ = {d3} {d4} {d5}	{d1} {d2} + ___ = {d3} {d4} {d5}
+{d1} {d2} + {d3} {d4} = ?	{d1} {d2} + {d3} {d4} = ?
+{d1} {d2} {d3} + ___ = {d4} {d5} {d6}	{d1} {d2} {d3} + ___ = {d4} {d5} {d6}
+{d1} {d2} {d3} + {d4} {d5} = ?	{d1} {d2} {d3} + {d4} {d5} = ?
+{d1} {d2} {d3} + {d4} {d5} {d6} = ?	{d1} {d2} {d3} + {d4} {d5} {d6} = ?
+{d1} {d2} {d3} − {d4} {d5} = ?	{d1} {d2} {d3} − {d4} {d5} = ?
+{d1} {d2} {d3} − {d4} {d5} {d6} = ?	{d1} {d2} {d3} − {d4} {d5} {d6} = ?
+{d1} {d2} {d3}, {d4} {d5} {d6}, {d7} {d8} {d9}, {d10} {d11} {d12}	{d1} {d2} {d3}, {d4} {d5} {d6}, {d7} {d8} {d9}, {d10} {d11} {d12}
+{d1} {d2} × {d3} = ?	{d1} {d2} × {d3} = ?
+{d1} {d2} × {d3} = ___	{d1} {d2} × {d3} = ___
+{d1} {d2} × {d3} {d4} = ___	{d1} {d2} × {d3} {d4} = ___
+{d1} {d2} ÷ {d3} = ?	{d1} {d2} ÷ {d3} = ?
+{d1} {d2} ÷ {d3} = ___	{d1} {d2} ÷ {d3} = ___
+{d1} {d2} − ? = {d3} {d4}	{d1} {d2} − ? = {d3} {d4}
+{d1} {d2} − {d3} = ?	{d1} {d2} − {d3} = ?
+{d1} {d2} − {d3} {d4} = ?	{d1} {d2} − {d3} {d4} = ?
+{d1} {d2}, {d3} {d4}, {d5} {d6}, {d7} {d8}	{d1} {d2}, {d3} {d4}, {d5} {d6}, {d7} {d8}
+{d1} × {d2} = ?	{d1} × {d2} = ?
+{d1} × {d2} = ___	{d1} × {d2} = ___
+{d1} × {d2} {d3} = ___	{d1} × {d2} {d3} = ___
+{d1} ÷ {d2} = ?	{d1} ÷ {d2} = ?
+{d1} ÷ {d2} = ___	{d1} ÷ {d2} = ___
+{d1} ÷ {d2} − {d3} = ?	{d1} ÷ {d2} − {d3} = ?
+{d1} − ? = {d2}	{d1} − ? = {d2}
+{d1} − {d2} + {d3} = ?	{d1} − {d2} + {d3} = ?
+{d1} − {d2} = ?	{d1} − {d2} = ?
+{d1}% daripada {d2} ialah ...	{d1}% of {d2} is ...
+{d1}% sama dengan ...	{d1}% is the same as ...
+{d1}, {d2}, {d3}, {d4}	{d1}, {d2}, {d3}, {d4}
+{n1} Sri Mokhtar Dahari terkenal dalam sukan ...	{n1} Sri Mokhtar Dahari is famous in the sport of ...
+{n1} Sri Mokhtar Dahari terkenal dalam sukan badminton.	{n1} Sri Mokhtar Dahari is famous in the sport of badminton.
+{n1} Sri Mokhtar Dahari terkenal dalam sukan bola sepak.	{n1} Sri Mokhtar Dahari is famous in the sport of football.
+{n1} Sri Mokhtar Dahari terkenal dalam sukan lumba basikal trek.	{n1} Sri Mokhtar Dahari is famous in the sport of track cycling.
+{n1} Sri Mokhtar Dahari terkenal dalam sukan olahraga (pecut).	{n1} Sri Mokhtar Dahari is famous in the sport of athletics (sprinting).
+{n1} Sri Mokhtar Dahari terkenal dalam sukan skuasy.	{n1} Sri Mokhtar Dahari is famous in the sport of squash.
+{n1} Sri Mokhtar Dahari terkenal dalam sukan terjun.	{n1} Sri Mokhtar Dahari is famous in the sport of diving.
+{n1} ___ (main) bola di padang.	{n1} ___ (play) football on the field.
+{n1} ___ Abu pergi ke kedai.	{n1} ___ Abu went to the shop.
+{n1} ada ___.	{n1} has ___.
+{n1} ada {d1} anak ayam.	{n1} has {d1} chicks.
+{n1} ada {d1} bakul.	{n1} has {d1} baskets.
+{n1} ada {d1} beg.	{n1} has {d1} bags.
+{n1} ada {d1} biji gula-gula.	{n1} has {d1} sweets.
+{n1} ada {d1} bintang.	{n1} has {d1} stars.
+{n1} ada {d1} bola.	{n1} has {d1} balls.
+{n1} ada {d1} buku.	{n1} has {d1} books.
+{n1} ada {d1} bunga.	{n1} has {d1} flowers.
+{n1} ada {d1} epal.	{n1} has {d1} apples.
+{n1} ada {d1} gula-gula.	{n1} has {d1} sweets.
+{n1} ada {d1} guli.	{n1} has {d1} marbles.
+{n1} ada {d1} kad.	{n1} has {d1} cards.
+{n1} ada {d1} kereta mainan.	{n1} has {d1} toy cars.
+{n1} ada {d1} kotak.	{n1} has {d1} boxes.
+{n1} ada {d1} mangga.	{n1} has {d1} mangoes.
+{n1} ada {d1} pelekat.	{n1} has {d1} stickers.
+{n1} ada {d1} pensel.	{n1} has {d1} pencils.
+{n1} ada {d1} pinggan.	{n1} has {d1} plates.
+{n1} ada {d1} pisang.	{n1} has {d1} bananas.
+{n1} ada {d1} setem.	{n1} has {d1} stamps.
+{n1} ada {d1} strawberi.	{n1} has {d1} strawberries.
+{n1} ada {d1} {d2} biji gula-gula.	{n1} has {d1} {d2} sweets.
+{n1} ada {d1} {d2} guli.	{n1} has {d1} {d2} marbles.
+{n1} ada {d1} {d2} kad.	{n1} has {d1} {d2} cards.
+{n1} ada {d1} {d2} pelekat.	{n1} has {d1} {d2} stickers.
+{n1} ada {d1} {d2} setem.	{n1} has {d1} {d2} stamps.
+{n1} ada {d1} {d2} {d3} biji gula-gula.	{n1} has {d1} {d2} {d3} sweets.
+{n1} ada {d1} {d2} {d3} guli.	{n1} has {d1} {d2} {d3} marbles.
+{n1} ada {d1} {d2} {d3} kad.	{n1} has {d1} {d2} {d3} cards.
+{n1} ada {d1} {d2} {d3} pelekat.	{n1} has {d1} {d2} {d3} stickers.
+{n1} ada {rm1} dan {rm2}.	{n1} has {rm1} and {rm2}.
+{n1} bangga menggunakan barangan buatan Malaysia.	{n1} is proud to use Malaysian-made goods.
+{n1} bangun awal untuk bersiap ke sekolah.	{n1} wakes up early to get ready for school.
+{n1} belajar ___ perpustakaan.	{n1} studies ___ the library.
+{n1} belajar beberapa perkataan bahasa kaum lain daripada rakannya.	{n1} learns some words of another community's language from a friend.
+{n1} belajar menggosok baju sekolahnya sendiri.	{n1} learns to iron the school uniform alone.
+{n1} belajar menyikat rambut dan bersiap sendiri setiap pagi.	{n1} learns to comb hair and get ready alone every morning.
+{n1} berani bertanya kepada guru apabila tidak faham.	{n1} is brave enough to ask the teacher when not understanding.
+{n1} berani tampil ke hadapan untuk bercerita di dalam kelas.	{n1} is brave enough to come to the front to tell a story in class.
+{n1} berasa bangga apabila pasukan negara memenangi pingat emas.	{n1} feels proud when the national team wins a gold medal.
+{n1} beratur dan menghormati warga emas yang didahulukan di kaunter.	{n1} queues and respects the senior citizens who are served first at the counter.
+{n1} beratur dengan sabar di kaunter pembayaran pasar raya.	{n1} queues patiently at the supermarket checkout counter.
+{n1} beratur dengan tertib dan tidak memotong barisan di kantin.	{n1} queues in an orderly way and does not cut the line at the canteen.
+{n1} berbelanja mengikut keperluan dan menyimpan baki wang saku.	{n1} spends only on needs and saves the rest of the pocket money.
+{n1} bercakap dengan lemah lembut kepada guru.	{n1} speaks gently to the teacher.
+{n1} bercakap dengan lembut kepada datuk dan neneknya.	{n1} speaks gently to grandfather and grandmother.
+{n1} bercakap dengan nada yang sederhana ketika berbincang dalam kumpulan.	{n1} speaks in a moderate voice during group discussions.
+{n1} bercakap dengan perlahan di dalam klinik.	{n1} speaks softly in the clinic.
+{n1} berdiri dan mengucapkan selamat pagi apabila guru masuk ke kelas.	{n1} stands up and says good morning when the teacher enters the class.
+{n1} berdiri tegak semasa lagu Negaraku dinyanyikan.	{n1} stands straight when the Negaraku anthem is sung.
+{n1} berdiri tegak semasa lagu negeri dimainkan di majlis sekolah.	{n1} stands straight when the state anthem is played at a school event.
+{n1} bergilir-gilir menggunakan bilik mandi dengan abangnya pada waktu pagi.	{n1} takes turns using the bathroom with an older brother in the morning.
+{n1} berhenti bercakap semasa ikrar Rukun Negara dilafazkan.	{n1} stops talking while the Rukun Negara pledge is recited.
+{n1} berkawan baik dengan jiran yang berlainan bangsa.	{n1} is good friends with a neighbour of a different race.
+{n1} berkongsi bekal makanan dengan rakan yang tidak membawa wang saku.	{n1} shares food with a friend who has no pocket money.
+{n1} berkongsi kuih raya dengan jiran-jirannya.	{n1} shares festive cakes (kuih raya) with the neighbours.
+{n1} berkongsi meja dengan rakan baharu walaupun ruangnya menjadi sempit.	{n1} shares a desk with a new friend even though it becomes crowded.
+{n1} berlatih bermain seruling setiap hari untuk persembahan sekolah.	{n1} practises playing the recorder every day for a school performance.
+{n1} berlatih menulis huruf Jawi setiap petang sehingga cantik.	{n1} practises writing Jawi letters every evening until they look neat.
+{n1} bermain bola sepak dengan bekerjasama bersama ahli pasukannya.	{n1} plays football by working together with the team.
+{n1} bermain permainan video tidak lebih daripada satu jam sehari.	{n1} plays video games for no more than one hour a day.
+{n1} bersabar apabila adiknya tidak sengaja mengoyakkan lukisannya.	{n1} stays patient when a younger sibling accidentally tears the drawing.
+{n1} bersabar menunggu giliran untuk menggunakan komputer.	{n1} waits patiently for a turn to use the computer.
+{n1} bersabar menunggu ketika kedai sangat sesak.	{n1} waits patiently when the shop is very crowded.
+{n1} bersalam dan mencium tangan ibu bapanya sebelum ke sekolah.	{n1} shakes hands and kisses the parents' hands before going to school.
+{n1} bersama ayah dan adiknya menanam sayur di belakang rumah.	{n1}, with father and a younger sibling, plants vegetables behind the house.
+{n1} bersama kanak-kanak lain mengutip sampah di taman perumahan.	{n1}, with other children, picks up rubbish in the housing area park.
+{n1} bersama keluarganya membersihkan pantai semasa program Hari Bumi.	{n1} and the family clean the beach during an Earth Day programme.
+{n1} bersama murid pelbagai kaum membuat persembahan tarian sempena Hari Kebangsaan.	{n1}, with pupils of many races, performs a dance for National Day.
+{n1} bersama penduduk kampung bergotong-royong membersihkan kawasan selepas banjir.	{n1} and the villagers work together to clean the area after a flood.
+{n1} bersama penduduk taman membersihkan longkang yang tersumbat.	{n1} and the residents clean a blocked drain.
+{n1} bersama rakan pelbagai kaum menjayakan Minggu Perpaduan di sekolah.	{n1} and friends of many races make Unity Week at school a success.
+{n1} bersama rakan sekelas menghias kelas untuk pertandingan kelas ceria.	{n1} and classmates decorate the class for a cheerful-class competition.
+{n1} bersama rakan sekelas menyusun meja untuk hari terbuka sekolah.	{n1} and classmates arrange tables for the school open day.
+{n1} bersama rakan-rakan menanam anak pokok bakau di tepi pantai.	{n1} and friends plant mangrove seedlings by the beach.
+{n1} bertanya dengan sopan kepada orang awam apabila sesat.	{n1} politely asks a member of the public for help when lost.
+{n1} berterima kasih kepada anggota bomba yang datang ke sekolah memberi taklimat.	{n1} thanks the firefighters who came to give a talk at school.
+{n1} berterima kasih kepada ibu kerana memasak makanan kegemarannya.	{n1} thanks mother for cooking a favourite meal.
+{n1} berterima kasih kepada ibu saudara yang menjaganya semasa cuti sekolah.	{n1} thanks the aunt who gave care during the school holidays.
+{n1} berterima kasih kepada jiran yang menghantar makanan ke rumahnya.	{n1} thanks the neighbour who sent food to the house.
+{n1} berterima kasih kepada pekerja kantin selepas menerima makanan.	{n1} thanks the canteen worker after receiving food.
+{n1} berterima kasih kepada pemandu bas sekolah setiap kali turun dari bas.	{n1} thanks the school bus driver every time getting off the bus.
+{n1} berterima kasih kepada pengawal keselamatan yang membantunya melintas jalan.	{n1} thanks the security guard who helped cross the road.
+{n1} berterima kasih kepada posmen yang menghantar bungkusan ke rumahnya.	{n1} thanks the postman who delivered a parcel to the house.
+{n1} berterima kasih kepada rakan yang membantunya mengutip buku yang jatuh.	{n1} thanks the friend who helped pick up the fallen books.
+{n1} cerakinkan {d1} {d2} seperti di bawah.	{n1} breaks down {d1} {d2} as shown below.
+{n1} dan adik-beradiknya bergotong-royong membersihkan rumah sebelum hari raya.	{n1} and the siblings work together to clean the house before Hari Raya.
+{n1} dan ahli kumpulannya membahagikan tugas untuk menyiapkan model gunung berapi.	{n1} and the group divide the tasks to finish a volcano model.
+{n1} dan kakaknya bersama-sama melipat kain yang telah kering.	{n1} and an older sister fold the dry clothes together.
+{n1} dan keluarganya bersama-sama menyediakan juadah untuk majlis kenduri.	{n1} and the family prepare food together for a feast (kenduri).
+{n1} dan rakan sekelas membina taman herba di sekolah.	{n1} and classmates build a herb garden at school.
+{n1} dan rakan-rakannya bekerjasama menghias sekolah dengan Jalur Gemilang.	{n1} and friends work together to decorate the school with the Jalur Gemilang.
+{n1} dan rakan-rakannya bergotong-royong mengecat mural di dinding sekolah.	{n1} and friends work together to paint a mural on the school wall.
+{n1} dan rakan-rakannya membuat folio berkumpulan bersama-sama.	{n1} and friends make a group folio together.
+{n1} dan sepupunya bersama-sama menghias rumah untuk Tahun Baharu Cina.	{n1} and a cousin decorate the house together for Chinese New Year.
+{n1} datang awal ke sekolah untuk mengulang kaji sebelum ujian.	{n1} comes to school early to revise before the test.
+{n1} makan dengan tangan apa?	Which hand does {n1} eat with?
+{n1} makan gula-gula sedikit sahaja supaya giginya sihat.	{n1} eats only a few sweets to keep the teeth healthy.
+{n1} makan {d1} bahagian.	{n1} eats {d1} parts.
+{n1} masuk ke masjid dengan kaki apa?	Which foot does {n1} use to enter the mosque?
+{n1} melafazkan ikrar Rukun Negara dengan penuh semangat.	{n1} recites the Rukun Negara pledge with great spirit.
+{n1} melaporkan kepada guru apabila melihat paip sekolah bocor.	{n1} reports to the teacher on seeing a leaking school pipe.
+{n1} melaporkan kepada guru apabila melihat rakannya dibuli.	{n1} reports to the teacher on seeing a friend being bullied.
+{n1} melawat Muzium Negara untuk mengenali sejarah negara.	{n1} visits the National Museum to learn about the country's history.
+{n1} melawat datuk dan neneknya pada hujung minggu.	{n1} visits grandfather and grandmother at the weekend.
+{n1} melawat jirannya yang baru bersalin bersama ibunya.	{n1} and mother visit a neighbour who just had a baby.
+{n1} melawat jirannya yang tinggal seorang diri di rumah.	{n1} visits a neighbour who lives alone.
+{n1} melawat rumah orang tua-tua dan berbual dengan penghuninya.	{n1} visits an old folks' home and chats with the residents.
+{n1} melepaskan semula anak burung yang telah sembuh ke habitatnya.	{n1} releases a baby bird that has recovered back to its habitat.
+{n1} meletakkan bekas air untuk burung yang singgah di halaman rumahnya.	{n1} puts out a water container for birds that stop by the garden.
+{n1} meletakkan semula siput yang terbalik di atas daun.	{n1} puts an upside-down snail back on a leaf.
+{n1} melipat Jalur Gemilang dengan kemas selepas digunakan.	{n1} folds the Jalur Gemilang neatly after it is used.
+{n1} melukis poster sempena Hari Malaysia.	{n1} draws a poster for Malaysia Day.
+{n1} memadam papan putih selepas waktu pelajaran seperti yang ditugaskan.	{n1} wipes the whiteboard after lessons as assigned.
+{n1} memadamkan unggun api sebelum meninggalkan tapak perkhemahan.	{n1} puts out the campfire before leaving the campsite.
+{n1} memahami apabila jirannya mengadakan kenduri dan jalan menjadi sesak.	{n1} is understanding when the neighbour holds a feast and the road gets crowded.
+{n1} memakai baju Malaysia ketika menyokong pasukan negara.	{n1} wears a Malaysia shirt while supporting the national team.
+{n1} memakai kasut sekolah sendiri tanpa bantuan ibu.	{n1} puts on school shoes without mother's help.
+{n1} memakai pakaian yang kemas dan sederhana ke majlis.	{n1} wears neat and simple clothes to an event.
+{n1} memakai topi keledar ketika menunggang basikal.	{n1} wears a helmet when riding a bicycle.
+{n1} memaklumkan kepada guru apabila kipas kelas rosak.	{n1} tells the teacher when the classroom fan is broken.
+{n1} memasang Jalur Gemilang di rumahnya sempena Hari Kebangsaan.	{n1} puts up the Jalur Gemilang at home for National Day.
+{n1} memastikan adiknya memakai tali pinggang keledar di dalam kereta.	{n1} makes sure a younger sibling wears a seat belt in the car.
+{n1} memastikan bolanya tidak memecahkan tingkap rumah jiran ketika bermain.	{n1} makes sure the ball does not break the neighbour's window while playing.
+{n1} memastikan pili gas dan suis lampu ditutup sebelum keluar rumah bersama keluarga.	{n1} makes sure the gas tap and light switches are off before leaving the house with the family.
+{n1} mematuhi giliran ketika menunggu untuk menaiki bas.	{n1} follows the queue while waiting to get on the bus.
+{n1} mematuhi peraturan lalu lintas ketika berbasikal.	{n1} follows the traffic rules when cycling.
+{n1} mematuhi undang-undang dengan tidak merosakkan papan tanda jalan.	{n1} obeys the law by not damaging road signs.
+{n1} membaca sebuah buku cerita setiap minggu.	{n1} reads one storybook every week.
+{n1} membahagikan alat tulis sumbangan sama banyak kepada setiap murid.	{n1} shares out the donated stationery equally to every pupil.
+{n1} membahagikan gula-gula sama banyak kepada sepupu-sepupunya.	{n1} shares the sweets equally among the cousins.
+{n1} membahagikan kek sama banyak kepada adik-adiknya.	{n1} shares the cake equally among the younger siblings.
+{n1} membaiki rantai basikalnya sendiri yang tercabut.	{n1} fixes the loose bicycle chain alone.
+{n1} membalut buku teksnya supaya tidak rosak.	{n1} covers the textbooks so they do not get damaged.
+{n1} membantu ayah mencuci kereta bersama-sama abangnya.	{n1} helps father wash the car together with an older brother.
+{n1} membantu ayah mencuci kereta pada hujung minggu.	{n1} helps father wash the car at the weekend.
+{n1} membantu guru membawa buku latihan ke bilik guru.	{n1} helps the teacher carry exercise books to the staff room.
+{n1} membantu jiran mencari kucingnya yang hilang.	{n1} helps a neighbour look for a lost cat.
+{n1} membantu jiran-jiran menghias balai raya untuk majlis sambutan.	{n1} helps the neighbours decorate the community hall for a celebration.
+{n1} membantu jiran-jiran menyediakan khemah untuk majlis perkahwinan.	{n1} helps the neighbours set up tents for a wedding.
+{n1} membantu jirannya mengangkat barang dapur yang berat.	{n1} helps a neighbour carry heavy groceries.
+{n1} membantu jirannya yang tua membawa barang dari kereta.	{n1} helps an elderly neighbour carry things from the car.
+{n1} membantu kanak-kanak jiran mencari bolanya yang jatuh ke dalam longkang.	{n1} helps a neighbour's child find a ball that fell into the drain.
+{n1} membantu keluarganya memunggah barang semasa berpindah rumah.	{n1} helps the family unload things when moving house.
+{n1} membantu pasukan tarik tali sekolahnya dengan menarik tali serentak.	{n1} helps the school tug-of-war team by pulling the rope together.
+{n1} membantu rakan yang jatuh di padang.	{n1} helps a friend who fell on the field.
+{n1} membantu rakan yang tidak faham cara menyelesaikan soalan matematik.	{n1} helps a friend who does not understand how to solve a maths question.
+{n1} membantu rakan-rakan mengangkat kerusi ke dewan untuk perhimpunan.	{n1} helps friends carry chairs to the hall for assembly.
+{n1} membantu rakannya yang berkerusi roda menaiki tanjakan.	{n1} helps a friend in a wheelchair go up the ramp.
+{n1} membantu seorang buta melintas jalan.	{n1} helps a blind person cross the road.
+{n1} membantu seorang ibu mengangkat kereta sorong bayi menaiki tangga.	{n1} helps a mother carry a baby pram up the stairs.
+{n1} membantu sukarelawan membungkus bantuan makanan untuk mangsa banjir.	{n1} helps volunteers pack food aid for flood victims.
+{n1} membasuh pinggan sendiri selepas makan.	{n1} washes own plate after eating.
+{n1} membawa beg sendiri ketika membeli-belah.	{n1} brings a bag when shopping.
+{n1} membawa bekal makanan secukupnya dan tidak membazir.	{n1} brings just enough food and does not waste it.
+{n1} membawa bubur untuk jirannya yang baru keluar dari hospital.	{n1} brings porridge for a neighbour who has just come home from hospital.
+{n1} membawa kucing yang cedera ke klinik haiwan.	{n1} takes an injured cat to the animal clinic.
+{n1} membawa makanan untuk jirannya yang sedang sakit.	{n1} brings food for a neighbour who is sick.
+{n1} membawa pulang semua sampahnya selepas berkelah di air terjun.	{n1} takes all the rubbish home after a picnic at the waterfall.
+{n1} membeli alat tulis yang perlu sahaja walaupun ada banyak wang saku.	{n1} buys only the stationery needed, even with a lot of pocket money.
+{n1} membeli barang berharga {rm1} {d1}.	{n1} buys an item costing {rm1} {d1}.
+{n1} membeli basikal berharga {rm1}.	{n1} buys a bicycle costing {rm1}.
+{n1} membeli bola berharga {rm1}.	{n1} buys a ball costing {rm1}.
+{n1} membeli botol air berharga {rm1}.	{n1} buys a water bottle costing {rm1}.
+{n1} membeli gula-gula berharga {rm1}.	{n1} buys sweets costing {rm1}.
+{n1} membeli jam tangan berharga {rm1}.	{n1} buys a watch costing {rm1}.
+{n1} membeli makanan di kantin sendiri tanpa bantuan kakaknya.	{n1} buys food at the canteen without an older sister's help.
+{n1} membeli pemadam berharga {rm1}.	{n1} buys an eraser costing {rm1}.
+{n1} membeli pembaris berharga {rm1}.	{n1} buys a ruler costing {rm1}.
+{n1} membeli pensel berharga {rm1}.	{n1} buys a pencil costing {rm1}.
+{n1} membeli roti berharga {rm1}.	{n1} buys bread costing {rm1}.
+{n1} membeli seterika berharga {rm1}.	{n1} buys an iron costing {rm1}.
+{n1} membeli topi berharga {rm1}.	{n1} buys a hat costing {rm1}.
+{n1} membeli {d1} batang pensel.	{n1} buys {d1} pencils.
+{n1} membeli {d1} beg kecil dan {d2} pembaris.	{n1} buys {d1} small bags and {d2} rulers.
+{n1} membeli {d1} beg kecil dan {d2} pen.	{n1} buys {d1} small bags and {d2} pens.
+{n1} membeli {d1} biji bola.	{n1} buys {d1} balls.
+{n1} membeli {d1} biji gula-gula.	{n1} buys {d1} sweets.
+{n1} membeli {d1} biji pemadam.	{n1} buys {d1} erasers.
+{n1} membeli {d1} botol air dan {d2} pembaris.	{n1} buys {d1} water bottles and {d2} rulers.
+{n1} membeli {d1} botol air dan {d2} pensel.	{n1} buys {d1} water bottles and {d2} pencils.
+{n1} membeli {d1} buah botol air.	{n1} buys {d1} water bottles.
+{n1} membeli {d1} buah buku cerita.	{n1} buys {d1} storybooks.
+{n1} membeli {d1} buah kotak pensel.	{n1} buys {d1} pencil cases.
+{n1} membeli {d1} buah topi.	{n1} buys {d1} hats.
+{n1} membeli {d1} buku latihan dan {d2} botol air.	{n1} buys {d1} exercise books and {d2} water bottles.
+{n1} membeli {d1} buku latihan dan {d2} pemadam.	{n1} buys {d1} exercise books and {d2} erasers.
+{n1} membeli {d1} buku roti.	{n1} buys {d1} loaves of bread.
+{n1} membeli {d1} helai baju.	{n1} buys {d1} shirts.
+{n1} membeli {d1} kotak pensel dan {d2} pembaris.	{n1} buys {d1} pencil cases and {d2} rulers.
+{n1} membeli {d1} kotak pensel dan {d2} pensel.	{n1} buys {d1} pencil cases and {d2} pencils.
+{n1} membeli {d1} pemadam dan {d2} kotak pensel.	{n1} buys {d1} erasers and {d2} pencil cases.
+{n1} membeli {d1} pemadam dan {d2} pen.	{n1} buys {d1} erasers and {d2} pens.
+{n1} membeli {d1} pembaris dan {d2} pemadam.	{n1} buys {d1} rulers and {d2} erasers.
+{n1} membeli {d1} pembaris dan {d2} pen.	{n1} buys {d1} rulers and {d2} pens.
+{n1} membeli {d1} pensel dan {d2} pen.	{n1} buys {d1} pencils and {d2} pens.
+{n1} memberanikan diri menyanyi di hadapan murid semasa perhimpunan.	{n1} bravely sings in front of the pupils at assembly.
+{n1} memberi giliran yang sama kepada adik-adiknya untuk bermain permainan video.	{n1} gives the younger siblings equal turns to play video games.
+{n1} memberi makan dan menjaga kucing peliharaannya dengan baik.	{n1} feeds and takes good care of the pet cat.
+{n1} memberi makan ikan di kolam taman dengan makanan ikan yang betul.	{n1} feeds the fish in the park pond with proper fish food.
+{n1} memberi makan ikan peliharaan setiap hari seperti yang ditugaskan.	{n1} feeds the pet fish every day as assigned.
+{n1} memberi makan kucing jirannya semasa jirannya bercuti.	{n1} feeds the neighbour's cat while the neighbour is on holiday.
+{n1} memberi peluang kepada semua rakan untuk memberi pendapat.	{n1} gives every friend a chance to share ideas.
+{n1} memberi peluang yang sama kepada adik-adiknya untuk memilih rancangan televisyen.	{n1} gives the younger siblings an equal chance to choose a TV programme.
+{n1} memberi salam dengan sopan apabila berkunjung ke rumah jiran.	{n1} politely gives a greeting (salam) when visiting a neighbour's house.
+{n1} memberi salam kepada guru apabila bertemu di kantin.	{n1} greets the teacher with salam when meeting at the canteen.
+{n1} memberi sebahagian makanannya kepada seorang gelandangan bersama ibunya.	{n1}, with mother, gives some food to a homeless person.
+{n1} memberi setiap rakan masa yang sama untuk bercakap dalam perbincangan.	{n1} gives every friend the same time to speak in a discussion.
+{n1} memberi {d1} anak ayam kepada kawan.	{n1} gives {d1} chicks to a friend.
+{n1} memberi {d1} buku kepada kawan.	{n1} gives {d1} books to a friend.
+{n1} memberi {d1} bunga kepada kawan.	{n1} gives {d1} flowers to a friend.
+{n1} memberi {d1} epal kepada kawan.	{n1} gives {d1} apples to a friend.
+{n1} memberi {d1} gula-gula kepada kawan.	{n1} gives {d1} sweets to a friend.
+{n1} memberi {d1} kereta mainan kepada kawan.	{n1} gives {d1} toy cars to a friend.
+{n1} memberi {d1} mangga kepada kawan.	{n1} gives {d1} mangoes to a friend.
+{n1} memberi {d1} pisang kepada kawan.	{n1} gives {d1} bananas to a friend.
+{n1} memberi {d1} strawberi kepada kawan.	{n1} gives {d1} strawberries to a friend.
+{n1} memberikan bunga ___ ibunya.	{n1} gives flowers ___ mother.
+{n1} memberikan tempat duduknya di dalam bas kepada seorang warga emas.	{n1} gives up a bus seat to a senior citizen.
+{n1} memberitahu guru bahawa dia tidak faham soalan itu.	{n1} tells the teacher about not understanding the question.
+{n1} memberitahu guru bahawa markah ujiannya tersalah kira lebih.	{n1} tells the teacher the test mark was counted too high by mistake.
+{n1} memberitahu ibu bahawa dia terlupa membuat kerja rumah.	{n1} tells mother about forgetting to do homework.
+{n1} memberitahu ibu bapanya apabila melihat orang asing mencurigakan di kawasan rumah.	{n1} tells the parents on seeing a suspicious stranger near the house.
+{n1} memberitahu juruwang bahawa baki yang diberikan berlebihan.	{n1} tells the cashier that the change given is too much.
+{n1} memberitahu pekerja kedai apabila melihat lantai yang licin dan berbahaya.	{n1} tells a shop worker on seeing a slippery, dangerous floor.
+{n1} memberitahu pengawal keselamatan apabila melihat kanak-kanak kecil sesat di pasar raya.	{n1} tells a security guard on seeing a lost small child in the supermarket.
+{n1} memberitahu peniaga bahawa barang yang dibelinya belum dikira.	{n1} tells the seller that an item bought has not been counted.
+{n1} membersihkan bekas makanan kucing peliharaannya setiap hari.	{n1} cleans the pet cat's food bowl every day.
+{n1} membersihkan kelas mengikut jadual tugas.	{n1} cleans the class according to the duty roster.
+{n1} membongkokkan badan sedikit ketika lalu di hadapan guru.	{n1} bends the body a little when passing in front of the teacher.
+{n1} membuang sampah ke dalam tong sampah di tempat awam.	{n1} throws rubbish into the bin in public places.
+{n1} membuang sampah ke dalam tong sampah seperti yang diminta ibu.	{n1} throws rubbish into the bin as mother asked.
+{n1} membuat bekas pensel daripada botol plastik terpakai.	{n1} makes a pencil holder from a used plastic bottle.
+{n1} membuat kad terima kasih untuk tukang sapu sekolah.	{n1} makes a thank-you card for the school cleaner.
+{n1} membuat kad ucapan sempena hari jadi ayahnya.	{n1} makes a greeting card for father's birthday.
+{n1} membuat kad ucapan untuk ibunya pada Hari Ibu.	{n1} makes a greeting card for mother on Mother's Day.
+{n1} membuat latihan tambahan matematik setiap hari.	{n1} does extra maths practice every day.
+{n1} membuat semula latihan yang salah sehingga betul.	{n1} redoes the wrong exercises until they are correct.
+{n1} membuatkan secawan teh untuk ibunya yang sedang sakit kepala.	{n1} makes a cup of tea for mother, who has a headache.
+{n1} membuka pintu dan memberi laluan kepada orang lain yang sedang membawa barang.	{n1} opens the door and makes way for others carrying things.
+{n1} memeluk adiknya yang sedang menangis.	{n1} hugs a younger sibling who is crying.
+{n1} memeluk dan mengucapkan terima kasih kepada ibunya.	{n1} hugs mother and says thank you.
+{n1} memeluk neneknya dan berterima kasih atas hadiah hari jadinya.	{n1} hugs grandmother and says thank you for the birthday present.
+{n1} memicit bahu ayahnya yang keletihan.	{n1} massages tired father's shoulders.
+{n1} meminjamkan payungnya kepada rakan yang tidak membawa payung semasa hujan.	{n1} lends an umbrella to a friend who did not bring one when it rained.
+{n1} meminjamkan pensel kepada rakan yang tertinggal pensel di rumah.	{n1} lends a pencil to a friend who left a pencil at home.
+{n1} meminta izin ibu bapa sebelum keluar bermain.	{n1} asks the parents' permission before going out to play.
+{n1} meminta izin ibu sebelum pergi bermain di rumah kawan.	{n1} asks mother's permission before going to play at a friend's house.
+{n1} meminta izin jiran sebelum mengambil bola yang masuk ke halaman rumahnya.	{n1} asks the neighbour's permission before taking back a ball that went into the yard.
+{n1} meminta izin sebelum memetik buah rambutan di halaman rumah jiran.	{n1} asks permission before picking rambutans in the neighbour's yard.

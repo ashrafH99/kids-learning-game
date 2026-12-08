@@ -49,6 +49,8 @@ export interface PublicQuestion {
   media?: string; // emoji etc. for mini games
   visual?: Visual;
   passage?: { title?: string; text: string };
+  /** Small English translation of the question, shown under it. */
+  en?: string;
   image?: string; // URL of an uploaded picture
   imageAlt?: string;
   /** mcq: picture per option (same order as options). */

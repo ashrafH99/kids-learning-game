@@ -154,7 +154,10 @@ function Runner({ s, onDone }: { s: any; onDone: (r: any) => void }) {
             </div>
           )}
           <div className="flex items-start gap-3">
-            <h2 className="min-w-0 flex-1 text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-2xl font-black leading-snug sm:text-3xl">{q.question}</h2>
+              {q.en && <p data-testid="q-en" lang="en" className="mt-1 text-sm font-medium italic text-slate-500">{q.en}</p>}
+            </div>
             <ReadAloud q={q} />
           </div>
           {(q.visual || q.image) && (

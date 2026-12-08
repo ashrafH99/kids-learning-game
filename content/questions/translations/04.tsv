@@ -1,0 +1,301 @@
+# English for Malay question sentences (scripts/qbank/translate.mjs)
+Apakah nama huruf Jawi ط?	What is the name of the Jawi letter ط?
+Apakah nama huruf Jawi ظ?	What is the name of the Jawi letter ظ?
+Apakah nama huruf Jawi ع?	What is the name of the Jawi letter ع?
+Apakah nama huruf Jawi غ?	What is the name of the Jawi letter غ?
+Apakah nama huruf Jawi ف?	What is the name of the Jawi letter ف?
+Apakah nama huruf Jawi ق?	What is the name of the Jawi letter ق?
+Apakah nama huruf Jawi ك?	What is the name of the Jawi letter ك?
+Apakah nama huruf Jawi ل?	What is the name of the Jawi letter ل?
+Apakah nama huruf Jawi م?	What is the name of the Jawi letter م?
+Apakah nama huruf Jawi ن?	What is the name of the Jawi letter ن?
+Apakah nama huruf Jawi و?	What is the name of the Jawi letter و?
+Apakah nama huruf Jawi ي?	What is the name of the Jawi letter ي?
+Apakah nama huruf hijaiyah ا?	What is the name of the hijaiyah letter ا?
+Apakah nama huruf hijaiyah ت?	What is the name of the hijaiyah letter ت?
+Apakah nama huruf hijaiyah خ?	What is the name of the hijaiyah letter خ?
+Apakah nama huruf hijaiyah ر?	What is the name of the hijaiyah letter ر?
+Apakah nama huruf hijaiyah ز?	What is the name of the hijaiyah letter ز?
+Apakah nama huruf hijaiyah ض?	What is the name of the hijaiyah letter ض?
+Apakah nama huruf hijaiyah غ?	What is the name of the hijaiyah letter غ?
+Apakah nama huruf hijaiyah ك?	What is the name of the hijaiyah letter ك?
+Apakah nama huruf hijaiyah ل?	What is the name of the hijaiyah letter ل?
+Apakah nama kucing itu?	What is the cat's name?
+Apakah nama kucing {n1}?	What is the name of {n1}'s cat?
+Apakah nama makan pada awal pagi sebelum berpuasa?	What is the meal eaten early in the morning before fasting called?
+Apakah nama rangka manusia yang ditemui?	What is the name of the human skeleton that was found?
+Apakah nilai digit {d1} dalam {d2} {d3}?	What is the value of the digit {d1} in {d2} {d3}?
+Apakah nilai digit {d1} dalam {d2}?	What is the value of the digit {d1} in {d2}?
+Apakah nilai yang ditunjukkan oleh penduduk?	What value did the villagers show?
+Apakah nilai yang ditunjukkan oleh {n1}?	What value did {n1} show?
+Apakah nisbah anak ayam kepada bola dalam bentuk termudah?	What is the ratio of chicks to balls in its simplest form?
+Apakah nisbah belon kepada bintang dalam bentuk termudah?	What is the ratio of balloons to stars in its simplest form?
+Apakah nisbah bintang kepada strawberi dalam bentuk termudah?	What is the ratio of stars to strawberries in its simplest form?
+Apakah nisbah epal kepada pensel dalam bentuk termudah?	What is the ratio of apples to pencils in its simplest form?
+Apakah nisbah kek cawan kepada telur dalam bentuk termudah?	What is the ratio of cupcakes to eggs in its simplest form?
+Apakah nisbah mangga kepada buku dalam bentuk termudah?	What is the ratio of mangoes to books in its simplest form?
+Apakah nisbah pisang kepada pensel dalam bentuk termudah?	What is the ratio of bananas to pencils in its simplest form?
+Apakah nombor bagi "enam puluh lima"?	What is the number for "enam puluh lima"?
+Apakah nombor bagi "lapan puluh empat ribu lima ratus dua puluh lapan"?	What is the number for "lapan puluh empat ribu lima ratus dua puluh lapan"?
+Apakah nombor bagi "lapan ratus tiga belas"?	What is the number for "lapan ratus tiga belas"?
+Apakah nombor bagi "lima puluh sembilan"?	What is the number for "lima puluh sembilan"?
+Apakah nombor bagi "lima puluh tujuh"?	What is the number for "lima puluh tujuh"?
+Apakah nombor bagi "lima ratus empat puluh satu"?	What is the number for "lima ratus empat puluh satu"?
+Apakah nombor bagi "sepuluh ribu empat ratus lapan belas"?	What is the number for "sepuluh ribu empat ratus lapan belas"?
+Apakah nombor bagi "seratus empat ribu enam ratus empat"?	What is the number for "seratus empat ribu enam ratus empat"?
+Apakah nombor bagi "seribu seratus lapan"?	What is the number for "seribu seratus lapan"?
+Apakah nombor bagi "tiga juta empat belas ribu sembilan puluh tiga"?	What is the number for "tiga juta empat belas ribu sembilan puluh tiga"?
+Apakah nombor bagi "tujuh juta dua ratus enam ribu sembilan ratus sembilan puluh enam"?	What is the number for "tujuh juta dua ratus enam ribu sembilan ratus sembilan puluh enam"?
+Apakah nombor bagi "tujuh puluh tujuh"?	What is the number for "tujuh puluh tujuh"?
+Apakah nombor bagi "tujuh ratus tiga puluh empat"?	What is the number for "tujuh ratus tiga puluh empat"?
+Apakah nombor bagi "tujuh ratus tiga puluh lapan"?	What is the number for "tujuh ratus tiga puluh lapan"?
+Apakah nombor bagi "tujuh ribu enam ratus enam puluh sembilan"?	What is the number for "tujuh ribu enam ratus enam puluh sembilan"?
+Apakah nombor bagi {d1} ribu, {d2} ratus, {d3} puluh dan {d4} sa?	What number has {d1} thousands, {d2} hundreds, {d3} tens and {d4} ones?
+Apakah nombor dalam kotak kosong?	Which number goes in the empty box?
+Apakah nombor sebelum {d1} {d2} {d3}?	What number comes before {d1} {d2} {d3}?
+Apakah nombor sebelum {d1} {d2}?	What number comes before {d1} {d2}?
+Apakah nombor sebelum {d1}?	What number comes before {d1}?
+Apakah nombor selepas {d1} {d2} {d3}?	What number comes after {d1} {d2} {d3}?
+Apakah nombor selepas {d1} {d2}?	What number comes after {d1} {d2}?
+Apakah nombor selepas {d1}?	What number comes after {d1}?
+Apakah nombor yang ditunjukkan oleh blok asas sepuluh ini?	What number do these base-ten blocks show?
+Apakah nombor yang hilang dalam pola ini?	What is the missing number in this pattern?
+Apakah nombor yang hilang?	What is the missing number?
+Apakah nombornya?	What is the number?
+Apakah pecahan bagi bahagian yang berlorek?	What fraction of the shape is shaded?
+Apakah pekerjaan Pak Mat?	What is Pak Mat's job?
+Apakah pengajaran daripada petikan ini?	What is the lesson from this passage?
+Apakah penutup badan ayam?	What covers a chicken's body?
+Apakah perayaan dalam cerita ini?	What celebration is in this story?
+Apakah peringkat dalam kotak kosong?	Which stage goes in the empty box?
+Apakah peringkat selepas telur dalam kitaran hidup rama-rama?	What stage comes after the egg in the life cycle of a butterfly?
+Apakah perkataan yang terbentuk daripada "ber-" + "ajar"?	What word is formed from "ber-" + "ajar"?
+Apakah perkataan yang terbentuk daripada "ber-" + "basikal"?	What word is formed from "ber-" + "basikal"?
+Apakah perkataan yang terbentuk daripada "ber-" + "cakap"?	What word is formed from "ber-" + "cakap"?
+Apakah perkataan yang terbentuk daripada "ber-" + "cerita"?	What word is formed from "ber-" + "cerita"?
+Apakah perkataan yang terbentuk daripada "ber-" + "kawan"?	What word is formed from "ber-" + "kawan"?
+Apakah perkataan yang terbentuk daripada "ber-" + "kerja"?	What word is formed from "ber-" + "kerja"?
+Apakah perkataan yang terbentuk daripada "ber-" + "lari"?	What word is formed from "ber-" + "lari"?
+Apakah perkataan yang terbentuk daripada "ber-" + "main"?	What word is formed from "ber-" + "main"?
+Apakah perkataan yang terbentuk daripada "ber-" + "nyanyi"?	What word is formed from "ber-" + "nyanyi"?
+Apakah perkataan yang terbentuk daripada "ber-" + "renang"?	What word is formed from "ber-" + "renang"?
+Apakah perkataan yang terbentuk daripada "ber-" + "sembahyang"?	What word is formed from "ber-" + "sembahyang"?
+Apakah perkataan yang terbentuk daripada "ber-" + "sukan"?	What word is formed from "ber-" + "sukan"?
+Apakah perkataan yang terbentuk daripada "ber-" + "tanya"?	What word is formed from "ber-" + "tanya"?
+Apakah pernyataan yang tepat tentang bijih timah?	Which statement about tin ore is correct?
+Apakah pernyataan yang tepat tentang getah?	Which statement about rubber is correct?
+Apakah pernyataan yang tepat tentang kelapa sawit?	Which statement about oil palm is correct?
+Apakah pernyataan yang tepat tentang petroleum?	Which statement about petroleum is correct?
+Apakah perubahan bentuk tenaga utama dalam bateri?	What is the main energy change in a battery?
+Apakah perubahan bentuk tenaga utama dalam dinamo basikal?	What is the main energy change in a bicycle dynamo?
+Apakah perubahan bentuk tenaga utama dalam kipas elektrik?	What is the main energy change in an electric fan?
+Apakah perubahan bentuk tenaga utama dalam lampu suluh?	What is the main energy change in a torch?
+Apakah perubahan bentuk tenaga utama dalam radio?	What is the main energy change in a radio?
+Apakah perubahan bentuk tenaga utama dalam sel suria?	What is the main energy change in a solar cell?
+Apakah perubahan bentuk tenaga utama dalam seterika?	What is the main energy change in an iron?
+Apakah perubahan yang berlaku apabila kita membesar?	What changes happen as we grow up?
+Apakah petanda keadaan ini?	What does this sign show?
+Apakah prinsip Rukun Negara yang kedua?	What is the second principle of the Rukun Negara?
+Apakah prinsip Rukun Negara yang keempat?	What is the fourth principle of the Rukun Negara?
+Apakah prinsip Rukun Negara yang kelima?	What is the fifth principle of the Rukun Negara?
+Apakah prinsip Rukun Negara yang ketiga?	What is the third principle of the Rukun Negara?
+Apakah prinsip Rukun Negara yang pertama?	What is the first principle of the Rukun Negara?
+Apakah prinsip pertama Rukun Negara?	What is the first principle of the Rukun Negara?
+Apakah rumah ibadat bagi orang Hindu?	What is the place of worship for Hindus?
+Apakah rumah ibadat bagi orang Islam?	What is the place of worship for Muslims?
+Apakah rumah ibadat bagi orang Kristian?	What is the place of worship for Christians?
+Apakah rumah ibadat bagi penganut Buddha dan Tao?	What is the place of worship for Buddhists and Taoists?
+Apakah sifat ibu itik?	What is the mother duck like?
+Apakah sifat terpuji {n1}?	What good quality does {n1} have?
+Apakah tindakan yang paling baik?	What is the best thing to do?
+Apakah tindakan yang paling sesuai?	What is the most suitable action?
+Apakah tindakan yang sepatutnya kamu lakukan?	What should you do?
+Apakah tugas Bendahara dalam Kesultanan Melayu Melaka?	What was the job of the Bendahara in the Melaka Malay Sultanate?
+Apakah tugas Laksamana dalam Kesultanan Melayu Melaka?	What was the job of the Laksamana in the Melaka Malay Sultanate?
+Apakah tugas Penghulu Bendahari dalam Kesultanan Melayu Melaka?	What was the job of the Penghulu Bendahari in the Melaka Malay Sultanate?
+Apakah tugas Syahbandar dalam Kesultanan Melayu Melaka?	What was the job of the Syahbandar in the Melaka Malay Sultanate?
+Apakah tugas Temenggung dalam Kesultanan Melayu Melaka?	What was the job of the Temenggung in the Melaka Malay Sultanate?
+Apakah tugas malaikat Atid?	What is the task of the angel Atid?
+Apakah tugas malaikat Israfil?	What is the task of the angel Israfil?
+Apakah tugas malaikat Izrail?	What is the task of the angel Izrail?
+Apakah tugas malaikat Jibril?	What is the task of the angel Jibril?
+Apakah tugas malaikat Malik?	What is the task of the angel Malik?
+Apakah tugas malaikat Mikail?	What is the task of the angel Mikail?
+Apakah tugas malaikat Munkar dan Nakir?	What is the task of the angels Munkar and Nakir?
+Apakah tugas malaikat Raqib?	What is the task of the angel Raqib?
+Apakah tugas malaikat Ridwan?	What is the task of the angel Ridwan?
+Apakah tujuan Rukun Negara diwujudkan?	Why was the Rukun Negara created?
+Apakah waktu solat dalam kotak kosong?	Which prayer time goes in the empty box?
+Apakah waktunya dalam sistem {d1} jam?	What is the time in the {d1}-hour system?
+Apakah warna Gebu?	What colour is Gebu?
+Apakah warna basikal {n1}?	What colour is {n1}'s bicycle?
+Apakah warna beg sekolah itu?	What colour is the school bag?
+Apakah warna bunga raya dalam cerita ini?	What colour is the hibiscus (bunga raya) in this story?
+Apakah warna layang-layang {n1}?	What colour is {n1}'s kite?
+Apakah warna payung kakak {n1}?	What colour is the umbrella of {n1}'s older sister?
+Apakah yang berlaku apabila lampu suluh didekatkan kepada anak patung?	What happens when the torch is moved closer to the doll?
+Apakah yang dibaca oleh {n1} sebelum makan?	What did {n1} recite before eating?
+Apakah yang dibaca oleh {n1} selepas bangun tidur?	What did {n1} recite after waking up?
+Apakah yang dibancuh oleh {n1} untuk ibu?	What did {n1} make for Mother?
+Apakah yang diberikan oleh {n1} kepada pokok itu setiap hari?	What did {n1} give the plant every day?
+Apakah yang dibina oleh {n1}?	What did {n1} build?
+Apakah yang didengar oleh {n1} di dalam masjid?	What did {n1} hear in the mosque?
+Apakah yang dikaitkan dengan Nabi Ayub a.s.?	What is linked to Prophet Ayub a.s.?
+Apakah yang dikaitkan dengan Nabi Ibrahim a.s.?	What is linked to Prophet Ibrahim a.s.?
+Apakah yang dikaitkan dengan Nabi Musa a.s.?	What is linked to Prophet Musa a.s.?
+Apakah yang dikaitkan dengan Nabi Nuh a.s.?	What is linked to Prophet Nuh a.s.?
+Apakah yang dikaitkan dengan Nabi Yunus a.s.?	What is linked to Prophet Yunus a.s.?
+Apakah yang dikaitkan dengan Nabi {n1} a.s.?	What is linked to Prophet {n1} a.s.?
+Apakah yang dikutip oleh adik {n1}?	What did {n1}'s little brother or sister collect?
+Apakah yang dilakukan oleh guru itu?	What did the teacher do?
+Apakah yang dilakukan oleh {n1} dan kawan-kawannya?	What did {n1} and friends do?
+Apakah yang dilakukan oleh {n1} sebelum solat?	What did {n1} do before praying?
+Apakah yang dilakukan oleh {n1} selepas makan?	What did {n1} do after eating?
+Apakah yang dilakukan oleh {n1} semasa rehat?	What did {n1} do during recess?
+Apakah yang dilakukan oleh {n1}?	What did {n1} do?
+Apakah yang dilambangkan oleh warna biru?	What does the colour blue stand for?
+Apakah yang dilihat oleh {n1} di langit?	What did {n1} see in the sky?
+Apakah yang dipegang oleh {n1}?	What is {n1} holding?
+Apakah yang diperhatikan oleh {n1}?	What did {n1} observe?
+Apakah yang ditanam oleh {n1}?	What did {n1} plant?
+Apakah yang ditemui selain tengkorak?	What was found besides the skull?
+Apakah yang ditetapkan dalam penyiasatan ini?	What is kept the same in this investigation?
+Apakah yang diubah dalam penyiasatan ini?	What is changed in this investigation?
+Apakah yang diucapkan oleh {n1} selepas makan?	What did {n1} say after eating?
+Apakah yang diukur oleh {n1}?	What did {n1} measure?
+Apakah yang membekalkan tenaga elektrik kepada lampu suluh?	What supplies electrical energy to the torch?
+Apakah yang menutupi badan Tompok?	What covers Tompok's body?
+Apakah yang patut dia lakukan?	What should he or she do?
+Apakah yang patut kamu lakukan?	What should you do?
+Apakah yang perlu dilakukan sebelum makan?	What should we do before eating?
+Apakah yang {n1} nampak di langit pada waktu malam?	What did {n1} see in the sky at night?
+Ar-Rahim bermaksud Yang Maha Melihat.	Ar-Rahim means The All-Seeing.
+Ar-Rahim bermaksud Yang Maha Merajai.	Ar-Rahim means The King of all.
+Ar-Rahim bermaksud Yang Maha Sejahtera.	Ar-Rahim means The Source of Peace.
+Ar-Rahman bermaksud Yang Maha Mendengar.	Ar-Rahman means The All-Hearing.
+Ar-Rahman bermaksud Yang Maha Pemurah.	Ar-Rahman means The Most Gracious.
+Ar-Razzaq bermaksud Yang Maha Sabar.	Ar-Razzaq means The Most Patient.
+Arang batu ialah sumber tenaga yang boleh diperbaharui.	Coal is a renewable energy source.
+Arau ialah bandar diraja negeri ...	Arau is the royal town of the state of ...
+Arnab bergerak dengan cara merayap.	Rabbits move by crawling.
+Arnab ialah haiwan ...	A rabbit is a ... animal.
+Artifak ialah contoh ...	An artefact is an example of ...
+Artifak ialah contoh sumber primer.	An artefact is an example of a primary source.
+As-Sabur bermaksud Yang Maha Mengetahui.	As-Sabur means The All-Knowing.
+As-Sabur bermaksud Yang Maha Merajai.	As-Sabur means The King of all.
+As-Salam bermaksud Yang Maha Sejahtera.	As-Salam means The Source of Peace.
+As-Sami' bermaksud Yang Maha Pencipta.	As-Sami' means The Creator.
+Asid menukarkan kertas litmus biru kepada ...	An acid turns blue litmus paper ...
+Asid menukarkan kertas litmus biru kepada merah.	An acid turns blue litmus paper red.
+Awan gelap menandakan hari akan hujan.	Dark clouds show that it is going to rain.
+Ayah membaca surat khabar ___ minum kopi.	Father reads the newspaper ___ drinking coffee.
+Ayah sedang berehat kerana demam.	Father is resting because he has a fever.
+Ayam beku diawet melalui kaedah ...	Frozen chicken is preserved by ...
+Ayam bernafas menggunakan paru-paru.	Chickens breathe with lungs.
+Ayam kaya dengan kelas makanan ...	Chicken is rich in the food class ...
+Ayam membiak dengan cara beranak.	Chickens reproduce by giving birth.
+Ayam membiak dengan cara bertelur.	Chickens reproduce by laying eggs.
+Ayat pasif bagi "{n1} menendang bola" ialah ...	The passive sentence for "{n1} menendang bola" is ...
+Ayat penyata diakhiri dengan tanda noktah (.).	A statement sentence ends with a full stop (.).
+Ayat songsang bagi "Pemandangan di situ sungguh indah" ialah ...	The inverted sentence for "Pemandangan di situ sungguh indah" is ...
+Ayat tanya diakhiri dengan tanda soal (?).	A question sentence ends with a question mark (?).
+Azan Zohor berkumandang ketika {n1} sedang bermain permainan video.	The call to Zohor prayer is heard while {n1} is playing a video game.
+Azan dilaungkan untuk memberitahu masuknya waktu solat.	The azan is called to tell us that prayer time has begun.
+Badan burung helang diliputi oleh ...	An eagle's body is covered with ...
+Badan burung helang diliputi oleh bulu pelepah.	An eagle's body is covered with feathers.
+Badan burung helang diliputi oleh bulu.	An eagle's body is covered with fur.
+Badan burung merpati diliputi oleh bulu pelepah.	A pigeon's body is covered with feathers.
+Badan harimau diliputi oleh sisik.	A tiger's body is covered with scales.
+Badan kelawar diliputi oleh cengkerang keras.	A bat's body is covered with a hard shell.
+Badan kelawar diliputi oleh sisik.	A bat's body is covered with scales.
+Badan kerbau diliputi oleh bulu.	A buffalo's body is covered with fur.
+Badan kerbau diliputi oleh cengkerang keras.	A buffalo's body is covered with a hard shell.
+Badan kura-kura diliputi oleh cengkerang keras.	A tortoise's body is covered with a hard shell.
+Badan singa diliputi oleh ...	A lion's body is covered with ...
+Badan singa diliputi oleh kulit lembap.	A lion's body is covered with moist skin.
+Badan tikus diliputi oleh sisik.	A rat's body is covered with scales.
+Badan ular diliputi oleh ...	A snake's body is covered with ...
+Bagaimanakah bayang-bayang terbentuk?	How is a shadow formed?
+Bagaimanakah belalang bergerak?	How does a grasshopper move?
+Bagaimanakah cara menyucikan najis mughallazah (berat)?	How do we clean away najis mughallazah (heavy impurity)?
+Bagaimanakah cara menyucikan najis mukhaffafah (ringan)?	How do we clean away najis mukhaffafah (light impurity)?
+Bagaimanakah cara menyucikan najis mutawassitah (pertengahan)?	How do we clean away najis mutawassitah (medium impurity)?
+Bagaimanakah cuaca hari ini?	What is the weather like today?
+Bagaimanakah cuaca pada pagi itu?	What was the weather like that morning?
+Bagaimanakah gitar menghasilkan bunyi?	How does a guitar make sound?
+Bagaimanakah itik bergerak?	How does a duck move?
+Bagaimanakah kambing bergerak?	How does a goat move?
+Bagaimanakah keadaan Comel pada mulanya?	How was Comel at first?
+Bagaimanakah keadaan {n1} pada mulanya?	How was {n1} at first?
+Bagaimanakah kucing bergerak?	How does a cat move?
+Bagaimanakah kucing membiak?	How does a cat reproduce?
+Bagaimanakah kuda bergerak?	How does a horse move?
+Bagaimanakah kura-kura melindungi diri?	How does a tortoise protect itself?
+Bagaimanakah lipas bergerak?	How does a cockroach move?
+Bagaimanakah loceng menghasilkan bunyi?	How does a bell make sound?
+Bagaimanakah nombor {d1} disebut?	How do we say the number {d1}?
+Bagaimanakah nombor {d1} {d2} disebut?	How do we say the number {d1} {d2}?
+Bagaimanakah nombor {d1} {d2} {d3} disebut?	How do we say the number {d1} {d2} {d3}?
+Bagaimanakah pembesar suara menghasilkan bunyi?	How does a loudspeaker make sound?
+Bagaimanakah perasaan Comel pada akhir cerita?	How did Comel feel at the end of the story?
+Bagaimanakah perasaan ibu?	How did Mother feel?
+Bagaimanakah perasaan {n1}?	How did {n1} feel?
+Bagaimanakah rupa telinga Gebu?	What do Gebu's ears look like?
+Bagaimanakah semut bergerak?	How does an ant move?
+Bagaimanakah seruling menghasilkan bunyi?	How does a flute make sound?
+Bagaimanakah {n1} mengelaskan objek itu?	How did {n1} classify the object?
+Bahagian Bumi yang paling luas ialah ...	The largest part of the Earth is ...
+Bahagian Bumi yang paling luas ialah daratan.	The largest part of the Earth is land.
+Bahagian Bumi yang paling luas ialah lautan.	The largest part of the Earth is the ocean.
+Bahagian Bumi yang paling luas ialah padang pasir.	The largest part of the Earth is desert.
+Bahagian badan manakah berfungsi melindungi otak?	Which part of the body protects the brain?
+Bahagian badan manakah berfungsi membantu kita bernafas?	Which part of the body helps us breathe?
+Bahagian badan manakah berfungsi mencerna makanan?	Which part of the body digests food?
+Bahagian badan manakah berfungsi mengawal semua kegiatan badan?	Which part of the body controls everything the body does?
+Bahagian badan manakah berfungsi mengepam darah ke seluruh badan?	Which part of the body pumps blood around the body?
+Bahagian badan manakah berfungsi menyerap makanan yang telah dicerna?	Which part of the body absorbs digested food?
+Bahagian badan manakah berfungsi menyingkirkan bahan buangan dalam bentuk air kencing?	Which part of the body removes waste as urine?
+Bahagian pertama dalam karangan ialah ...	The first part of an essay is the ...
+Bahagian tumbuhan manakah melindungi biji benih?	Which part of the plant protects the seeds?
+Bahagian tumbuhan manakah membantu tumbuhan membiak?	Which part of the plant helps the plant reproduce?
+Bahagian tumbuhan manakah membuat makanan melalui fotosintesis?	Which part of the plant makes food through photosynthesis?
+Bahagian tumbuhan manakah menyerap air dan garam mineral dari tanah?	Which part of the plant absorbs water and mineral salts from the soil?
+Bahagian tumbuhan manakah menyerap air dari tanah?	Which part of the plant absorbs water from the soil?
+Bahagian tumbuhan manakah menyokong tumbuhan dan mengangkut air ke daun?	Which part of the plant supports the plant and carries water to the leaves?
+Bahan hijau di dalam daun yang menyerap cahaya ialah ...	The green substance in leaves that absorbs light is ...
+Bahan manakah berasa masam?	Which substance tastes sour?
+Bahan manakah konduktor elektrik yang baik?	Which material is a good conductor of electricity?
+Bahan manakah larut dalam air?	Which substance dissolves in water?
+Bahan manakah paling baik menyerap air?	Which material absorbs water best?
+Bahan neutral tidak mengubah warna kertas ...	A neutral substance does not change the colour of ... paper.
+Bahasa Melayu ialah bahasa kebangsaan Malaysia.	Malay is the national language of Malaysia.
+Bahasa Melayu pernah menjadi lingua franca di Kepulauan Melayu.	Malay was once the lingua franca (common language) of the Malay Archipelago.
+Bahasa kebangsaan Malaysia ialah ...	The national language of Malaysia is ...
+Bahasa kebangsaan Malaysia ialah bahasa Cina.	The national language of Malaysia is Chinese.
+Bahasa kebangsaan Malaysia ialah bahasa Inggeris.	The national language of Malaysia is English.
+Bahasa kebangsaan Malaysia ialah bahasa Melayu.	The national language of Malaysia is Malay.
+Bahasa kebangsaan Malaysia ialah bahasa Tamil.	The national language of Malaysia is Tamil.
+Bahasa rasmi negara kita ialah ...	The official language of our country is ...
+Bahasa rasmi negara kita ialah bahasa Arab.	The official language of our country is Arabic.
+Bahasa rasmi negara kita ialah bahasa Melayu.	The official language of our country is Malay.
+Bahasa yang menjadi lingua franca di Melaka ialah ...	The language that was the lingua franca in Melaka was ...
+Baju Melayu ialah pakaian tradisional masyarakat ...	The baju Melayu is the traditional clothing of the ... community.
+Baju Melayu ialah pakaian tradisional masyarakat Cina.	The baju Melayu is the traditional clothing of the Chinese community.
+Baju Melayu ialah pakaian tradisional masyarakat Melayu.	The baju Melayu is the traditional clothing of the Malay community.
+Baju biasanya dibuat daripada ...	Clothes are usually made of ...
+Baju biasanya dibuat daripada getah.	Clothes are usually made of rubber.
+Baju biasanya dibuat daripada kaca.	Clothes are usually made of glass.
+Baju biasanya dibuat daripada kain.	Clothes are usually made of cloth.
+Baju biasanya dibuat daripada kayu.	Clothes are usually made of wood.
+Baju biasanya dibuat daripada kertas.	Clothes are usually made of paper.
+Baju biasanya dibuat daripada logam.	Clothes are usually made of metal.
+Baju biasanya dibuat daripada plastik.	Clothes are usually made of plastic.
+Baju biasanya dibuat daripada tanah liat.	Clothes are usually made of clay.
+Baju hujan diperbuat daripada bahan kalis air.	A raincoat is made of waterproof material.
+Baju itu diperbuat ___ kain sutera.	The shirt is made ___ silk cloth.
+Baju kurung ialah pakaian tradisional masyarakat ...	The baju kurung is the traditional clothing of the ... community.
+Baju kurung ialah pakaian tradisional masyarakat India.	The baju kurung is the traditional clothing of the Indian community.
+Baju kurung ialah pakaian tradisional masyarakat Melayu.	The baju kurung is the traditional clothing of the Malay community.
+Bakteria dalam yogurt ialah sejenis ...	The bacteria in yoghurt are a kind of ...
+Baldi biasanya dibuat daripada getah.	Buckets are usually made of rubber.
+Baldi biasanya dibuat daripada kaca.	Buckets are usually made of glass.

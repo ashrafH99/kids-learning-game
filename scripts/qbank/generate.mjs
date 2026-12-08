@@ -11,6 +11,7 @@ import crypto from "node:crypto";
 import { Bank, rng, shuffle, toLine, sceneKeys } from "./lib.mjs";
 import { identityText } from "../../src/lib/qformat.ts";
 import * as rich from "./rich.mjs";
+import { MS_SUBJECTS, translate } from "./translate.mjs";
 
 const SUBJECTS = ["bm", "en", "mt", "sn", "sj", "pi", "pm"];
 const YEARS = [1, 2, 3, 4, 5, 6];
@@ -89,6 +90,13 @@ function shippedKey(subject, year, q, tier) {
   return sha(parts.map((x) => String(x).trim()).join("|")).slice(0, 16);
 }
 
+/** Small English line under a Malay-medium question (added after ordering, so tiers stay the same). */
+function withEnglish(subject, q) {
+  if (!MS_SUBJECTS.includes(subject)) return;
+  const en = translate(q.question);
+  if (en && en.trim() !== q.question.trim()) q.extra = { ...(q.extra || {}), en };
+}
+
 const only = process.argv.slice(2);
 let failed = false;
 for (const subject of only.length ? only : SUBJECTS) {
@@ -125,6 +133,7 @@ for (const subject of only.length ? only : SUBJECTS) {
       const lists = Object.keys(byTopic).map((t) => byTopic[t].slice(used[t], used[t] + take[t]));
       for (const t of Object.keys(byTopic)) used[t] += take[t];
       for (let i = 0; lists.some((l) => l[i]); i++) for (const l of lists) if (l[i]) {
+        withEnglish(subject, l[i]);
         lines.push(toLine(year, l[i], tier)); total++;
         shipped.add(shippedKey(subject, year, l[i], tier));
       }

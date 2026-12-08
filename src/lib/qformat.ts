@@ -51,6 +51,8 @@ export type Check = "count" | "add" | "groups" | "share" | "fracset" | "money" |
 
 /** Optional extra data on a question (stored in Question.extra, column 11 of the bank files). */
 export interface QExtra {
+  /** Small English translation of the question text, shown under it (Malay-medium subjects). */
+  en?: string;
   /** Picture shown with the question. */
   visual?: Visual;
   /** Passage the question is about (reading comprehension). */
@@ -199,12 +201,13 @@ export function validateExtra(type: string, options: string[], answer: string, e
   if (extra !== undefined && extra !== null && (typeof extra !== "object" || Array.isArray(extra))) return "extra must be an object";
   const x: any = extra || {};
   if (JSON.stringify(x).length > 8000) return "extra is too large";
-  const known = ["visual", "passage", "std", "kbat", "image", "imageAlt", "opt", "optImg", "matchVis", "line", "join", "format", "check"];
+  const known = ["en", "visual", "passage", "std", "kbat", "image", "imageAlt", "opt", "optImg", "matchVis", "line", "join", "format", "check"];
   const unknown = Object.keys(x).filter((k) => !known.includes(k));
   if (unknown.length) return `unknown extra field: ${unknown[0]}`;
   if (x.visual !== undefined) { const e = validateVisual(x.visual); if (e) return e; }
   if (x.passage !== undefined && (!x.passage || !isStr(x.passage.text, 2500) || (x.passage.title !== undefined && !isStr(x.passage.title, 100)))) return "passage needs text (max 2500 characters)";
   if (x.std !== undefined && !isStr(x.std, 200)) return "std must be text (max 200)";
+  if (x.en !== undefined && !isStr(x.en, 600)) return "en (English translation) must be text (max 600)";
   if (x.kbat !== undefined && typeof x.kbat !== "boolean") return "kbat must be true or false";
   if (x.image !== undefined && !/^img_[a-z0-9]{8,32}$/.test(String(x.image))) return "image must be an image id from the library";
   if (x.imageAlt !== undefined && !isStr(x.imageAlt, 150)) return "imageAlt must be text";

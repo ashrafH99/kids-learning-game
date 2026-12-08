@@ -1,0 +1,301 @@
+# English for Malay question sentences (scripts/qbank/translate.mjs)
+Nama huruf Jawi ق ialah zal.	The name of the Jawi letter ق is zal.
+Nama huruf Jawi ك ialah jim.	The name of the Jawi letter ك is jim.
+Nama huruf Jawi ك ialah kaf.	The name of the Jawi letter ك is kaf.
+Nama huruf Jawi ل ialah jim.	The name of the Jawi letter ل is jim.
+Nama huruf Jawi ل ialah lam.	The name of the Jawi letter ل is lam.
+Nama huruf Jawi م ialah dod.	The name of the Jawi letter م is dod.
+Nama huruf Jawi م ialah mim.	The name of the Jawi letter م is mim.
+Nama huruf Jawi م ialah sod.	The name of the Jawi letter م is sod.
+Nama huruf Jawi ن ialah nun.	The name of the Jawi letter ن is nun.
+Nama huruf Jawi ن ialah sin.	The name of the Jawi letter ن is sin.
+Nama huruf Jawi و ialah dal.	The name of the Jawi letter و is dal.
+Nama huruf Jawi و ialah to.	The name of the Jawi letter و is to.
+Nama huruf Jawi و ialah wau.	The name of the Jawi letter و is wau.
+Nama huruf Jawi و ialah zai.	The name of the Jawi letter و is zai.
+Nama huruf Jawi ي ialah alif.	The name of the Jawi letter ي is alif.
+Nama huruf Jawi ي ialah kaf.	The name of the Jawi letter ي is kaf.
+Nama huruf Jawi ي ialah ya.	The name of the Jawi letter ي is ya.
+Nama ibu Nabi Muhammad s.a.w. ialah ...	The name of Prophet Muhammad s.a.w.'s mother was ...
+Nama ibu Nabi Muhammad s.a.w. ialah Aminah.	The name of Prophet Muhammad s.a.w.'s mother was Aminah.
+Nama ibu Nabi Muhammad s.a.w. ialah Halimatus Saadiah.	The name of Prophet Muhammad s.a.w.'s mother was Halimatus Saadiah.
+Nama ibu Nabi Muhammad s.a.w. ialah Khadijah.	The name of Prophet Muhammad s.a.w.'s mother was Khadijah.
+Nama saya {n1}.	My name is {n1}.
+Nanah tergolong dalam ...	Pus is classed as ...
+Nanah tergolong dalam najis mughallazah (berat).	Pus is classed as najis mughallazah (heavy impurity).
+Nanah tergolong dalam najis mukhaffafah (ringan).	Pus is classed as najis mukhaffafah (light impurity).
+Nanah tergolong dalam najis mutawassitah (pertengahan).	Pus is classed as najis mutawassitah (medium impurity).
+Nasi kerabu ialah makanan terkenal dari Kelantan.	Nasi kerabu is a famous food from Kelantan.
+Nasi kerabu ialah makanan terkenal dari Perak.	Nasi kerabu is a famous food from Perak.
+Nasi kerabu ialah makanan terkenal dari Sabah.	Nasi kerabu is a famous food from Sabah.
+Nasi kerabu ialah makanan terkenal dari Selangor.	Nasi kerabu is a famous food from Selangor.
+Nasi kerabu ialah makanan terkenal dari negeri ...	Nasi kerabu is a famous food from the state of ...
+Negara jiran di sebelah selatan Semenanjung Malaysia ialah Singapura.	The neighbouring country to the south of Peninsular Malaysia is Singapore.
+Negara jiran di sebelah utara Semenanjung Malaysia ialah ...	The neighbouring country to the north of Peninsular Malaysia is ...
+Negara jiran di sebelah utara Semenanjung Malaysia ialah India.	The neighbouring country to the north of Peninsular Malaysia is India.
+Negara jiran di sebelah utara Semenanjung Malaysia ialah Jepun.	The neighbouring country to the north of Peninsular Malaysia is Japan.
+Negara yang tidak menyertai Malaysia pada tahun {d1} ialah ...	The country that did not join Malaysia in {d1} was ...
+Negeri Johor terletak di zon ...	Johor is in the ... zone.
+Negeri Johor terletak di zon Malaysia Timur.	Johor is in the East Malaysia zone.
+Negeri Johor terletak di zon Selatan.	Johor is in the Southern zone.
+Negeri Johor terletak di zon Timur.	Johor is in the Eastern zone.
+Negeri Johor terletak di zon Utara.	Johor is in the Northern zone.
+Negeri Kedah terletak di zon ...	Kedah is in the ... zone.
+Negeri Kedah terletak di zon Selatan.	Kedah is in the Southern zone.
+Negeri Kedah terletak di zon Tengah.	Kedah is in the Central zone.
+Negeri Kedah terletak di zon Utara.	Kedah is in the Northern zone.
+Negeri Kelantan terletak di zon ...	Kelantan is in the ... zone.
+Negeri Kelantan terletak di zon Malaysia Timur.	Kelantan is in the East Malaysia zone.
+Negeri Kelantan terletak di zon Timur.	Kelantan is in the Eastern zone.
+Negeri Kelantan terletak di zon Utara.	Kelantan is in the Northern zone.
+Negeri Pahang terletak di zon ...	Pahang is in the ... zone.
+Negeri Pahang terletak di zon Malaysia Timur.	Pahang is in the East Malaysia zone.
+Negeri Pahang terletak di zon Timur.	Pahang is in the Eastern zone.
+Negeri Pahang terletak di zon Utara.	Pahang is in the Northern zone.
+Negeri Perak terletak di zon ...	Perak is in the ... zone.
+Negeri Perak terletak di zon Selatan.	Perak is in the Southern zone.
+Negeri Perak terletak di zon Tengah.	Perak is in the Central zone.
+Negeri Perak terletak di zon Utara.	Perak is in the Northern zone.
+Negeri Perlis terletak di zon ...	Perlis is in the ... zone.
+Negeri Perlis terletak di zon Malaysia Timur.	Perlis is in the East Malaysia zone.
+Negeri Perlis terletak di zon Selatan.	Perlis is in the Southern zone.
+Negeri Perlis terletak di zon Utara.	Perlis is in the Northern zone.
+Negeri Pulau Pinang terletak di zon ...	Penang is in the ... zone.
+Negeri Pulau Pinang terletak di zon Malaysia Timur.	Penang is in the East Malaysia zone.
+Negeri Pulau Pinang terletak di zon Tengah.	Penang is in the Central zone.
+Negeri Pulau Pinang terletak di zon Timur.	Penang is in the Eastern zone.
+Negeri Pulau Pinang terletak di zon Utara.	Penang is in the Northern zone.
+Negeri Sabah terletak di zon ...	Sabah is in the ... zone.
+Negeri Sabah terletak di zon Malaysia Timur.	Sabah is in the East Malaysia zone.
+Negeri Sabah terletak di zon Tengah.	Sabah is in the Central zone.
+Negeri Sabah terletak di zon Utara.	Sabah is in the Northern zone.
+Negeri Sarawak terletak di zon ...	Sarawak is in the ... zone.
+Negeri Sarawak terletak di zon Malaysia Timur.	Sarawak is in the East Malaysia zone.
+Negeri Sarawak terletak di zon Selatan.	Sarawak is in the Southern zone.
+Negeri Selangor terletak di zon ...	Selangor is in the ... zone.
+Negeri Selangor terletak di zon Malaysia Timur.	Selangor is in the East Malaysia zone.
+Negeri Selangor terletak di zon Tengah.	Selangor is in the Central zone.
+Negeri Selangor terletak di zon Utara.	Selangor is in the Northern zone.
+Negeri Terengganu terletak di zon ...	Terengganu is in the ... zone.
+Negeri Terengganu terletak di zon Malaysia Timur.	Terengganu is in the East Malaysia zone.
+Negeri Terengganu terletak di zon Timur.	Terengganu is in the Eastern zone.
+Negeri Terengganu terletak di zon Utara.	Terengganu is in the Northern zone.
+Negeri manakah bergelar "Bandaraya Bersejarah"?	Which state is called "Bandaraya Bersejarah"?
+Negeri manakah bergelar "Bumi Kenyalang"?	Which state is called "Bumi Kenyalang"?
+Negeri manakah bergelar "Darul Ehsan"?	Which state is called "Darul Ehsan"?
+Negeri manakah bergelar "Darul Iman"?	Which state is called "Darul Iman"?
+Negeri manakah bergelar "Darul Khusus"?	Which state is called "Darul Khusus"?
+Negeri manakah bergelar "Darul Naim"?	Which state is called "Darul Naim"?
+Negeri manakah bergelar "Darul Ridzuan"?	Which state is called "Darul Ridzuan"?
+Negeri manakah bergelar "Darul Takzim"?	Which state is called "Darul Takzim"?
+Negeri manakah bergelar "Indera Kayangan"?	Which state is called "Indera Kayangan"?
+Negeri manakah bergelar "Negeri di Bawah Bayu"?	Which state is called "Negeri di Bawah Bayu"?
+Negeri manakah bergelar "Pulau Mutiara"?	Which state is called "Pulau Mutiara"?
+Negeri manakah keluar dari Malaysia pada tahun {d1}?	Which state left Malaysia in {d1}?
+Negeri manakah keluar daripada Malaysia pada tahun {d1}?	Which state left Malaysia in {d1}?
+Negeri terbesar di Malaysia ialah ...	The largest state in Malaysia is ...
+Negeri terbesar di Malaysia ialah Pahang.	The largest state in Malaysia is Pahang.
+Negeri terbesar di Malaysia ialah Perak.	The largest state in Malaysia is Perak.
+Negeri terbesar di Malaysia ialah Sarawak.	The largest state in Malaysia is Sarawak.
+Negeri terkecil di Malaysia ialah ...	The smallest state in Malaysia is ...
+Negeri terkecil di Malaysia ialah Negeri Sembilan.	The smallest state in Malaysia is Negeri Sembilan.
+Negeri terkecil di Malaysia ialah Perlis.	The smallest state in Malaysia is Perlis.
+Negeri terkecil di Malaysia ialah Pulau Pinang.	The smallest state in Malaysia is Penang.
+Negeri yang bersama Tanah Melayu membentuk Malaysia pada tahun {d1} ialah Sabah, Sarawak dan ...	The states that joined Malaya to form Malaysia in {d1} were Sabah, Sarawak and ...
+Nenek datang melawat ke rumah.	Grandmother comes to visit the house.
+Neptun ialah planet keenam dari Matahari.	Neptune is the sixth planet from the Sun.
+Neptun ialah planet kelapan dari Matahari.	Neptune is the eighth planet from the Sun.
+Neptun ialah planet pertama dari Matahari.	Neptune is the first planet from the Sun.
+Neraca digunakan untuk mengukur isi padu cecair.	A beam balance is used to measure the volume of a liquid.
+Neraca digunakan untuk mengukur jisim.	A beam balance is used to measure mass.
+Neraca digunakan untuk mengukur masa.	A beam balance is used to measure time.
+Neraca digunakan untuk mengukur panjang.	A beam balance is used to measure length.
+Neraca digunakan untuk mengukur suhu.	A beam balance is used to measure temperature.
+Niat ialah salah satu rukun mandi wajib.	Intention (niat) is one of the pillars of the compulsory bath (mandi wajib).
+Nilai baik hati bermaksud menghargai masa, alam sekitar dan pemberian dengan sebaik-baiknya.	The value of kindness means making the best use of time, the environment and what we are given.
+Nilai baik hati bermaksud perasaan cinta dan taat setia kepada negara.	The value of kindness means love and loyalty to the country.
+Nilai baik hati bermaksud sikap mengambil berat dan membantu orang lain dengan ikhlas.	The value of kindness means caring about and sincerely helping others.
+Nilai berdikari bermaksud bercakap benar dan bertindak ikhlas tanpa menipu.	The value of independence means telling the truth and acting sincerely without cheating.
+Nilai berdikari bermaksud bersikap tidak keterlaluan dalam pertuturan, perbuatan dan perbelanjaan.	The value of independence means not going too far in what we say, do and spend.
+Nilai berdikari bermaksud kebolehan melakukan sesuatu sendiri tanpa bergantung kepada orang lain.	The value of independence means being able to do things yourself without depending on others.
+Nilai berdikari bermaksud menghargai dan memuliakan orang lain.	The value of independence means valuing and honouring others.
+Nilai berdikari bermaksud menghargai pertolongan atau pemberian orang lain.	The value of independence means appreciating other people's help or gifts.
+Nilai berdikari bermaksud perasaan cinta dan sayang yang mendalam terhadap seseorang atau sesuatu.	The value of independence means deep love and care for someone or something.
+Nilai bertanggungjawab bermaksud bercakap benar dan bertindak ikhlas tanpa menipu.	The value of responsibility means telling the truth and acting sincerely without cheating.
+Nilai bertanggungjawab bermaksud melaksanakan tugas dan kewajipan dengan sempurna.	The value of responsibility means doing our tasks and duties well.
+Nilai bertanggungjawab bermaksud melakukan sesuatu secara bersama-sama untuk mencapai matlamat.	The value of responsibility means doing things together to reach a goal.
+Nilai bertanggungjawab bermaksud menghargai pertolongan atau pemberian orang lain.	The value of responsibility means appreciating other people's help or gifts.
+Nilai berterima kasih bermaksud menghargai pertolongan atau pemberian orang lain.	The value of gratitude means appreciating other people's help or gifts.
+Nilai berterima kasih bermaksud perasaan cinta dan taat setia kepada negara.	The value of gratitude means love and loyalty to the country.
+Nilai hemah tinggi bermaksud bertindak adil dan saksama tanpa berat sebelah.	The value of good manners means acting fairly without taking sides.
+Nilai hemah tinggi bermaksud menghargai masa, alam sekitar dan pemberian dengan sebaik-baiknya.	The value of good manners means making the best use of time, the environment and what we are given.
+Nilai hemah tinggi bermaksud perasaan cinta dan taat setia kepada negara.	The value of good manners means love and loyalty to the country.
+Nilai hemah tinggi bermaksud usaha yang berterusan dan bersungguh-sungguh dalam melakukan sesuatu.	The value of good manners means steady, hard-working effort in doing something.
+Nilai hormat bermaksud bersikap tidak keterlaluan dalam pertuturan, perbuatan dan perbelanjaan.	The value of respect means not going too far in what we say, do and spend.
+Nilai hormat bermaksud bertindak adil dan saksama tanpa berat sebelah.	The value of respect means acting fairly without taking sides.
+Nilai hormat bermaksud menghargai dan memuliakan orang lain.	The value of respect means valuing and honouring others.
+Nilai hormat bermaksud usaha yang berterusan dan bersungguh-sungguh dalam melakukan sesuatu.	The value of respect means steady, hard-working effort in doing something.
+Nilai kasih sayang bermaksud bertindak adil dan saksama tanpa berat sebelah.	The value of love and care means acting fairly without taking sides.
+Nilai kasih sayang bermaksud perasaan cinta dan sayang yang mendalam terhadap seseorang atau sesuatu.	The value of love and care means deep love and care for someone or something.
+Nilai keadilan bermaksud bersikap tidak keterlaluan dalam pertuturan, perbuatan dan perbelanjaan.	The value of fairness means not going too far in what we say, do and spend.
+Nilai keadilan bermaksud bertindak adil dan saksama tanpa berat sebelah.	The value of fairness means acting fairly without taking sides.
+Nilai keadilan bermaksud melakukan sesuatu secara bersama-sama untuk mencapai matlamat.	The value of fairness means doing things together to reach a goal.
+Nilai keadilan bermaksud menghargai masa, alam sekitar dan pemberian dengan sebaik-baiknya.	The value of fairness means making the best use of time, the environment and what we are given.
+Nilai keberanian bermaksud berani menghadapi cabaran dan mempertahankan kebenaran.	The value of courage means bravely facing challenges and standing up for the truth.
+Nilai keberanian bermaksud sikap mengambil berat dan membantu orang lain dengan ikhlas.	The value of courage means caring about and sincerely helping others.
+Nilai keberanian bermaksud usaha yang berterusan dan bersungguh-sungguh dalam melakukan sesuatu.	The value of courage means steady, hard-working effort in doing something.
+Nilai kejujuran bermaksud bercakap benar dan bertindak ikhlas tanpa menipu.	The value of honesty means telling the truth and acting sincerely without cheating.
+Nilai kejujuran bermaksud bersikap tidak keterlaluan dalam pertuturan, perbuatan dan perbelanjaan.	The value of honesty means not going too far in what we say, do and spend.
+Nilai kejujuran bermaksud perasaan cinta dan sayang yang mendalam terhadap seseorang atau sesuatu.	The value of honesty means deep love and care for someone or something.
+Nilai kerajinan bermaksud berani menghadapi cabaran dan mempertahankan kebenaran.	The value of diligence means bravely facing challenges and standing up for the truth.
+Nilai kerajinan bermaksud bersopan santun dan berbudi bahasa ketika berinteraksi.	The value of diligence means being polite and well-mannered with others.
+Nilai kerajinan bermaksud menghargai dan memuliakan orang lain.	The value of diligence means valuing and honouring others.
+Nilai kerajinan bermaksud usaha yang berterusan dan bersungguh-sungguh dalam melakukan sesuatu.	The value of diligence means steady, hard-working effort in doing something.
+Nilai kerjasama bermaksud berani menghadapi cabaran dan mempertahankan kebenaran.	The value of cooperation means bravely facing challenges and standing up for the truth.
+Nilai kerjasama bermaksud bercakap benar dan bertindak ikhlas tanpa menipu.	The value of cooperation means telling the truth and acting sincerely without cheating.
+Nilai kerjasama bermaksud melakukan sesuatu secara bersama-sama untuk mencapai matlamat.	The value of cooperation means doing things together to reach a goal.
+Nilai kerjasama bermaksud menghargai dan memuliakan orang lain.	The value of cooperation means valuing and honouring others.
+Nilai kerjasama bermaksud usaha yang berterusan dan bersungguh-sungguh dalam melakukan sesuatu.	The value of cooperation means steady, hard-working effort in doing something.
+Nilai kesederhanaan bermaksud bersikap tidak keterlaluan dalam pertuturan, perbuatan dan perbelanjaan.	The value of moderation means not going too far in what we say, do and spend.
+Nilai kesederhanaan bermaksud kebolehan melakukan sesuatu sendiri tanpa bergantung kepada orang lain.	The value of moderation means being able to do things yourself without depending on others.
+Nilai kesederhanaan bermaksud sikap sanggup bertolak ansur dan menghormati perbezaan orang lain.	The value of moderation means being willing to give and take and to respect other people's differences.
+Nilai manakah bermaksud "berani menghadapi cabaran dan mempertahankan kebenaran"?	Which value means "bravely facing challenges and standing up for the truth"?
+Nilai manakah bermaksud "bercakap benar dan bertindak ikhlas tanpa menipu"?	Which value means "telling the truth and acting sincerely without cheating"?
+Nilai manakah bermaksud "bersikap tidak keterlaluan dalam pertuturan, perbuatan dan perbelanjaan"?	Which value means "not going too far in what we say, do and spend"?
+Nilai manakah bermaksud "bersopan santun dan berbudi bahasa ketika berinteraksi"?	Which value means "being polite and well-mannered with others"?
+Nilai manakah bermaksud "bertindak adil dan saksama tanpa berat sebelah"?	Which value means "acting fairly without taking sides"?
+Nilai manakah bermaksud "kebolehan melakukan sesuatu sendiri tanpa bergantung kepada orang lain"?	Which value means "being able to do things yourself without depending on others"?
+Nilai manakah bermaksud "melaksanakan tugas dan kewajipan dengan sempurna"?	Which value means "doing our tasks and duties well"?
+Nilai manakah bermaksud "melakukan sesuatu secara bersama-sama untuk mencapai matlamat"?	Which value means "doing things together to reach a goal"?
+Nilai manakah bermaksud "menghargai dan memuliakan orang lain"?	Which value means "valuing and honouring others"?
+Nilai manakah bermaksud "menghargai masa, alam sekitar dan pemberian dengan sebaik-baiknya"?	Which value means "making the best use of time, the environment and what we are given"?
+Nilai manakah bermaksud "menghargai pertolongan atau pemberian orang lain"?	Which value means "appreciating other people's help or gifts"?
+Nilai manakah bermaksud "perasaan cinta dan sayang yang mendalam terhadap seseorang atau sesuatu"?	Which value means "deep love and care for someone or something"?
+Nilai manakah bermaksud "perasaan cinta dan taat setia kepada negara"?	Which value means "love and loyalty to the country"?
+Nilai manakah bermaksud "sikap mengambil berat dan membantu orang lain dengan ikhlas"?	Which value means "caring about and sincerely helping others"?
+Nilai manakah bermaksud "sikap sanggup bertolak ansur dan menghormati perbezaan orang lain"?	Which value means "being willing to give and take and to respect other people's differences"?
+Nilai manakah bermaksud "usaha yang berterusan dan bersungguh-sungguh dalam melakukan sesuatu"?	Which value means "steady, hard-working effort in doing something"?
+Nilai menghargai bermaksud menghargai dan memuliakan orang lain.	The value of appreciation means valuing and honouring others.
+Nilai menghargai bermaksud menghargai masa, alam sekitar dan pemberian dengan sebaik-baiknya.	The value of appreciation means making the best use of time, the environment and what we are given.
+Nilai menghargai bermaksud sikap mengambil berat dan membantu orang lain dengan ikhlas.	The value of appreciation means caring about and sincerely helping others.
+Nilai patriotisme bermaksud berani menghadapi cabaran dan mempertahankan kebenaran.	The value of patriotism means bravely facing challenges and standing up for the truth.
+Nilai patriotisme bermaksud melaksanakan tugas dan kewajipan dengan sempurna.	The value of patriotism means doing our tasks and duties well.
+Nilai patriotisme bermaksud menghargai pertolongan atau pemberian orang lain.	The value of patriotism means appreciating other people's help or gifts.
+Nilai patriotisme bermaksud perasaan cinta dan taat setia kepada negara.	The value of patriotism means love and loyalty to the country.
+Nilai patriotisme bermaksud sikap sanggup bertolak ansur dan menghormati perbezaan orang lain.	The value of patriotism means being willing to give and take and to respect other people's differences.
+Nilai toleransi bermaksud bercakap benar dan bertindak ikhlas tanpa menipu.	The value of tolerance means telling the truth and acting sincerely without cheating.
+Nilai toleransi bermaksud kebolehan melakukan sesuatu sendiri tanpa bergantung kepada orang lain.	The value of tolerance means being able to do things yourself without depending on others.
+Nilai toleransi bermaksud melaksanakan tugas dan kewajipan dengan sempurna.	The value of tolerance means doing our tasks and duties well.
+Nilai toleransi bermaksud menghargai masa, alam sekitar dan pemberian dengan sebaik-baiknya.	The value of tolerance means making the best use of time, the environment and what we are given.
+Nilai toleransi bermaksud sikap sanggup bertolak ansur dan menghormati perbezaan orang lain.	The value of tolerance means being willing to give and take and to respect other people's differences.
+Nisbah guli {n1} kepada guli {n2} ialah {d1} : {d2}.	The ratio of {n1}'s marbles to {n2}'s marbles is {d1} : {d2}.
+Nisbah lelaki kepada perempuan dalam bentuk termudah ialah ...	The ratio of boys to girls in its simplest form is ...
+Nombor manakah nombor perdana?	Which number is a prime number?
+Nombor manakah paling besar?	Which number is the biggest?
+Nombor manakah paling kecil?	Which number is the smallest?
+Nombor telefon kecemasan di Malaysia ialah {d1}.	The emergency phone number in Malaysia is {d1}.
+Nuzul Al-Quran diperingati pada {d1} ...	Nuzul Al-Quran is remembered on {d1} ...
+Objek lut sinar menghasilkan bayang-bayang yang paling gelap.	A transparent object makes the darkest shadow.
+Objek manakah ditarik oleh magnet?	Which object is attracted by a magnet?
+Objek manakah konduktor elektrik?	Which object is a conductor of electricity?
+Objek manakah lebih panjang?	Which object is longer?
+Objek manakah lebih pendek?	Which object is shorter?
+Objek manakah paling berat?	Which object is the heaviest?
+Objek manakah paling ringan?	Which object is the lightest?
+Objek manakah penebat elektrik?	Which object is an electrical insulator?
+Objek manakah tidak ditarik oleh magnet?	Which object is not attracted by a magnet?
+Objek mengecut apabila dipanaskan.	Objects shrink when they are heated.
+Oksigen ialah ...	Oxygen is ...
+Orang yang berenang dipanggil ...	A person who swims is called a ...
+Orang yang berkebun dipanggil ...	A person who gardens is called a ...
+Orang yang berlari dalam perlumbaan dipanggil ...	A person who runs in a race is called a ...
+Orang yang bermain dalam pasukan dipanggil ...	A person who plays in a team is called a ...
+Orang yang bertani dipanggil ...	A person who farms is called a ...
+Orang yang melukis gambar dipanggil ...	A person who draws pictures is called a ...
+Orang yang melukis gambar ialah ...	The person who draws pictures is ...
+Orang yang melukis gambar ialah doktor gigi.	The person who draws pictures is a dentist.
+Orang yang melukis gambar ialah doktor haiwan.	The person who draws pictures is a vet.
+Orang yang melukis gambar ialah pesawah.	The person who draws pictures is a paddy farmer.
+Orang yang memadamkan kebakaran ialah ...	The person who puts out fires is ...
+Orang yang memadamkan kebakaran ialah anggota polis.	The person who puts out fires is a police officer.
+Orang yang memadamkan kebakaran ialah doktor.	The person who puts out fires is a doctor.
+Orang yang memadamkan kebakaran ialah pustakawan.	The person who puts out fires is a librarian.
+Orang yang memandu bas ialah ...	The person who drives a bus is ...
+Orang yang memandu bas ialah doktor gigi.	The person who drives a bus is a dentist.
+Orang yang memandu bas ialah doktor.	The person who drives a bus is a doctor.
+Orang yang memandu bas ialah pemandu bas.	The person who drives a bus is a bus driver.
+Orang yang memandu kapal terbang ialah ...	The person who flies an aeroplane is ...
+Orang yang memandu kapal terbang ialah pemandu bas.	The person who flies an aeroplane is a bus driver.
+Orang yang memandu kenderaan dipanggil ...	A person who drives a vehicle is called a ...
+Orang yang memasak makanan di restoran ialah ...	The person who cooks food in a restaurant is ...
+Orang yang memasak makanan di restoran ialah doktor.	The person who cooks food in a restaurant is a doctor.
+Orang yang memasak makanan di restoran ialah jururawat.	The person who cooks food in a restaurant is a nurse.
+Orang yang membaca dipanggil ...	A person who reads is called a ...
+Orang yang membaiki kereta yang rosak ialah ...	The person who repairs broken cars is ...
+Orang yang membaiki kereta yang rosak ialah mekanik.	The person who repairs broken cars is a mechanic.
+Orang yang membaiki kereta yang rosak ialah peniaga.	The person who repairs broken cars is a trader.
+Orang yang membaiki kereta yang rosak ialah penternak.	The person who repairs broken cars is a livestock farmer.
+Orang yang membantu doktor menjaga pesakit di wad ialah ...	The person who helps the doctor look after patients in the ward is ...
+Orang yang membantu doktor menjaga pesakit di wad ialah anggota polis.	The person who helps the doctor look after patients in the ward is a police officer.
+Orang yang membantu doktor menjaga pesakit di wad ialah jururawat.	The person who helps the doctor look after patients in the ward is a nurse.
+Orang yang membantu doktor menjaga pesakit di wad ialah pesawah.	The person who helps the doctor look after patients in the ward is a paddy farmer.
+Orang yang membeli barang dipanggil ...	A person who buys things is called a ...
+Orang yang memotong rambut ialah ...	The person who cuts hair is ...
+Orang yang memotong rambut ialah peniaga.	The person who cuts hair is a trader.
+Orang yang memotong rambut ialah tukang gunting rambut.	The person who cuts hair is a barber.
+Orang yang menanam padi di sawah ialah ...	The person who plants paddy in the field is ...
+Orang yang menanam padi di sawah ialah doktor.	The person who plants paddy in the field is a doctor.
+Orang yang menanam padi di sawah ialah penternak.	The person who plants paddy in the field is a livestock farmer.
+Orang yang menanam padi di sawah ialah pesawah.	The person who plants paddy in the field is a paddy farmer.
+Orang yang menangkap ikan di laut ialah ...	The person who catches fish at sea is ...
+Orang yang menangkap ikan di laut ialah anggota polis.	The person who catches fish at sea is a police officer.
+Orang yang menangkap ikan di laut ialah juruterbang.	The person who catches fish at sea is a pilot.
+Orang yang menari dipanggil ...	A person who dances is called a ...
+Orang yang mencipta sesuatu dipanggil ...	A person who invents something is called a ...
+Orang yang mendaki gunung dipanggil ...	A person who climbs mountains is called a ...
+Orang yang mendidik dipanggil ...	A person who educates is called a ...
+Orang yang mengajar murid di sekolah ialah ...	The person who teaches pupils at school is ...
+Orang yang mengajar murid di sekolah ialah doktor haiwan.	The person who teaches pupils at school is a vet.
+Orang yang mengajar murid di sekolah ialah guru.	The person who teaches pupils at school is a teacher.
+Orang yang mengajar murid di sekolah ialah nelayan.	The person who teaches pupils at school is a fisherman.
+Orang yang menggunakan sesuatu barang dipanggil ...	A person who uses something is called a ...
+Orang yang menghantar surat dan bungkusan ialah ...	The person who delivers letters and parcels is ...
+Orang yang menghantar surat dan bungkusan ialah anggota bomba.	The person who delivers letters and parcels is a firefighter.
+Orang yang menghantar surat dan bungkusan ialah jururawat.	The person who delivers letters and parcels is a nurse.
+Orang yang menjaga buku di perpustakaan ialah ...	The person who looks after the books in the library is ...
+Orang yang menjaga buku di perpustakaan ialah mekanik.	The person who looks after the books in the library is a mechanic.
+Orang yang menjaga buku di perpustakaan ialah pustakawan.	The person who looks after the books in the library is a librarian.
+Orang yang menjaga keamanan dan menangkap penjenayah ialah ...	The person who keeps the peace and catches criminals is ...
+Orang yang menjaga keamanan dan menangkap penjenayah ialah anggota polis.	The person who keeps the peace and catches criminals is a police officer.
+Orang yang menjaga keamanan dan menangkap penjenayah ialah penternak.	The person who keeps the peace and catches criminals is a livestock farmer.
+Orang yang menjaga keselamatan pantai dan menyelamatkan orang lemas ialah ...	The person who keeps the beach safe and rescues people from drowning is ...
+Orang yang menjaga keselamatan pantai dan menyelamatkan orang lemas ialah pesawah.	The person who keeps the beach safe and rescues people from drowning is a paddy farmer.
+Orang yang menjual sayur dan buah di pasar ialah ...	The person who sells vegetables and fruit at the market is ...
+Orang yang menjual sayur dan buah di pasar ialah doktor.	The person who sells vegetables and fruit at the market is a doctor.
+Orang yang menjual sayur dan buah di pasar ialah pesawah.	The person who sells vegetables and fruit at the market is a paddy farmer.
+Orang yang menjual sayur dan buah di pasar ialah tukang gunting rambut.	The person who sells vegetables and fruit at the market is a barber.
+Orang yang menternak lembu dan kambing ialah ...	The person who rears cows and goats is ...
+Orang yang menternak lembu dan kambing ialah peniaga.	The person who rears cows and goats is a trader.
+Orang yang menternak lembu dan kambing ialah posmen.	The person who rears cows and goats is a postman.
+Orang yang menternak lembu dan kambing ialah pustakawan.	The person who rears cows and goats is a librarian.
+Orang yang menulis buku dipanggil ...	A person who writes books is called a ...
+Orang yang menyanyi dipanggil ...	A person who sings is called a ...
+Orang yang merawat gigi ialah ...	The person who treats teeth is ...
+Orang yang merawat gigi ialah doktor gigi.	The person who treats teeth is a dentist.
+Orang yang merawat gigi ialah peniaga.	The person who treats teeth is a trader.
+Orang yang merawat haiwan yang sakit ialah ...	The person who treats sick animals is ...
+Orang yang merawat haiwan yang sakit ialah doktor gigi.	The person who treats sick animals is a dentist.
+Orang yang merawat haiwan yang sakit ialah doktor haiwan.	The person who treats sick animals is a vet.
+Orang yang merawat haiwan yang sakit ialah tukang gunting rambut.	The person who treats sick animals is a barber.
+Orang yang merawat pesakit di hospital ialah ...	The person who treats patients in hospital is ...
+Orang yang merawat pesakit di hospital ialah doktor.	The person who treats patients in hospital is a doctor.
+Orang yang merawat pesakit di hospital ialah tukang masak.	The person who treats patients in hospital is a cook.
+Organ deria manakah digunakan untuk mengesan bau ikan goreng?	Which sense organ do we use to detect the smell of fried fish?
+Organ deria manakah digunakan untuk mengesan bunyi guruh?	Which sense organ do we use to detect the sound of thunder?
+Organ manakah digunakan untuk bernafas?	Which organ do we use to breathe?
+Organ manakah digunakan untuk menghidu?	Which organ do we use to smell?
+Organ manakah menyingkirkan air kencing?	Which organ gets rid of urine?
+Organ manakah menyingkirkan karbon dioksida dan wap air?	Which organ gets rid of carbon dioxide and water vapour?
+Organ manakah menyingkirkan peluh?	Which organ gets rid of sweat?
+Pada bulan apakah umat Islam berpuasa?	In which month do Muslims fast?
+Pada pendapat kamu, apakah sifat {n1}?	In your opinion, what is {n1} like?

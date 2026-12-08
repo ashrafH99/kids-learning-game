@@ -160,6 +160,7 @@ export function QuestionPreview({ q }: { q: { type: string; question: string; op
       {x.kbat && <span className="mr-2 rounded-full bg-fuchsia-100 px-2 py-0.5 text-[11px] font-bold text-fuchsia-700">KBAT</span>}
       {x.passage && <div className="mb-2 rounded-lg bg-white p-2 text-xs">{x.passage.title && <b>{x.passage.title}<br /></b>}{x.passage.text}</div>}
       <p className="font-semibold">{q.question || <span className="text-gray-400">Question text…</span>}</p>
+      {x.en && <p className="text-xs italic text-gray-500">{x.en}</p>}
       {x.visual && <div className="my-2 flex justify-center rounded-lg bg-white p-2"><Visual v={x.visual} /></div>}
       {x.image && <div className="my-2 flex justify-center rounded-lg bg-white p-2"><img src={`/api/img/${x.image}`} alt={x.imageAlt || ""} className="max-h-40 object-contain" /></div>/* eslint-disable-line @next/next/no-img-element */}
       {x.line && <p className="text-xs text-gray-500">Number line {x.line.min} to {x.line.max}, step {x.line.step}</p>}

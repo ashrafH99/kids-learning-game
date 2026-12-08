@@ -107,6 +107,7 @@ export function toPublic(db: DB, s: Session, idx: number): PublicQuestion {
   if (q.type === "numberline" && x?.line) pub.line = x.line;
   if (x?.visual) pub.visual = x.visual;
   if (x?.passage) pub.passage = x.passage;
+  if (x?.en) pub.en = x.en;
   if (x?.image) { pub.image = imageUrl(x.image); pub.imageAlt = x.imageAlt; }
   if (x?.kbat) pub.kbat = true;
   if (q.type === "fill" && q.subtopic.startsWith("emoji:")) pub.media = q.subtopic.slice(6);

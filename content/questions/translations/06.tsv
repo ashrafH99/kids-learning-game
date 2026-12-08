@@ -1,0 +1,301 @@
+# English for Malay question sentences (scripts/qbank/translate.mjs)
+Berapakah buku dipinjam pada hari Khamis?	How many books were borrowed on Thursday?
+Berapakah buku dipinjam pada hari Rabu?	How many books were borrowed on Wednesday?
+Berapakah buku yang tinggal?	How many books are left?
+Berapakah bunga yang tinggal?	How many flowers are left?
+Berapakah butang berus gigi lebih panjang daripada buku?	How many buttons longer is the toothbrush than the book?
+Berapakah butang berus gigi lebih panjang daripada pensel?	How many buttons longer is the toothbrush than the pencil?
+Berapakah butang buku lebih panjang daripada pembaris?	How many buttons longer is the book than the ruler?
+Berapakah butang kayu lebih panjang daripada pensel?	How many buttons longer is the stick than the pencil?
+Berapakah butang pemadam lebih panjang daripada berus gigi?	How many buttons longer is the eraser than the toothbrush?
+Berapakah butang sudu lebih panjang daripada buku?	How many buttons longer is the spoon than the book?
+Berapakah ekor ikan yang dibeli oleh ibu?	How many fish did Mother buy?
+Berapakah epal yang tinggal?	How many apples are left?
+Berapakah gula-gula adik pada akhir cerita?	How many sweets does the little brother or sister have at the end of the story?
+Berapakah gula-gula adik selepas memberi kepada kakak?	How many sweets does the little brother or sister have after giving some to the older sister?
+Berapakah gula-gula yang diberi oleh ayah?	How many sweets did Father give?
+Berapakah gula-gula yang tinggal?	How many sweets are left?
+Berapakah guli yang tinggal?	How many marbles are left?
+Berapakah harga baharu?	What is the new price?
+Berapakah harga sebuah buku cerita?	How much does one storybook cost?
+Berapakah harga selepas diskaun?	What is the price after the discount?
+Berapakah harga {d1} batang pen?	How much do {d1} pens cost?
+Berapakah isi padu air dalam bekas ini?	What is the volume of water in this container?
+Berapakah isi padunya?	What is the volume?
+Berapakah jarak mengufuk antara titik ({d1}, {d2}) dan ({d3}, {d4})?	What is the horizontal distance between the points ({d1}, {d2}) and ({d3}, {d4})?
+Berapakah jarak yang dilalui?	What distance was travelled?
+Berapakah jengkal pensel lebih panjang daripada berus gigi?	How many hand spans longer is the pencil than the toothbrush?
+Berapakah jengkal pensel lebih panjang daripada kayu?	How many hand spans longer is the pencil than the stick?
+Berapakah jisim barang pada penimbang ini?	What is the mass of the item on this scale?
+Berapakah jumlah anak ayam?	How many chicks are there altogether?
+Berapakah jumlah batang pensel?	How many pencils are there altogether?
+Berapakah jumlah belon?	How many balloons are there altogether?
+Berapakah jumlah biji guli?	How many marbles are there altogether?
+Berapakah jumlah bintang {n1} sekarang?	How many stars does {n1} have now?
+Berapakah jumlah bintang?	How many stars are there altogether?
+Berapakah jumlah bola {n1} sekarang?	How many balls does {n1} have now?
+Berapakah jumlah bola?	How many balls are there altogether?
+Berapakah jumlah botol dikitar semula dari Isnin hingga Jumaat?	How many bottles were recycled altogether from Monday to Friday?
+Berapakah jumlah buah oren?	How many oranges are there altogether?
+Berapakah jumlah buku dipinjam dari Isnin hingga Jumaat?	How many books were borrowed altogether from Monday to Friday?
+Berapakah jumlah buku?	How many books are there altogether?
+Berapakah jumlah bunga {n1} sekarang?	How many flowers does {n1} have now?
+Berapakah jumlah bunga?	How many flowers are there altogether?
+Berapakah jumlah epal {n1} sekarang?	How many apples does {n1} have now?
+Berapakah jumlah epal?	How many apples are there altogether?
+Berapakah jumlah gula-gula?	How many sweets are there altogether?
+Berapakah jumlah harga buku cerita dan pensel warna?	What is the total price of the storybook and the colour pencils?
+Berapakah jumlah harganya?	What is the total price?
+Berapakah jumlah ikan?	How many fish are there altogether?
+Berapakah jumlah kek cawan?	How many cupcakes are there altogether?
+Berapakah jumlah keping biskut?	How many biscuits are there altogether?
+Berapakah jumlah kereta mainan?	How many toy cars are there altogether?
+Berapakah jumlah kerusi?	How many chairs are there altogether?
+Berapakah jumlah mangga?	How many mangoes are there altogether?
+Berapakah jumlah murid datang awal dari Isnin hingga Jumaat?	How many pupils came early altogether from Monday to Friday?
+Berapakah jumlah pensel {n1} sekarang?	How many pencils does {n1} have now?
+Berapakah jumlah pensel?	How many pencils are there altogether?
+Berapakah jumlah pingat Rumah Merah dan Rumah Biru?	How many medals did Red House and Blue House get altogether?
+Berapakah jumlah pisang?	How many bananas are there altogether?
+Berapakah jumlah pokok bunga matahari di kebun {n1}?	How many sunflower plants are there altogether in {n1}'s garden?
+Berapakah jumlah strawberi {n1} sekarang?	How many strawberries does {n1} have now?
+Berapakah jumlah strawberi?	How many strawberries are there altogether?
+Berapakah jumlah telur?	How many eggs are there altogether?
+Berapakah jumlah tomato dan timun yang dibeli oleh ibu?	How many tomatoes and cucumbers did Mother buy altogether?
+Berapakah jumlah wang dalam gambar?	How much money is in the picture altogether?
+Berapakah jumlah wangnya?	How much money is there altogether?
+Berapakah jumlahnya?	What is the total?
+Berapakah kad yang tinggal?	How many cards are left?
+Berapakah kek cawan dalam setiap kotak?	How many cupcakes are in each box?
+Berapakah kelajuannya?	What is the speed?
+Berapakah keping kad yang diterima oleh setiap murid?	How many cards does each pupil get?
+Berapakah kereta mainan yang tinggal?	How many toy cars are left?
+Berapakah kiub buku lebih panjang daripada berus gigi?	How many cubes longer is the book than the toothbrush?
+Berapakah kiub buku lebih panjang daripada pemadam?	How many cubes longer is the book than the eraser?
+Berapakah kiub kayu lebih panjang daripada pensel?	How many cubes longer is the stick than the pencil?
+Berapakah kiub pemadam lebih panjang daripada berus gigi?	How many cubes longer is the eraser than the toothbrush?
+Berapakah kiub straw lebih panjang daripada pensel?	How many cubes longer is the straw than the pencil?
+Berapakah klip kertas berus gigi lebih panjang daripada buku?	How many paper clips longer is the toothbrush than the book?
+Berapakah klip kertas berus gigi lebih panjang daripada pensel?	How many paper clips longer is the toothbrush than the pencil?
+Berapakah klip kertas kayu lebih panjang daripada pensel?	How many paper clips longer is the stick than the pencil?
+Berapakah klip kertas pemadam lebih panjang daripada buku?	How many paper clips longer is the eraser than the book?
+Berapakah klip kertas pembaris lebih panjang daripada buku?	How many paper clips longer is the ruler than the book?
+Berapakah kotak yang diperlukan untuk {d1} biji kek?	How many boxes are needed for {d1} cakes?
+Berapakah lebih banyak tomato daripada timun?	How many more tomatoes are there than cucumbers?
+Berapakah luas kawasan berlorek?	What is the area of the shaded part?
+Berapakah luasnya?	What is the area?
+Berapakah mangga yang tinggal?	How many mangoes are left?
+Berapakah murid datang awal pada hari Jumaat?	How many pupils came early on Friday?
+Berapakah murid datang awal pada hari Khamis?	How many pupils came early on Thursday?
+Berapakah murid yang memilih anggur?	How many pupils chose grapes?
+Berapakah murid yang memilih epal?	How many pupils chose apples?
+Berapakah murid yang memilih mangga?	How many pupils chose mangoes?
+Berapakah murid yang memilih pisang?	How many pupils chose bananas?
+Berapakah murid yang memilih tembikai?	How many pupils chose watermelon?
+Berapakah nilai digit {d1} dalam {d2} {d3} {d4}?	What is the value of the digit {d1} in {d2} {d3} {d4}?
+Berapakah nilai digit {d1} dalam {d2} {d3}?	What is the value of the digit {d1} in {d2} {d3}?
+Berapakah nilai digit {d1} dalam {d2}?	What is the value of the digit {d1} in {d2}?
+Berapakah panjang pensel ini dalam milimeter?	How long is this pencil in millimetres?
+Berapakah panjang pensel ini?	How long is this pencil?
+Berapakah pelekat yang tinggal?	How many stickers are left?
+Berapakah perimeter segi empat tepat berlorek?	What is the perimeter of the shaded rectangle?
+Berapakah perimeternya (cm)?	What is the perimeter (cm)?
+Berapakah perimeternya?	What is the perimeter?
+Berapakah pisang yang tinggal?	How many bananas are left?
+Berapakah pokok bunga matahari dalam satu baris?	How many sunflower plants are in one row?
+Berapakah purata botol dikitar semula sehari?	What is the average number of bottles recycled per day?
+Berapakah purata buku dipinjam sehari?	What is the average number of books borrowed per day?
+Berapakah purata murid datang awal sehari?	What is the average number of pupils who came early per day?
+Berapakah semuanya?	How many are there altogether?
+Berapakah setem yang tinggal?	How many stamps are left?
+Berapakah sifat wajib bagi Allah yang dipelajari?	How many of Allah's necessary attributes (sifat wajib) are learnt?
+Berapakah strawberi yang tinggal?	How many strawberries are left?
+Berapakah suku kata dalam perkataan "buku"?	How many syllables are in the word "buku"?
+Berapakah umur {n1}?	How old is {n1}?
+Berapakah untungnya?	What is the profit?
+Berapakah usia rangka itu?	How old is the skeleton?
+Berapakah usia tengkorak yang ditemui di Gua Niah?	How old is the skull found in Niah Cave?
+Berapakah waktu solat fardu sehari semalam?	How many fardu prayer times are there in a day and a night?
+Berapakah yang setiap satu dapat?	How many does each one get?
+Berapakah yang tinggal?	How many are left?
+Berapakah {d1} daripada {d2} belon?	What is {d1} of {d2} balloons?
+Berapakah {d1} daripada {d2} buku?	What is {d1} of {d2} books?
+Berapakah {d1} daripada {d2} bunga?	What is {d1} of {d2} flowers?
+Berapakah {d1} daripada {d2} gula-gula?	What is {d1} of {d2} sweets?
+Berapakah {d1} daripada {d2} ikan?	What is {d1} of {d2} fish?
+Berapakah {d1} daripada {d2} kek cawan?	What is {d1} of {d2} cupcakes?
+Berapakah {d1} daripada {d2} kereta mainan?	What is {d1} of {d2} toy cars?
+Berapakah {d1} daripada {d2} mangga?	What is {d1} of {d2} mangoes?
+Berapakah {d1} daripada {d2} pisang?	What is {d1} of {d2} bananas?
+Berapakah {d1} daripada {d2} telur?	What is {d1} of {d2} eggs?
+Berapakah {d1} daripada {d2}?	What is {d1} of {d2}?
+Berapakah {d1}% daripada {d2}?	What is {d1}% of {d2}?
+Berbelanja ikut keperluan, bukan keinginan, ialah sikap bersederhana.	Spending on what we need, not what we want, is being moderate.
+Berbuka puasa disunatkan dengan memakan ...	It is sunat to break the fast by eating ...
+Berbuka puasa disunatkan dengan memakan kuih.	It is sunat to break the fast by eating kuih.
+Berbuka puasa disunatkan dengan memakan kurma.	It is sunat to break the fast by eating dates.
+Berbuka puasa disunatkan dengan memakan nasi.	It is sunat to break the fast by eating rice.
+Berbuka puasa disunatkan dengan memakan roti.	It is sunat to break the fast by eating bread.
+Bercakap membatalkan wuduk.	Talking breaks wuduk.
+Berdasarkan jadual, berapa lamakah masa untuk Bahasa Melayu?	Based on the timetable, how long is Bahasa Melayu?
+Berdasarkan jadual, berapa lamakah masa untuk English?	Based on the timetable, how long is English?
+Berdasarkan jadual, berapa lamakah masa untuk Matematik?	Based on the timetable, how long is Mathematics?
+Berdasarkan jadual, berapa lamakah masa untuk Pendidikan Jasmani?	Based on the timetable, how long is Physical Education?
+Berdasarkan jadual, berapa lamakah masa untuk Rehat?	Based on the timetable, how long is Recess?
+Berdasarkan jadual, berapa lamakah masa untuk Sains?	Based on the timetable, how long is Science?
+Berdasarkan jadual, berapa lamakah masa untuk Sejarah?	Based on the timetable, how long is History?
+Beriman kepada hari akhirat ialah Rukun Iman yang ke-...	Believing in the Day of Judgement is Pillar of Faith number ...
+Beruang bernafas menggunakan ...	A bear breathes with ...
+Besi berkarat apabila terdedah kepada air dan udara.	Iron rusts when it is exposed to water and air.
+Besi dalam tempat kering dan tertutup lambat berkarat.	Iron in a dry, closed place rusts slowly.
+Biji benih memerlukan air untuk bercambah.	Seeds need water to germinate.
+Bijih timah ialah hasil perlombongan utama Perak dan Selangor pada zaman British.	Tin ore was the main mining product of Perak and Selangor in British times.
+Bilakah Hari Kebangsaan disambut?	When is National Day celebrated?
+Bilakah Hari Malaysia disambut?	When is Malaysia Day celebrated?
+Bilakah Malaysia dibentuk?	When was Malaysia formed?
+Bilakah Persekutuan Tanah Melayu mencapai kemerdekaan?	When did the Federation of Malaya gain independence?
+Bilakah Rukun Negara diisytiharkan?	When was the Rukun Negara declared?
+Bilakah aktiviti itu tamat?	When did the activity end?
+Bilakah beg itu dibawa ke sekolah?	When was the bag taken to school?
+Bilakah bendera Malaysia dinamakan Jalur Gemilang?	When was the Malaysian flag named the Jalur Gemilang?
+Bilakah gotong-royong diadakan?	When was the gotong-royong held?
+Bilakah matahari tidak kelihatan?	When can the Sun not be seen?
+Bilakah mereka berbuka puasa?	When did they break their fast?
+Bilakah {n1} pergi ke Muzium Negara?	When did {n1} go to the National Museum?
+Bilakah {n1} pergi ke Taman Tasik Perdana?	When did {n1} go to the Perdana Lake Gardens?
+Bilakah {n1} pergi ke Zoo Negara?	When did {n1} go to the National Zoo?
+Bilakah {n1} pergi ke kebun datuk?	When did {n1} go to Grandfather's farm?
+Bilakah {n1} pergi ke masjid?	When did {n1} go to the mosque?
+Bilakah {n1} pergi ke padang?	When did {n1} go to the field?
+Bilakah {n1} pergi ke pantai Teluk Cempedak?	When did {n1} go to Teluk Cempedak beach?
+Bilakah {n1} pergi ke pantai?	When did {n1} go to the beach?
+Bilang kek cawan dalam gambar.	Count the cupcakes in the picture.
+Bilang pensel dalam gambar.	Count the pencils in the picture.
+Bilangan Rukun Iman ialah ...	The number of Pillars of Faith (Rukun Iman) is ...
+Bilangan Rukun Iman ialah {d1}.	The number of Pillars of Faith (Rukun Iman) is {d1}.
+Bilangan Rukun Islam ialah ...	The number of Pillars of Islam (Rukun Islam) is ...
+Bilangan Rukun Islam ialah {d1}.	The number of Pillars of Islam (Rukun Islam) is {d1}.
+Bilangan Wilayah Persekutuan di Malaysia ialah ...	The number of Federal Territories in Malaysia is ...
+Bilangan asnaf zakat ialah ...	The number of groups (asnaf) who receive zakat is ...
+Bilangan asnaf zakat ialah {d1}.	The number of groups (asnaf) who receive zakat is {d1}.
+Bilangan bucu bintang pada Jalur Gemilang ialah ...	The number of points on the star of the Jalur Gemilang is ...
+Bilangan bucu bintang pada Jalur Gemilang ialah {d1}.	The number of points on the star of the Jalur Gemilang is {d1}.
+Bilangan jalur merah dan putih pada Jalur Gemilang ialah ...	The number of red and white stripes on the Jalur Gemilang is ...
+Bilangan jalur merah dan putih pada Jalur Gemilang ialah {d1}.	The number of red and white stripes on the Jalur Gemilang is {d1}.
+Bilangan juz dalam Al-Quran ialah ...	The number of juz in the Quran is ...
+Bilangan juz dalam Al-Quran ialah {d1}.	The number of juz in the Quran is {d1}.
+Bilangan nabi dan rasul yang wajib diketahui ialah ...	The number of prophets and messengers we must know is ...
+Bilangan negeri di Malaysia ialah ...	The number of states in Malaysia is ...
+Bilangan pernafasan bertambah selepas bersenam.	We breathe faster after exercising.
+Bilangan solat fardu dalam sehari ialah ...	The number of fardu prayers in a day is ...
+Bilangan solat fardu dalam sehari ialah {d1}.	The number of fardu prayers in a day is {d1}.
+Bilangan surah dalam Al-Quran ialah ...	The number of surahs in the Quran is ...
+Bilangan surah dalam Al-Quran ialah {d1}.	The number of surahs in the Quran is {d1}.
+Bina rantai makanan dengan menyusun hidupan ini, bermula dengan pengeluar.	Build a food chain by putting these living things in order, starting with the producer.
+Bintang hanya wujud pada waktu malam.	Stars only exist at night.
+Bintang pada Jalur Gemilang mempunyai berapa bucu?	How many points does the star on the Jalur Gemilang have?
+Biojisim ialah sumber tenaga yang boleh diperbaharui.	Biomass is a renewable energy source.
+Blok di bawah menunjukkan {d1} puluh dan {d2} sa.	The blocks below show {d1} tens and {d2} ones.
+Bola kamu tertendang ke dalam halaman rumah jiran.	Your ball was kicked into your neighbour's yard.
+Bola pingpong tenggelam di dalam air.	A ping-pong ball sinks in water.
+Bola pingpong terapung di dalam air.	A ping-pong ball floats in water.
+Botol air mineral biasanya dibuat daripada ...	Mineral water bottles are usually made of ...
+Botol air mineral biasanya dibuat daripada kaca.	Mineral water bottles are usually made of glass.
+Botol air mineral biasanya dibuat daripada kain.	Mineral water bottles are usually made of cloth.
+Botol air mineral biasanya dibuat daripada kayu.	Mineral water bottles are usually made of wood.
+Botol air mineral biasanya dibuat daripada tanah liat.	Mineral water bottles are usually made of clay.
+Botol plastik kosong tenggelam di dalam air.	An empty plastic bottle sinks in water.
+Botol plastik kosong terapung di dalam air.	An empty plastic bottle floats in water.
+Buah manakah paling banyak dipilih?	Which fruit was chosen the most?
+Buah manakah paling digemari?	Which fruit is liked the most?
+Buah manakah paling sedikit dipilih?	Which fruit was chosen the least?
+Buah yang digelar Raja Buah ialah ...	The fruit called the King of Fruits is ...
+Buah yang digelar Raja Buah ialah manggis.	The fruit called the King of Fruits is the mangosteen.
+Buah yang digelar Raja Buah ialah nanas.	The fruit called the King of Fruits is the pineapple.
+Buaya membiak dengan cara bertelur.	Crocodiles reproduce by laying eggs.
+Bukit Bendera terletak di ...	Penang Hill (Bukit Bendera) is in ...
+Bukit Bendera terletak di Johor.	Penang Hill (Bukit Bendera) is in Johor.
+Bukit Bendera terletak di Perak.	Penang Hill (Bukit Bendera) is in Perak.
+Bukit Bendera terletak di Pulau Pinang.	Penang Hill (Bukit Bendera) is in Penang.
+Bukit Fraser terletak di ...	Fraser's Hill is in ...
+Bukit Fraser terletak di Johor.	Fraser's Hill is in Johor.
+Bukit Fraser terletak di Kelantan.	Fraser's Hill is in Kelantan.
+Bukit Tengkorak terletak di Sabah.	Bukit Tengkorak is in Sabah.
+Buku biasanya dibuat daripada getah.	Books are usually made of rubber.
+Buku biasanya dibuat daripada kayu.	Books are usually made of wood.
+Buku biasanya dibuat daripada kertas.	Books are usually made of paper.
+Buku ialah objek ...	A book is a ... object.
+Buku itu diletakkan ___ atas meja.	The book is placed ___ the table.
+Buku rujukan ialah contoh ...	A reference book is an example of ...
+Buku rujukan ialah contoh sumber primer.	A reference book is an example of a primary source.
+Buku teks ialah contoh ...	A textbook is an example of ...
+Buku teks ialah contoh sumber primer.	A textbook is an example of a primary source.
+Buku teks sekolah perlu ...	School textbooks should be ...
+Bulan Islam selepas Jamadilakhir ialah ...	The Islamic month after Jamadilakhir is ...
+Bulan Islam selepas Jamadilawal ialah ...	The Islamic month after Jamadilawal is ...
+Bulan Islam selepas Muharam ialah ...	The Islamic month after Muharam is ...
+Bulan Islam selepas Rabiulakhir ialah ...	The Islamic month after Rabiulakhir is ...
+Bulan Islam selepas Rabiulawal ialah ...	The Islamic month after Rabiulawal is ...
+Bulan Islam selepas Ramadan ialah ...	The Islamic month after Ramadan is ...
+Bulan Islam selepas Rejab ialah ...	The Islamic month after Rejab is ...
+Bulan Islam selepas Safar ialah ...	The Islamic month after Safar is ...
+Bulan Islam selepas Syaaban ialah ...	The Islamic month after Syaaban is ...
+Bulan Islam selepas Zulkaedah ialah ...	The Islamic month after Zulkaedah is ...
+Bulan Islam yang ke-{d1} ialah ...	Islamic month number {d1} is ...
+Bulan apakah dalam kotak kosong?	Which month goes in the empty box?
+Bulan beredar mengelilingi Bumi.	The Moon moves around the Earth.
+Bulan boleh dilihat pada waktu malam.	The Moon can be seen at night.
+Bulan ialah satelit semula jadi Bumi.	The Moon is the Earth's natural satellite.
+Bulan kelihatan bercahaya kerana memantulkan cahaya ...	The Moon looks bright because it reflects light from ...
+Bulan kelihatan bercahaya kerana memantulkan cahaya Bumi.	The Moon looks bright because it reflects light from the Earth.
+Bulan kelihatan bercahaya kerana memantulkan cahaya Matahari.	The Moon looks bright because it reflects light from the Sun.
+Bulan kelihatan bercahaya kerana memantulkan cahaya bintang.	The Moon looks bright because it reflects light from the stars.
+Bulan kelihatan bercahaya kerana memantulkan cahaya lampu.	The Moon looks bright because it reflects light from lamps.
+Bulan manakah selepas Mac?	Which month comes after March?
+Bulan memancarkan cahayanya sendiri.	The Moon gives out its own light.
+Bulan memantulkan cahaya Matahari.	The Moon reflects light from the Sun.
+Bulan mengeluarkan cahayanya sendiri.	The Moon makes its own light.
+Bulan sabit pada Jalur Gemilang melambangkan ...	The crescent moon on the Jalur Gemilang stands for ...
+Bulan sabit pada Jalur Gemilang melambangkan agama Islam sebagai agama Persekutuan.	The crescent moon on the Jalur Gemilang stands for Islam as the religion of the Federation.
+Bulan sabit pada Jalur Gemilang melambangkan keberanian.	The crescent moon on the Jalur Gemilang stands for courage.
+Bulan sabit pada Jalur Gemilang melambangkan perpaduan rakyat.	The crescent moon on the Jalur Gemilang stands for the unity of the people.
+Bulan sebelum Jun ialah ...	The month before June is ...
+Bulan sebelum Ogos ialah ...	The month before August is ...
+Bulan sebelum September ialah ...	The month before September is ...
+Bulan selepas Februari ialah ...	The month after February is ...
+Bulan selepas Januari ialah ...	The month after January is ...
+Bulan selepas Jun ialah ...	The month after June is ...
+Bulan selepas Oktober ialah ...	The month after October is ...
+Bumi berbentuk sfera.	The Earth is shaped like a sphere.
+Bumi beredar mengelilingi Matahari.	The Earth moves around the Sun.
+Bumi berputar pada paksinya.	The Earth spins on its axis.
+Bumi ialah planet kedua dari Matahari.	The Earth is the second planet from the Sun.
+Bumi ialah planet keempat dari Matahari.	The Earth is the fourth planet from the Sun.
+Bumi ialah planet keenam dari Matahari.	The Earth is the sixth planet from the Sun.
+Bumi ialah planet kelapan dari Matahari.	The Earth is the eighth planet from the Sun.
+Bumi ialah planet kelima dari Matahari.	The Earth is the fifth planet from the Sun.
+Bumi ialah planet ketiga dari Matahari.	The Earth is the third planet from the Sun.
+Bumi ialah planet ketujuh dari Matahari.	The Earth is the seventh planet from the Sun.
+Bumi ialah planet pertama dari Matahari.	The Earth is the first planet from the Sun.
+Bumi lebih besar daripada Matahari.	The Earth is bigger than the Sun.
+Bumi mengambil masa ___ untuk lengkap satu peredaran mengelilingi Matahari.	The Earth takes ___ to go once around the Sun.
+Bumi mengambil masa ___ untuk lengkap satu putaran.	The Earth takes ___ to spin around once.
+Bundarkan {d1} kepada puluh yang terdekat.	Round {d1} to the nearest ten.
+Bundarkan {d1} kepada ratus yang terdekat.	Round {d1} to the nearest hundred.
+Bundarkan {d1} {d2} kepada puluh yang terdekat.	Round {d1} {d2} to the nearest ten.
+Bundarkan {d1} {d2} kepada ratus yang terdekat.	Round {d1} {d2} to the nearest hundred.
+Bundarkan {d1} {d2} kepada ribu yang terdekat.	Round {d1} {d2} to the nearest thousand.
+Bundarkan {d1} {d2} {d3} kepada ratus yang terdekat.	Round {d1} {d2} {d3} to the nearest hundred.
+Bunga kebangsaan Malaysia ialah ...	The national flower of Malaysia is ...
+Bunga kebangsaan Malaysia ialah bunga mawar.	The national flower of Malaysia is the rose.
+Bunga kebangsaan Malaysia ialah bunga melur.	The national flower of Malaysia is the jasmine.
+Bunga kebangsaan Malaysia ialah bunga orkid.	The national flower of Malaysia is the orchid.
+Bunga tayar membantu menambah geseran supaya kereta tidak tergelincir.	Tyre treads add friction so that the car does not skid.
+Bunyi boleh bergerak melalui air.	Sound can travel through water.
+Bunyi boleh bergerak melalui udara.	Sound can travel through air.
+Bunyi dihasilkan oleh getaran.	Sound is made by vibrations.
+Bunyi tidak boleh bergerak melalui benda pepejal.	Sound cannot travel through solids.
+Bunyi yang terlalu kuat boleh merosakkan telinga.	Very loud sounds can damage our ears.
+Buruj Belantik digunakan untuk menunjukkan ...	The Orion constellation (Buruj Belantik) is used to show ...
+Buruj Biduk digunakan untuk menunjukkan ...	The Big Dipper (Buruj Biduk) is used to show ...
+Buruj Pari digunakan untuk menunjukkan ...	The Southern Cross (Buruj Pari) is used to show ...
