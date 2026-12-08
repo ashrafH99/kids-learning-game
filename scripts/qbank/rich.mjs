@@ -10,6 +10,7 @@ import { EVENTS, STATES, PM as PM_LIST, TOKOH } from "./sj.mjs";
 import { CHAINS, SENSE, STATE, PLANT_PARTS } from "./sn.mjs";
 import { KITAB, SIFAT_RASUL, ASMA } from "./pi.mjs";
 import { far } from "./pm.mjs";
+import { examGens } from "./exam.mjs";
 
 // ---------------------------------------------------------------- shared data
 // [emoji, Malay, English]
@@ -873,4 +874,5 @@ function pmBuild(year, B, r) {
 
 export function build(subject, year, B, r) {
   ({ mt: maths, bm: bmBuild, en: enBuild, sn: snBuild, sj: sjBuild, pi: piBuild, pm: pmBuild })[subject]?.(year, B, r);
+  run(B, examGens(subject, year, B, r).map((f) => [1, f]), 80); // school-test style: picture stories, boxes, counting
 }
