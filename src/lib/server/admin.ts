@@ -1,10 +1,10 @@
 import "server-only";
+import { HttpError, hashSecret } from "./auth";
 import { demoIds } from "./demo";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import type { DB } from "../types";
 import { read } from "./db";
-import { HttpError } from "./auth";
 import { durationSec } from "./parent";
 import { childAccess, childQuestions } from "./family";
 import { getSettings } from "./economy";
@@ -136,7 +136,9 @@ function familyList(db: DB) {
           };
         })
         .sort((a, b) => b.playSec - a.playSec);
-      return { id: p.id, name: p.name, tier: p.tier || "normal", registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
+      const logins = db.parents.filter((x) => x.id === p.id || x.ownerId === p.id)
+        .map((x) => ({ id: x.id, name: x.name, email: x.email, isOwner: !x.ownerId, mustChange: !!x.mustChangePassword, passwordChangedAt: x.passwordChangedAt || null }));
+      return { id: p.id, name: p.name, email: p.email, logins, tier: p.tier || "normal", registeredAt: p.createdAt, children, totalPlaySec: children.reduce((a, c) => a + c.playSec, 0) };
     })
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
 }
@@ -144,4 +146,23 @@ function familyList(db: DB) {
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|curl|wget|python-requests|node-fetch|axios/i;
 export function looksLikeBot(ua: string) {
   return !ua || BOT.test(ua);
+}
+
+/**
+ * Super Admin: give a parent login a new temporary password (passwords are stored only as hashes,
+ * so nobody, not even the owner, can see the old one). The temporary password is returned once;
+ * the parent's earlier logins end and they must choose their own password at the next login.
+ */
+const TEMP_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"; // no 0/o, 1/l/i
+export function adminResetParentPassword(db: DB, parentId: string) {
+  const p = db.parents.find((x) => x.id === parentId);
+  if (!p || p.demo) throw new HttpError(404, "Parent not found");
+  const pick = (n: number) => Array.from(crypto.randomBytes(n), (b) => TEMP_CHARS[b % TEMP_CHARS.length]).join("");
+  const temp = `${pick(4)}-${pick(4)}-${pick(4)}`;
+  p.passwordHash = hashSecret(temp);
+  p.mustChangePassword = true;
+  p.failedLogins = 0; p.lockedUntil = null;
+  p.passwordChangedAt = new Date().toISOString(); // ends their earlier logins
+  db.resetTokens = (db.resetTokens || []).filter((t) => t.parentId !== p.id); // old email links stop working
+  return { email: p.email, name: p.name, tempPassword: temp };
 }

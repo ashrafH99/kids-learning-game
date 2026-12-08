@@ -5,7 +5,8 @@ import { TIERS, call, tierName } from "./adminApi";
 
 type Access = { tier: string; perSubject: number; from: { tier: string }; subjects: number; entitled: number; available: number };
 type Child = { id: string; name: string; year: number; active: boolean; playSec: number; lastPlayed: string | null; override: { tier?: string | null } | null; access: Access };
-type Family = { id: string; name: string; tier: string; registeredAt: string; children: Child[]; totalPlaySec: number };
+type Login = { id: string; name: string; email: string; isOwner: boolean; mustChange: boolean; passwordChangedAt: string | null };
+type Family = { id: string; name: string; email: string; logins: Login[]; tier: string; registeredAt: string; children: Child[]; totalPlaySec: number };
 type Stats = { websiteVisitors: number; parentsRegistered: number; childrenRegistered: number; childrenPlayed: number; families: Family[] };
 
 function playTime(sec: number) {
@@ -202,6 +203,7 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
                   {f.children.length} {f.children.length === 1 ? "child" : "children"} · {playTime(f.totalPlaySec)} played · joined {new Date(f.registeredAt).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" })}
                 </div>
               </div>
+              <ParentLogins logins={f.logins} onChanged={onChanged} />
               <FamilyAccess family={f} onChanged={onChanged} />
               {f.children.length === 0 ? (
                 <p className="mt-2 text-sm text-gray-400">No children registered yet</p>
@@ -292,5 +294,48 @@ function EmailStatus() {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Parent logins of a family with "Reset password". Passwords are stored only as hashes, so they can never
+ * be shown; resetting makes a temporary password (shown once) that the parent must change at the next login.
+ */
+function ParentLogins({ logins, onChanged }: { logins: Login[]; onChanged: () => void }) {
+  const [temp, setTemp] = useState<{ id: string; email: string; tempPassword: string } | null>(null);
+  const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  async function reset(l: Login) {
+    if (!confirm(`Reset the password of ${l.name} (${l.email})?\n\nTheir current password stops working at once and they are logged out on every device. You will get a temporary password to give them.`)) return;
+    setErr(""); setCopied(false);
+    try { const r = await call(`/admin/parents/${l.id}/reset-password`, { method: "POST", body: "{}" }); setTemp({ id: l.id, ...r }); onChanged(); }
+    catch (e: any) { setErr(e.message); }
+  }
+  return (
+    <div className="mt-3 rounded-xl border border-gray-200 px-4 py-3 text-sm" data-testid="parent-logins">
+      <div className="font-semibold text-black">Parent logins</div>
+      <ul className="mt-1 space-y-1">
+        {logins.map((l) => (
+          <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-semibold">{l.name}</span>
+            <span className="text-gray-500">{l.email}</span>
+            {!l.isOwner && <span className="rounded bg-gray-100 px-1.5 text-xs text-gray-600">additional parent</span>}
+            {l.mustChange && <span className="rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">temporary password: must change at next login</span>}
+            <button data-testid="reset-parent-password" className="ml-auto rounded-full border border-gray-300 px-3 py-1 text-xs font-semibold hover:border-black" onClick={() => reset(l)}>Reset password</button>
+            {temp?.id === l.id && (
+              <div className="w-full rounded-lg bg-green-50 p-3" data-testid="temp-password-box">
+                <div className="text-green-800">New temporary password for <b>{temp.email}</b> (shown only now):</div>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <code data-testid="temp-password" className="rounded bg-white px-2 py-1 text-base font-bold tracking-wider">{temp.tempPassword}</code>
+                  <button className="rounded-full border border-gray-300 px-3 py-1 text-xs font-semibold hover:border-black" onClick={async () => { await navigator.clipboard?.writeText(temp.tempPassword); setCopied(true); }}>{copied ? "Copied" : "Copy"}</button>
+                </div>
+                <div className="mt-1 text-xs text-gray-500">Give it to the parent privately (e.g. WhatsApp or a phone call). At their next login they must choose their own password.</div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {err && <p className="mt-2 text-red-600">{err}</p>}
+    </div>
   );
 }

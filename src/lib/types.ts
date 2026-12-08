@@ -87,6 +87,8 @@ export interface Parent {
   ownerId?: string | null;
   /** Question Bank tier assigned by the Super Admin (main parent only; missing = "normal"). Children inherit it. */
   tier?: Tier;
+  /** Set when the Super Admin gave a temporary password: the parent must choose a new one before using the dashboard. */
+  mustChangePassword?: boolean;
   /** When the password was last reset: logins made before this time are ended. */
   passwordChangedAt?: string;
   /** The built-in demo family (opened from the Super Admin's private demo link; it has no usable password). */

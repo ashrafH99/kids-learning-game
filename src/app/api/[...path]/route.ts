@@ -14,7 +14,7 @@ import * as AI from "@/lib/server/ai";
 import * as DEMO from "@/lib/server/demo";
 import * as RESET from "@/lib/server/reset";
 import { emailConfigured, emailSetupCheck, sendEmail, siteUrl } from "@/lib/server/email";
-import { adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
+import { adminResetParentPassword, adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
 // AI question generation can take up to a few minutes.
@@ -56,12 +56,12 @@ const routes: Record<string, Handler> = {
         return { ok: false as const };
       }
       p.failedLogins = 0; p.lockedUntil = null;
-      return { ok: true as const, id: p.id, familyId: p.ownerId || p.id };
+      return { ok: true as const, id: p.id, familyId: p.ownerId || p.id, mustChange: !!p.mustChangePassword };
     });
     if (!res.ok) throw new HttpError(401, "Incorrect email or password");
     await setSession("parent", res.id);
     await rememberFamily(res.familyId);
-    return { ok: true };
+    return { ok: true, mustChange: res.mustChange };
   },
   "GET /auth/family": async () => {
     // Child profiles are only listed on devices where a parent of that family has logged in.
@@ -174,6 +174,7 @@ const routes: Record<string, Handler> = {
     await setAdminSession();
     return { ok: true };
   },
+  "POST /admin/parents/:id/reset-password": async ({ params }) => { await requireAdmin(); return tx((db) => adminResetParentPassword(db, params.id)); },
   "GET /admin/email": async () => { await requireAdmin(); return { ready: emailConfigured(), ...emailSetupCheck() }; },
   "GET /admin/demo": async () => { await requireAdmin(); return read((db) => DEMO.demoStatus(db)); },
   "POST /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.newDemoLink(db)); },
@@ -298,13 +299,16 @@ const routes: Record<string, Handler> = {
     return { ok: true };
   },
   "POST /parent/password": async ({ body }) => {
-    const p = await requireParent();
+    const p = await requireParent({ allowMustChange: true });
     const next = String(body.newPassword || "");
     if (next.length < 8) throw new HttpError(400, "Password must be at least 8 characters");
+    if (body.confirm !== undefined && String(body.confirm) !== next) throw new HttpError(400, "The two passwords do not match");
     tx((db) => {
       const me = db.parents.find((x) => x.id === p.loginId)!;
       if (!verifySecret(String(body.currentPassword || ""), me.passwordHash)) throw new HttpError(400, "Current password is incorrect");
+      if (verifySecret(next, me.passwordHash)) throw new HttpError(400, "Please choose a password different from the current one");
       me.passwordHash = hashSecret(next);
+      me.mustChangePassword = false;
       me.passwordChangedAt = new Date().toISOString(); // ends logins on other devices
     });
     await setSession("parent", p.loginId!); // this device stays logged in

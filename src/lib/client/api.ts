@@ -16,6 +16,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
       if (p.startsWith("/play")) window.location.href = "/student/login";
       else if (p.startsWith("/parent")) window.location.href = "/parent/login";
     }
+    if (data.code === "must_change_password" && typeof window !== "undefined" && window.location.pathname !== "/parent/change-password") window.location.href = "/parent/change-password";
     throw new ApiError(res.status, data.error || "Error", data.code);
   }
   return data as T;

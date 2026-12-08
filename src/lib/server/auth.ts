@@ -84,11 +84,13 @@ export class HttpError extends Error {
  * Returns the family's main parent record (so every query is scoped to the family),
  * with the logged-in parent's own name/email and `loginId`.
  */
-export async function requireParent(): Promise<Parent> {
+export async function requireParent(opts: { allowMustChange?: boolean } = {}): Promise<Parent> {
   const a = await getAuth();
   if (!a || a.role !== "parent") throw new HttpError(401, "Parent login required");
   return read((db) => {
     const me = db.parents.find((p) => p.id === a.id)!;
+    // After the Super Admin gave a temporary password, only "choose a new password" is allowed.
+    if (me.mustChangePassword && !opts.allowMustChange) throw new HttpError(403, "Please choose a new password first.", "must_change_password");
     const owner = me.ownerId ? db.parents.find((p) => p.id === me.ownerId) : me;
     if (!owner) throw new HttpError(401, "Parent login required");
     return { ...owner, name: me.name, email: me.email, loginId: me.id, isOwner: !me.ownerId };

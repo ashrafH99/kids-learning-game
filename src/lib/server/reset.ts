@@ -63,6 +63,7 @@ export function finishReset(db: DB, token: unknown, password: unknown, confirm: 
   if (!t || !p) throw new HttpError(400, EXPIRED, "reset_invalid");
   p.passwordHash = hashSecret(next);
   p.failedLogins = 0; p.lockedUntil = null;
+  p.mustChangePassword = false; // the parent chose this password themselves
   p.passwordChangedAt = new Date().toISOString(); // ends earlier logins
   t.usedAt = new Date().toISOString();
   db.resetTokens = (db.resetTokens || []).filter((x) => x.parentId !== p.id);

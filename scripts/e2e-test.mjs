@@ -650,6 +650,34 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   ok(r.data.parentsRegistered === before.parentsRegistered + 1 && r.data.childrenRegistered === before.childrenRegistered + 1, "registrations update the numbers immediately");
   ok(r.data.childrenPlayed === before.childrenPlayed + 1, "a child playing for the first time increases 'Children Played'");
 
+  // ---------- Super Admin resets a parent's password ----------
+  {
+    const bOld = client(), bNew = client(), nosy = client();
+    await bOld("/auth/parent", { body: { email: "familyb@example.com", password: "familyb-pass1" } });
+    ok((await bOld("/parent/overview")).status === 200, "parent B is logged in on a device");
+    const famRow = (await owner("/admin/stats")).data.families.find((f) => f.logins?.some((l) => l.email === "familyb@example.com"));
+    const login = famRow?.logins.find((l) => l.email === "familyb@example.com");
+    ok(!!login && !JSON.stringify(famRow).includes("scrypt"), "the owner sees each family's parent logins (emails), never a password or hash");
+    ok((await bOld(`/admin/parents/${login.id}/reset-password`, { body: {} })).status === 401 && (await nosy(`/admin/parents/${login.id}/reset-password`, { body: {} })).status === 401, "parents and strangers cannot reset passwords");
+    r = await owner(`/admin/parents/${login.id}/reset-password`, { body: {} });
+    const temp = r.data.tempPassword;
+    ok(r.status === 200 && /^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/.test(temp || ""), "the owner resets the password and gets a temporary password (shown once)");
+    ok(!JSON.stringify(db().parents).includes(temp), "the temporary password is stored only as a hash");
+    ok((await bOld("/parent/overview")).status === 401, "the parent's earlier logins end at once");
+    ok((await bNew("/auth/parent", { body: { email: "familyb@example.com", password: "familyb-pass1" } })).status === 401, "the old password stops working");
+    r = await bNew("/auth/parent", { body: { email: "familyb@example.com", password: temp } });
+    ok(r.status === 200 && r.data.mustChange === true, "the parent logs in with the temporary password and is told to choose a new one");
+    r = await bNew("/parent/overview");
+    ok(r.status === 403 && r.data.code === "must_change_password", "the dashboard stays closed until a new password is chosen (checked on the server)");
+    ok((await bNew("/parent/password", { body: { currentPassword: temp, newPassword: temp, confirm: temp } })).status === 400, "the new password must differ from the temporary one");
+    ok((await bNew("/parent/password", { body: { currentPassword: temp, newPassword: "familyb-pass1", confirm: "familyb-pass2" } })).status === 400, "the two new passwords must match");
+    r = await bNew("/parent/password", { body: { currentPassword: temp, newPassword: "familyb-pass1", confirm: "familyb-pass1" } });
+    ok(r.status === 200 && (await bNew("/parent/overview")).status === 200, "after choosing a new password the dashboard opens (still logged in)");
+    ok(!(await owner("/admin/stats")).data.families.find((f) => f.id === famRow.id).logins.find((l) => l.id === login.id).mustChange, "the owner sees the temporary password has been replaced");
+    const demoParent = db().parents.find((p) => p.demo);
+    if (demoParent) ok((await owner(`/admin/parents/${demoParent.id}/reset-password`, { body: {} })).status === 404, "the demo family's password cannot be reset");
+  }
+
   // ---------- private demo link ----------
   const stranger = client(), demoKid = client(), demoDad = client(), oldLink = client();
   r = await stranger("/admin/demo", { method: "POST", body: {} });

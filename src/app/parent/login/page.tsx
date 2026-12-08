@@ -17,7 +17,7 @@ export default function ParentLogin() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr("");
-    try { await api("/auth/parent", { body: { email, password } }); router.replace("/parent"); }
+    try { const r = await api("/auth/parent", { body: { email, password } }); router.replace(r.mustChange ? "/parent/change-password" : "/parent"); }
     catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
   return (
