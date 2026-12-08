@@ -12,6 +12,8 @@ import { getSettings } from "@/lib/server/economy";
 import * as IMG from "@/lib/server/images";
 import * as AI from "@/lib/server/ai";
 import * as DEMO from "@/lib/server/demo";
+import * as RESET from "@/lib/server/reset";
+import { emailConfigured, emailSetupCheck, sendEmail, siteUrl } from "@/lib/server/email";
 import { adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +102,25 @@ const routes: Record<string, Handler> = {
     await setSession("student", res.id);
     return { ok: true };
   },
+  // ---------- forgotten parent password ----------
+  "GET /auth/forgot/status": async () => ({ emailReady: emailConfigured() }),
+  "POST /auth/forgot": async ({ body, ip, url }) => {
+    if (!emailConfigured()) throw new HttpError(503, "Password reset by email is not set up on this website yet. Please contact the website owner.", "email_not_configured");
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "Please enter a valid email address");
+    const ipHash = crypto.createHash("sha256").update(ip + read((db) => db.secret) + "reset").digest("base64url").slice(0, 16);
+    const made = tx((db) => RESET.createReset(db, email, ipHash));
+    if (made) {
+      const link = `${siteUrl(url.origin)}/parent/reset?token=${made.token}`;
+      const m = RESET.resetEmail(link, made.name);
+      try { await sendEmail(made.email, m.subject, m.text, m.html); }
+      catch { throw new HttpError(502, "The email could not be sent right now. Please try again in a few minutes."); }
+    }
+    // Same answer whether or not the email has an account.
+    return { ok: true, minutes: RESET.RESET_MINUTES };
+  },
+  "POST /auth/reset/check": async ({ body }) => read((db) => RESET.checkReset(db, body.token)),
+  "POST /auth/reset": async ({ body }) => tx((db) => RESET.finishReset(db, body.token, body.password, body.confirm)),
   // Private demo link (made by the Super Admin): opens the demo family without a password.
   "POST /auth/demo": async ({ body }) => {
     const as = body.as === "parent" ? "parent" : "student";
@@ -153,6 +174,7 @@ const routes: Record<string, Handler> = {
     await setAdminSession();
     return { ok: true };
   },
+  "GET /admin/email": async () => { await requireAdmin(); return { ready: emailConfigured(), ...emailSetupCheck() }; },
   "GET /admin/demo": async () => { await requireAdmin(); return read((db) => DEMO.demoStatus(db)); },
   "POST /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.newDemoLink(db)); },
   "DELETE /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.disableDemo(db)); },
@@ -283,7 +305,9 @@ const routes: Record<string, Handler> = {
       const me = db.parents.find((x) => x.id === p.loginId)!;
       if (!verifySecret(String(body.currentPassword || ""), me.passwordHash)) throw new HttpError(400, "Current password is incorrect");
       me.passwordHash = hashSecret(next);
+      me.passwordChangedAt = new Date().toISOString(); // ends logins on other devices
     });
+    await setSession("parent", p.loginId!); // this device stays logged in
     return { ok: true };
   },
   "GET /parent/settings": async () => { const p = await requireParent(); return tx((db) => getSettings(db, p.id)); },

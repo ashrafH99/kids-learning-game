@@ -696,6 +696,57 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   ok(r.status === 429, "owner login locks after 5 wrong passwords");
 }
 
+step("Forgotten parent password (reset link by email)");
+{
+  const OUTBOX = process.env.MOCK_OUTBOX;
+  const mails = () => (OUTBOX && fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
+  const tokenIn = (m) => (m.text.match(/\/parent\/reset\?token=([A-Za-z0-9_-]+)/) || [])[1];
+  const fr = client(), frOld = client(), asker = client();
+  r = await fr("/auth/signup", { body: { name: "Ibu Reset", email: "familyr@example.com", password: "old-password-1" } });
+  ok(r.status === 200, "a parent signs up (for the reset test)");
+  await frOld("/auth/parent", { body: { email: "familyr@example.com", password: "old-password-1" } });
+  ok((await frOld("/parent/overview")).status === 200, "the parent is logged in on another device");
+  r = await asker("/auth/forgot/status");
+  if (!OUTBOX) {
+    ok(r.data.emailReady === false, "without RESEND_API_KEY / EMAIL_FROM the site says email is not set up");
+    r = await asker("/auth/forgot", { body: { email: "familyr@example.com" } });
+    ok(r.status === 503 && r.data.code === "email_not_configured", "asking for a reset says plainly that email is not set up (never pretends an email was sent)");
+  } else {
+    ok(r.data.emailReady === true, "email is set up (stand-in email server)");
+    const n0 = mails().length;
+    r = await asker("/auth/forgot", { body: { email: "nobody-here@example.com" } });
+    ok(r.status === 200 && mails().length === n0, "unknown email: same answer, and no email is sent (no hint whether an account exists)");
+    r = await asker("/auth/forgot", { body: { email: "DEMO@eduquest.invalid" } });
+    ok(r.status === 200 && mails().length === n0, "the demo family cannot get a reset link");
+    r = await asker("/auth/forgot", { body: { email: "FamilyR@Example.com" } });
+    const m1 = mails()[n0];
+    ok(r.status === 200 && m1 && m1.to[0] === "familyr@example.com" && /Reset/.test(m1.subject), "a reset email is sent to the parent's address");
+    const t1 = m1 && tokenIn(m1);
+    ok(!!t1 && m1.text.includes(BASE + "/parent/reset?token=" + t1) && m1.html.includes(t1), "the email has a link to the reset page with a long one-time secret");
+    ok(!JSON.stringify(db().resetTokens || []).includes(t1), "only a hash of the secret is stored");
+    r = await asker("/auth/reset/check", { body: { token: t1 } });
+    ok(r.status === 200 && r.data.email === "familyr@example.com", "the link opens the reset page for that account");
+    r = await asker("/auth/reset", { body: { token: t1, password: "short", confirm: "short" } });
+    ok(r.status === 400, "a new password must be at least 8 characters");
+    r = await asker("/auth/reset", { body: { token: t1, password: "new-password-2", confirm: "new-password-3" } });
+    ok(r.status === 400, "the two new passwords must match");
+    r = await asker("/auth/reset", { body: { token: t1, password: "new-password-2", confirm: "new-password-2" } });
+    ok(r.status === 200, "the parent sets a new password");
+    ok((await frOld("/parent/overview")).status === 401, "logins made before the reset end (on every device)");
+    ok((await asker("/auth/parent", { body: { email: "familyr@example.com", password: "old-password-1" } })).status === 401, "the old password no longer works");
+    ok((await asker("/auth/parent", { body: { email: "familyr@example.com", password: "new-password-2" } })).status === 200 && (await asker("/parent/overview")).status === 200, "the new password works");
+    ok((await client()("/auth/reset", { body: { token: t1, password: "again-password-4", confirm: "again-password-4" } })).status === 400, "a reset link works only once");
+    ok((await client()("/auth/reset/check", { body: { token: "a".repeat(43) } })).status === 400, "a made-up link is refused");
+    await asker("/auth/forgot", { body: { email: "familyr@example.com" } });
+    await asker("/auth/forgot", { body: { email: "familyr@example.com" } });
+    const [m2, m3] = mails().slice(-2);
+    ok((await client()("/auth/reset/check", { body: { token: tokenIn(m2) } })).status === 400 && (await client()("/auth/reset/check", { body: { token: tokenIn(m3) } })).status === 200, "a newer reset link replaces the older one");
+    const n1 = mails().length;
+    r = await asker("/auth/forgot", { body: { email: "familyr@example.com" } });
+    ok(r.status === 200 && mails().length === n1, "at most 3 reset emails per address per hour (the inbox cannot be flooded)");
+  }
+}
+
 step("PIN brute-force lockout");
 const bad = client();
 for (let i = 0; i < 5; i++) await bad("/auth/student", { body: { username: "adam", pin: "0000" } });

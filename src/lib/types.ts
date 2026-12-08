@@ -87,6 +87,8 @@ export interface Parent {
   ownerId?: string | null;
   /** Question Bank tier assigned by the Super Admin (main parent only; missing = "normal"). Children inherit it. */
   tier?: Tier;
+  /** When the password was last reset: logins made before this time are ended. */
+  passwordChangedAt?: string;
   /** The built-in demo family (opened from the Super Admin's private demo link; it has no usable password). */
   demo?: boolean;
   /** Filled in by requireParent(): the account actually logged in, and whether it is the main parent. */
@@ -277,6 +279,9 @@ export interface DB {
   visitors: { id: string; at: string }[];
   /** Failed owner-login counter for lockout. */
   adminLogin: { fails: number; lockedUntil: string | null };
+  /** Parent password reset links (only hashes) and recent reset requests, for rate limiting (src/lib/server/reset.ts). */
+  resetTokens?: import("./server/reset").ResetToken[];
+  resetRequests?: import("./server/reset").ResetRequest[];
   /** Private demo link made by the Super Admin (src/lib/server/demo.ts): only a hash of its secret is stored. */
   demo?: { tokenHash: string; createdAt: string } | null;
   /** AI question drafts awaiting Super Admin review (src/lib/server/ai.ts). Never served to children. */

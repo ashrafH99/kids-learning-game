@@ -31,6 +31,7 @@ export default function ParentLogin() {
         <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
         <input className="input" type="password" placeholder={L("Kata laluan", "Password")} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
         {err && <p className="rounded-xl bg-rose-100 p-3 font-bold text-rose-700">{err}</p>}
+        <div className="text-right"><Link href="/parent/forgot" data-testid="forgot-link" className="text-sm font-bold text-violet-600">{L("Lupa kata laluan?", "Forgot password?")}</Link></div>
         {statusErr && <p className="rounded-xl bg-rose-100 p-3 text-sm font-bold text-rose-700">⚠️ {statusErr}</p>}
         <button className="btn-primary w-full" disabled={busy}>{L("Log Masuk", "Log In")}</button>
         <div className="flex items-center gap-3 text-xs font-bold text-slate-400"><div className="h-px flex-1 bg-slate-200" />{L("Belum ada akaun?", "No account yet?")}<div className="h-px flex-1 bg-slate-200" /></div>

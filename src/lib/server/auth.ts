@@ -33,7 +33,9 @@ export type Role = "parent" | "student";
 export interface Auth { role: Role; id: string }
 
 export async function setSession(role: Role, id: string) {
-  const exp = Math.floor(Date.now() / 1000) + MAX_AGE_SEC;
+  // Expiry in milliseconds (older cookies hold seconds; both are accepted), so a password reset can end
+  // every login made before it, even one made a moment earlier.
+  const exp = Date.now() + MAX_AGE_SEC * 1000;
   const payload = `${role}.${id}.${exp}`;
   const jar = await cookies();
   jar.set(COOKIE, `${payload}.${sign(payload)}`, {
@@ -58,11 +60,16 @@ export async function getAuth(): Promise<Auth | null> {
   const payload = `${role}.${id}.${expS}`;
   const expected = sign(payload);
   if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-  if (Number(expS) < Date.now() / 1000) return null;
+  const expN = Number(expS), expMs = expN > 1e12 ? expN : expN * 1000;
+  if (!Number.isFinite(expMs) || expMs < Date.now()) return null;
   if (role !== "parent" && role !== "student") return null;
   // Ensure the account still exists / is active.
+  // A parent login made before the last password reset no longer counts.
+  const issuedMs = expMs - MAX_AGE_SEC * 1000;
   const ok = read((db) =>
-    role === "parent" ? db.parents.some((p) => p.id === id) : db.students.some((s) => s.id === id && s.active),
+    role === "parent"
+      ? db.parents.some((p) => p.id === id && !(p.passwordChangedAt && new Date(p.passwordChangedAt).getTime() > issuedMs))
+      : db.students.some((s) => s.id === id && s.active),
   );
   return ok ? { role, id } : null;
 }

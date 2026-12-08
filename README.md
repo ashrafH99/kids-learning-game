@@ -93,6 +93,9 @@ There is no sign-up for it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characte
 | `EDUQUEST_DATA_DIR` | Local mode: where to store the database (default `./data`) |
 | `EDUQUEST_SECURE_COOKIES=1` | Local mode: mark cookies `Secure` when serving over HTTPS |
 | `ANTHROPIC_API_KEY` | Optional. Turns on **AI question drafts** in `/admin/drafts` (server-only, never sent to the browser). Get a key at console.anthropic.com → API Keys. Without it the page says AI is not connected; everything else works |
+| `RESEND_API_KEY` | Optional. Turns on **parent password reset by email** (Parent Login → Forgot password?). Get a key at resend.com → API Keys (server-only). Without it the Forgot password page says email is not set up |
+| `EMAIL_FROM` | Needed with `RESEND_API_KEY`: the sender, on a domain verified in Resend, e.g. `EduQuest <noreply@yourdomain.com>` |
+| `APP_URL` | Optional. The site address used in reset-email links (e.g. `https://eduquest.my`). On Vercel the production address is used automatically |
 | `EDUQUEST_AI_MODEL` | Optional. AI model for drafts (default `claude-opus-5-5`) |
 
 **Backups:** local mode: copy `data/eduquest-db.json` and `data/images/`. Postgres: use Supabase/Neon backups, or `pg_dump --table='eduquest_*'`.
@@ -171,6 +174,8 @@ BASE=http://localhost:3100 EDUQUEST_DATA_DIR=/tmp/eq-test npm run test:e2e
 To test Postgres mode instead, start the server with `DATABASE_URL=...` (an empty database) and run the test with the same `DATABASE_URL` (needs `psql` installed).
 
 To include the AI drafts flow without calling a real AI, run `node scripts/mock-anthropic.mjs` and start the server with `ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://localhost:4545`. Without a key the test checks that generation refuses honestly and says what to set.
+
+To include the password-reset email flow without sending real email, run `MOCK_OUTBOX=/tmp/outbox.jsonl node scripts/mock-email.mjs`, start the server with `RESEND_API_KEY=test EMAIL_FROM="EduQuest <noreply@test.local>" RESEND_BASE_URL=http://localhost:4546`, and run the test with the same `MOCK_OUTBOX`. Without it the test checks that the Forgot password page says plainly that email is not set up.
 
 The E2E script covers your 16-step family journey plus the parent and child account system and security checks: about 225 assertions (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` for both the server and the test to include the owner panel). These include parent sign-up, family privacy, child profiles (avatar, PIN confirmation, unique PINs, edit, PIN reset, removal), profile + PIN login on linked devices only, no answer keys sent to students, no year mixing, idempotent rewards under parallel requests, once-per-day question payouts, the daily cap, exam secrecy, purchase races, cross-student access attempts, parents-only APIs, Question Bank tiers (Super Admin only, enforced on the server), PIN lockout, CSV import, the picture library (upload, replace, remove, SVG refused, parents and children refused) and AI drafts (never published without approval). Use an empty data dir for each run.
 

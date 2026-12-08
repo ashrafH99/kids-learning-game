@@ -19,7 +19,7 @@ export default function ParentLayout({ children }: { children: React.ReactNode }
   const router = useRouter();
   const { L } = useLang();
   const [open, setOpen] = useState(false);
-  if (path === "/parent/login") return <>{children}</>;
+  if (path === "/parent/login" || path === "/parent/forgot" || path === "/parent/reset") return <>{children}</>;
   async function logout() { await api("/auth/logout", { method: "POST" }); router.replace("/parent/login"); }
   return (
     <div className="parent-bg min-h-screen text-slate-800">
