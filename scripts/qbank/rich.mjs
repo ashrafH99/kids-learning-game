@@ -517,6 +517,87 @@ const EN_WRONG = [ // [sentence words, wrong index, wrong word, why]
 ];
 const EN_FIX = [[1, "go", "\"She\" takes \"goes\"."], [1, "was", "\"They\" takes \"were\"."], [3, "cat", "Two cats — plural takes -s."], [1, "play", "\"Last Sunday\" is the past: \"played\"."], [1, "is", "\"Three apples\" is plural: \"are\"."], [3, "tall", "Comparing two people needs \"taller\"."], [1, "eat", "\"Yesterday\" is in the past: \"ate\"."], [2, "is", "\"The birds\" is plural: \"are\"."]];
 
+// Year 1–2 picture stories, written the way school English papers do them: a picture, five or six short sentences,
+// then questions whose answers are all in the text. Every option is a correct English phrase or sentence.
+// [title, picture, text, [[question, answer, [wrong ×3], why, kbat?], …]]
+const EN_PIC_STORY = [
+  ["Comot the Cat", "🐱", "This is Comot. Comot is a cat. She is hungry. She goes to the kitchen. Mother gives her some fish. Comot is very happy.", [
+    ["What is the cat's name?", "Comot", ["Kitty", "Coco", "Mother"], "The first sentence says: \"This is Comot.\""],
+    ["How does Comot feel at first?", "She is hungry.", ["She is sleepy.", "She is angry.", "She is cold."], "The text says: \"She is hungry.\""],
+    ["Who gives Comot some fish?", "Mother", ["Father", "Grandma", "A friend"], "\"Mother gives her some fish.\""],
+    ["How does Comot feel at the end?", "She is very happy.", ["She is very sad.", "She is very hungry.", "She is very scared."], "The last sentence says: \"Comot is very happy.\""],
+  ]],
+  ["Kiki the Frog", "🐸", "Kiki is a green frog. She lives near a pond. Every morning, she jumps on a big leaf. She catches flies with her long tongue. Kiki sings at night.", [
+    ["What colour is Kiki?", "Green", ["Brown", "Yellow", "Red"], "\"Kiki is a green frog.\""],
+    ["Where does Kiki live?", "Near a pond", ["In a tree", "In a house", "Under a car"], "\"She lives near a pond.\""],
+    ["How does Kiki catch flies?", "With her long tongue", ["With her hands", "With a net", "With her feet"], "\"She catches flies with her long tongue.\""],
+    ["When does Kiki sing?", "At night", ["In the morning", "At noon", "After school"], "The last sentence says: \"Kiki sings at night.\""],
+  ]],
+  ["Lina's Kite", "🪁", "Lina has a red kite. On Sunday, she goes to the field with her father. It is very windy. The kite flies high in the sky. Lina laughs and claps her hands.", [
+    ["What colour is Lina's kite?", "Red", ["Blue", "Yellow", "Green"], "\"Lina has a red kite.\""],
+    ["Who goes to the field with Lina?", "Her father", ["Her mother", "Her brother", "Her teacher"], "\"She goes to the field with her father.\""],
+    ["What is the weather like?", "It is very windy.", ["It is raining.", "It is very hot.", "It is dark."], "\"It is very windy.\" The wind helps the kite fly."],
+    ["How does Lina feel?", "She is happy.", ["She is sad.", "She is angry.", "She is scared."], "Lina laughs and claps her hands, so she is happy.", true],
+  ]],
+  ["Mimi the Rabbit", "🐰", "Mimi is a white rabbit. She has long ears and a short tail. She lives in a garden. Mimi likes to eat carrots. She hops very fast.", [
+    ["What colour is Mimi?", "White", ["Black", "Brown", "Grey"], "\"Mimi is a white rabbit.\""],
+    ["What are Mimi's ears like?", "They are long.", ["They are short.", "They are small.", "They are round."], "\"She has long ears and a short tail.\""],
+    ["Where does Mimi live?", "In a garden", ["In a pond", "In a cave", "In a nest"], "\"She lives in a garden.\""],
+    ["What does Mimi like to eat?", "Carrots", ["Fish", "Bones", "Bread"], "\"Mimi likes to eat carrots.\""],
+  ]],
+  ["A Rainy Day", "☔", "It is raining today. Adam and his sister walk to school. Adam wears his raincoat. His sister holds a yellow umbrella. They do not get wet.", [
+    ["What is the weather like today?", "It is raining.", ["It is sunny.", "It is very hot.", "It is windy."], "The first sentence says: \"It is raining today.\""],
+    ["Who walks to school with Adam?", "His sister", ["His father", "His friend", "His teacher"], "\"Adam and his sister walk to school.\""],
+    ["What colour is the umbrella?", "Yellow", ["Red", "Blue", "Black"], "\"His sister holds a yellow umbrella.\""],
+    ["Why do they not get wet?", "They use a raincoat and an umbrella.", ["They stay at home.", "The rain stops.", "They run very fast."], "Adam wears a raincoat and his sister holds an umbrella, so they stay dry.", true],
+  ]],
+  ["Sara's Birthday", "🎂", "Today is Sara's birthday. She is seven years old. Her mother bakes a chocolate cake. Her friends come to her house. They sing \"Happy Birthday\" to Sara.", [
+    ["How old is Sara?", "Seven years old", ["Six years old", "Eight years old", "Five years old"], "\"She is seven years old.\""],
+    ["What cake does Sara's mother bake?", "A chocolate cake", ["A banana cake", "A cheese cake", "A pandan cake"], "\"Her mother bakes a chocolate cake.\""],
+    ["Who comes to Sara's house?", "Her friends", ["Her teacher", "The doctor", "The postman"], "\"Her friends come to her house.\""],
+    ["What song do her friends sing?", "\"Happy Birthday\"", ["\"Negaraku\"", "\"Rasa Sayang\"", "\"Old MacDonald\""], "\"They sing 'Happy Birthday' to Sara.\""],
+  ]],
+  ["Mother Duck", "🦆", "Mother Duck has five ducklings. They walk to the pond in a line. The ducklings swim behind their mother. One duckling is small and slow. Mother Duck waits for him.", [
+    ["How many ducklings does Mother Duck have?", "Five", ["Three", "Four", "Six"], "\"Mother Duck has five ducklings.\""],
+    ["Where do the ducks go?", "To the pond", ["To the farm", "To the market", "To the school"], "\"They walk to the pond in a line.\""],
+    ["Which duckling is slow?", "The small duckling", ["The big duckling", "The first duckling", "Mother Duck"], "\"One duckling is small and slow.\""],
+    ["What does Mother Duck do for the slow duckling?", "She waits for him.", ["She flies away.", "She goes to sleep.", "She swims away fast."], "The last sentence says: \"Mother Duck waits for him.\" She is kind and caring.", true],
+  ]],
+  ["My School Bag", "🎒", "This is my school bag. It is blue and big. In my bag, I have two books, a pencil box and a water bottle. I carry my bag to school every day.", [
+    ["What colour is the school bag?", "Blue", ["Red", "Pink", "Black"], "\"It is blue and big.\""],
+    ["How many books are in the bag?", "Two", ["One", "Three", "Four"], "\"I have two books, a pencil box and a water bottle.\""],
+    ["Which thing is NOT in the bag?", "A ball", ["A pencil box", "A water bottle", "A book"], "The bag has books, a pencil box and a water bottle. There is no ball.", true],
+    ["When does the writer carry the bag to school?", "Every day", ["On Sunday", "Once a week", "Every night"], "\"I carry my bag to school every day.\""],
+  ]],
+  ["Pak Mat's Farm", "🐄", "Pak Mat is a farmer. He has three cows and ten chickens. Every morning, he gives the cows some grass. The chickens lay eggs. Pak Mat sells the eggs at the market.", [
+    ["Who is Pak Mat?", "A farmer", ["A teacher", "A doctor", "A driver"], "\"Pak Mat is a farmer.\""],
+    ["How many cows does Pak Mat have?", "Three", ["Two", "Five", "Ten"], "\"He has three cows and ten chickens.\""],
+    ["What does Pak Mat give the cows?", "Grass", ["Rice", "Fish", "Bread"], "\"He gives the cows some grass.\""],
+    ["Where does Pak Mat sell the eggs?", "At the market", ["At the school", "At the beach", "At the hospital"], "\"Pak Mat sells the eggs at the market.\""],
+  ]],
+  ["Goldie", "🐠", "Ben has a pet fish. Her name is Goldie. Goldie is orange. She lives in a small tank. Ben feeds her every morning before school.", [
+    ["What pet does Ben have?", "A fish", ["A cat", "A bird", "A rabbit"], "\"Ben has a pet fish.\""],
+    ["What colour is Goldie?", "Orange", ["Black", "Green", "Blue"], "\"Goldie is orange.\""],
+    ["Where does Goldie live?", "In a small tank", ["In a river", "In the sea", "In a cage"], "\"She lives in a small tank.\""],
+    ["When does Ben feed Goldie?", "Every morning before school", ["Every night", "After lunch", "On Sundays only"], "\"Ben feeds her every morning before school.\""],
+  ]],
+  ["Raju's New Bicycle", "🚲", "Raju gets a new bicycle from his grandfather. It is red and it has a silver bell. Raju rides his bicycle in the park. He wears a helmet to keep safe. \"Thank you, Grandpa!\" says Raju.", [
+    ["Who gives Raju the bicycle?", "His grandfather", ["His father", "His uncle", "His teacher"], "\"Raju gets a new bicycle from his grandfather.\""],
+    ["What colour is the bicycle?", "Red", ["Blue", "Green", "Black"], "\"It is red and it has a silver bell.\""],
+    ["Where does Raju ride his bicycle?", "In the park", ["In the kitchen", "At the beach", "In the classroom"], "\"Raju rides his bicycle in the park.\""],
+    ["Why does Raju wear a helmet?", "To keep safe", ["To look nice", "Because it is hot", "To keep dry"], "\"He wears a helmet to keep safe.\" A helmet protects his head.", true],
+  ]],
+  ["At the Beach", "🏖️", "On Saturday, Mei Ling and her family go to the beach. The sand is soft and the sea is blue. Mei Ling builds a sandcastle. Her brother looks for shells. They eat sandwiches under a tree.", [
+    ["When does Mei Ling go to the beach?", "On Saturday", ["On Sunday", "On Monday", "On Friday"], "\"On Saturday, Mei Ling and her family go to the beach.\""],
+    ["What does Mei Ling build?", "A sandcastle", ["A kite", "A boat", "A house"], "\"Mei Ling builds a sandcastle.\""],
+    ["What does her brother look for?", "Shells", ["Fish", "Crabs", "Stones"], "\"Her brother looks for shells.\""],
+    ["Where do they eat their sandwiches?", "Under a tree", ["In the car", "In the sea", "At home"], "\"They eat sandwiches under a tree.\""],
+  ]],
+];
+// Singular of the counting pictures' plural names (for the "three pencil" wrong answer).
+const ONE = { apples: "apple", bananas: "banana", mangoes: "mango", balls: "ball", "toy cars": "toy car", flowers: "flower", stars: "star", cupcakes: "cupcake", pencils: "pencil", balloons: "balloon", chicks: "chick", sweets: "sweet", books: "book", eggs: "egg", strawberries: "strawberry" };
+const NUM_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
 function enBuild(year, B, r) {
   const g = [];
   const S = (t) => `English Year ${year} · ${t}`;
@@ -525,6 +606,21 @@ function enBuild(year, B, r) {
     if (new Set([a, ...w]).size < 4) return;
     B.mcq("Reading", "Reading comprehension", kbat ? 3 : 2, q, a, w.slice(0, 3), why, { passage: { title: story.title, text: story.text }, kbat: !!kbat, format: "passage", std: std(S("Reading: understand a short text")) });
   });
+  if (year <= 2) {
+    // Picture story: a picture, a few short sentences, one question at a time.
+    g.push(() => {
+      const [title, e, text, qs] = pick(r, EN_PIC_STORY), [q, a, w, why, kbat] = pick(r, qs);
+      if (B.seen.has(`#story|${title}|${q}`)) return; B.seen.add(`#story|${title}|${q}`);
+      B.mcq("Reading", "Picture story", kbat ? 2 : 1, q, a, w, why, { passage: { title, text }, visual: { k: "pic", e }, kbat: !!kbat, format: "passage", std: std(S("Reading: understand a short picture story")) });
+    });
+    // Look at the picture: "Siti has ___." → "three pencils" (counting, number words and plural -s together).
+    g.push(() => {
+      const [e, , many] = pick(r, OBJ.filter((o) => ONE[o[2]])), n = int(r, 2, 10), who = pick(r, NAMES);
+      if (B.seen.has(`#count|${e}|${n}`)) return; B.seen.add(`#count|${e}|${n}`); // same picture and number never twice, even with another name
+      const ans = `${NUM_EN[n]} ${many}`, wrong = [`${NUM_EN[n]} ${ONE[many]}`, `${NUM_EN[n === 10 ? 9 : n + 1]} ${many}`, `${NUM_EN[n - 1 >= 2 ? n - 1 : n + 2]} ${many}`];
+      B.mcq("Numbers", "Count and write", 1, `Look at the picture. ${who} has ___.`, ans, wrong, `Count the pictures: ${NUM_EN[n]}. More than one ${ONE[many]}, so we say "${ans}".`, { visual: { k: "count", items: [{ e, n }] }, format: "image_mcq", std: std(S("Numbers and plurals: count and name things")) });
+    });
+  }
   g.push(() => {
     const s = pick(r, EN_SENT), words = s.flatMap((w) => (year <= 2 ? [w] : w.split(" ")));
     if (words.length > (year <= 2 ? 5 : 9)) return;

@@ -416,13 +416,15 @@ export function NumberLineSvg({ min, max, step, label, marks, q, jumps, pick, on
 }
 
 function Seq({ items, small }: { items: string[]; small?: boolean }) {
-  const c = 72;
+  const h = 72, words = items.some((it) => it.length > 4 && !/\p{Extended_Pictographic}/u.test(it));
+  // Boxes are wide enough for the longest word ("Wednesday", "September").
+  const c = words ? Math.max(h, Math.max(...items.map((it) => it.length)) * 12 + 24) : h;
   return (
-    <Svg w={items.length * (c + 10) + 6} h={c + 12} small={small}>
+    <Svg w={items.length * (c + 10) + 6} h={h + 12} small={small}>
       {items.map((it, i) => (
         <g key={i}>
-          <rect x={6 + i * (c + 10)} y={6} width={c} height={c} rx={14} fill={it === "?" ? "#fef3c7" : "#eef2ff"} stroke={it === "?" ? "#f59e0b" : SOFT} strokeWidth={3} strokeDasharray={it === "?" ? "6 4" : undefined} />
-          <text x={6 + i * (c + 10) + c / 2} y={6 + c / 2} fontSize={/\p{Extended_Pictographic}/u.test(it) ? 36 : it.length > 4 ? 18 : 26} fontWeight={900} textAnchor="middle" dominantBaseline="central" fill={INK}>{it}</text>
+          <rect x={6 + i * (c + 10)} y={6} width={c} height={h} rx={14} fill={it === "?" ? "#fef3c7" : "#eef2ff"} stroke={it === "?" ? "#f59e0b" : SOFT} strokeWidth={3} strokeDasharray={it === "?" ? "6 4" : undefined} />
+          <text x={6 + i * (c + 10) + c / 2} y={6 + h / 2} fontSize={/\p{Extended_Pictographic}/u.test(it) ? 36 : it.length > 4 ? 20 : 26} fontWeight={900} textAnchor="middle" dominantBaseline="central" fill={INK}>{it}</text>
         </g>
       ))}
     </Svg>

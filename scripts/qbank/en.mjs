@@ -112,8 +112,15 @@ export function build(year, B, r) {
   // ----- numbers, days, months -----
   g(2, () => { const n = int(r, 0, year === 1 ? 20 : 100); B.mcq("Numbers", "Number words", 1, `How do you write ${n} in words?`, numWord(n), distinct(r, [numWord(Math.min(100, n + 1)), numWord(Math.max(0, n - 1)), numWord(Math.min(100, n + 10)), numWord(Math.max(0, n - 10)), numWord((n * 7) % 100)], 3, [numWord(n)]), `${n} is "${numWord(n)}".`); });
   g(1, () => { const i = int(r, 0, 11); B.mcq("Numbers", "Ordinal numbers", 1, `Which word means number ${i + 1} in order (${i + 1}${i === 0 ? "st" : i === 1 ? "nd" : i === 2 ? "rd" : "th"})?`, ORD[i], distinct(r, ORD, 3, [ORD[i]]), `${i + 1} in order is "${ORD[i]}".`); });
-  g(2, () => { const i = int(r, 0, 6), before = r() < 0.4, ans = DAYS[(i + (before ? 6 : 1)) % 7]; B.mcq("Days and Months", "Days of the week", 1, `Which day comes ${before ? "before" : "after"} ${DAYS[i]}?`, ans, distinct(r, DAYS, 3, [ans, DAYS[i]]), `${ans} comes ${before ? "before" : "after"} ${DAYS[i]}.`); });
-  g(2, () => { const i = int(r, 0, 11), before = r() < 0.4, ans = MONTHS[(i + (before ? 11 : 1)) % 12]; B.mcq("Days and Months", "Months of the year", 1, `Which month comes ${before ? "before" : "after"} ${MONTHS[i]}?`, ans, distinct(r, MONTHS, 3, [ans, MONTHS[i]]), `${ans} comes ${before ? "before" : "after"} ${MONTHS[i]}.`); });
+  // Days / months in a row of boxes with one box empty (as in school tests): which one goes in the empty box?
+  const inRow = (list, kind, sub) => g(2, () => {
+    const i = int(r, 0, list.length - 1), gap = int(r, 0, 2), row = [0, 1, 2].map((k) => list[(i + k) % list.length]), ans = row[gap];
+    const shown = row.map((x, k) => (k === gap ? "?" : x)), once = `#row|${shown.join(",")}`;
+    if (B.seen.has(once)) return; B.seen.add(once); // each row of boxes once, whatever the option order
+    B.mcq("Days and Months", sub, 1, `Look at the boxes. Which ${kind} goes in the empty box?`, ans, distinct(r, list, 3, row), `The ${kind}s go in order: ${row.join(", ")}.`, { visual: { k: "seq", items: shown }, format: "image_mcq" });
+  });
+  inRow(DAYS, "day", "Days of the week");
+  inRow(MONTHS, "month", "Months of the year");
   // more Numbers / Days and Months, so these topics get a full share of each bank
   {
     const max = year === 1 ? 20 : year === 2 ? 100 : 1000;
