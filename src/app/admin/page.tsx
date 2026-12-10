@@ -186,7 +186,6 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
         <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Parents &amp; Children</h2>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/questions" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">Question Bank →</Link>
-          <Link href="/admin/drafts" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">AI Drafts →</Link>
           <Link href="/admin/images" className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold hover:border-black">Pictures →</Link>
         </div>
       </div>

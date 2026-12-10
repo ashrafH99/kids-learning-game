@@ -73,7 +73,6 @@ export default function QuestionBankAdmin() {
             <div id="questions" className="mt-10 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-black tracking-tight">{f.subject && f.year ? `${subName(f.subject, "en")} · Year ${f.year} bank` : "Questions"}</h2>
               <div className="flex flex-wrap gap-2">
-                <Link className="p-btn-ghost" href="/admin/drafts">✨ AI drafts</Link>
                 <Link className="p-btn-ghost" href="/admin/images">🖼 Pictures</Link>
                 <button className="p-btn-ghost" onClick={() => setImporting(true)}>⬆ Import CSV</button>
                 <button className="p-btn !bg-black hover:!bg-gray-800" onClick={() => setEdit({ ...blank, subject: f.subject || blank.subject, year: Number(f.year) || blank.year, tier: f.tier || blank.tier })}>+ Add question</button>

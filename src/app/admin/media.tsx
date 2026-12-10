@@ -1,5 +1,5 @@
 "use client";
-// Super Admin helpers shared by the Question Bank editor and the AI draft review page:
+// Super Admin helpers for the Question Bank editor:
 // picture upload (shrunk in the browser first), picture picker, the editor for a question's
 // extra data (learning standard, KBAT, format, pictures, passage...) and a live preview that
 // uses the same picture renderer as the game.
