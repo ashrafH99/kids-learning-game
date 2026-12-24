@@ -34,7 +34,7 @@ export default function Home() {
       <div className="my-8 flex items-end gap-2">
         <Avatar config={defaultLook(0)} size={110} animate />
         <Avatar config={{ ...defaultLook(1), base: "cat", hat: "hat_cap" }} size={130} animate />
-        <Avatar config={{ ...defaultLook(2), base: "robot", accessory: "acc_cape" }} size={110} animate />
+        <Avatar config={{ ...defaultLook(2), base: "robot", hair: null, accessory: "acc_cape" }} size={110} animate />
       </div>
       {status?.error && <p className="mb-4 w-full max-w-2xl rounded-2xl bg-rose-100 p-4 text-center font-bold text-rose-700">⚠️ {status.error}</p>}
       <Link href="/setup" className="mb-4 w-full max-w-2xl rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-500 p-5 text-center text-white shadow-lg transition hover:-translate-y-1">
