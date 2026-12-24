@@ -12,7 +12,6 @@ import * as QB from "@/lib/server/questionBank";
 import { getSettings } from "@/lib/server/economy";
 import * as IMG from "@/lib/server/images";
 import * as AI from "@/lib/server/ai";
-import * as DEMO from "@/lib/server/demo";
 import * as RESET from "@/lib/server/reset";
 import * as REG from "@/lib/server/registration";
 import { emailConfigured, sendEmail, siteUrl } from "@/lib/server/email";
@@ -125,18 +124,6 @@ const routes: Record<string, Handler> = {
   },
   "POST /auth/reset/check": async ({ body }) => read((db) => RESET.checkReset(db, body.token)),
   "POST /auth/reset": async ({ body }) => tx((db) => RESET.finishReset(db, body.token, body.password, body.confirm)),
-  // Private demo link (made by the Super Admin): opens the demo family without a password.
-  "POST /auth/demo": async ({ body }) => {
-    const as = body.as === "parent" ? "parent" : "student";
-    const religious = body.religious === "pm" ? "pm" : "pi";
-    const id = tx((db) => {
-      DEMO.checkDemoToken(db, body.token);
-      return as === "parent" ? DEMO.demoFamily(db).id : DEMO.demoChild(db, Number(body.year), religious).id;
-    });
-    await setSession(as, id);
-    // The device stays linked to its own family (the demo never replaces the family cookie).
-    return { ok: true, as };
-  },
   "POST /auth/logout": async () => {
     await clearSession();
     return { ok: true };
@@ -179,9 +166,6 @@ const routes: Record<string, Handler> = {
     return { ok: true };
   },
   "POST /admin/parents/:id/reset-password": async ({ params }) => { await requireAdmin(); return tx((db) => adminResetParentPassword(db, params.id)); },
-  "GET /admin/demo": async () => { await requireAdmin(); return read((db) => DEMO.demoStatus(db)); },
-  "POST /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.newDemoLink(db)); },
-  "DELETE /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.disableDemo(db)); },
   "GET /admin/registration-links": async ({ url }) => { await requireAdmin(); return read((db) => REG.listRegistrationLinks(db, siteUrl(url.origin))); },
   "POST /admin/registration-links": async ({ url }) => { await requireAdmin(); return tx((db) => REG.createRegistrationLink(db, siteUrl(url.origin))); },
   "POST /admin/logout": async () => { await clearAdminSession(); return { ok: true }; },
@@ -277,7 +261,6 @@ const routes: Record<string, Handler> = {
   "POST /parent/parents": async ({ body }) => {
     const p = await requireParent();
     if (!p.isOwner) throw new HttpError(403, "Only the main parent can add parents");
-    if (read((db) => db.parents.find((x) => x.id === p.id)?.demo)) throw new HttpError(403, "Parents cannot be added to the demo family");
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");

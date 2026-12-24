@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { read } from "./db";
+import { demoIds } from "./demo";
 import type { Parent, Student } from "../types";
 
 const COOKIE = "eq_session";
@@ -65,9 +66,11 @@ export async function getAuth(): Promise<Auth | null> {
   if (role !== "parent" && role !== "student") return null;
   // Ensure the account still exists / is active.
   // A parent login made before the last password reset no longer counts.
+  // The removed demo account can never be used, even with a login made before it was removed.
   const issuedMs = expMs - MAX_AGE_SEC * 1000;
   const ok = read((db) =>
-    role === "parent"
+    demoIds(db)[role === "parent" ? "parents" : "students"].has(id) ? false
+    : role === "parent"
       ? db.parents.some((p) => p.id === id && !(p.passwordChangedAt && new Date(p.passwordChangedAt).getTime() > issuedMs))
       : db.students.some((s) => s.id === id && s.active),
   );

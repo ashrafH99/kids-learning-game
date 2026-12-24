@@ -93,7 +93,7 @@ export interface Parent {
   mustChangePassword?: boolean;
   /** When the password was last reset: logins made before this time are ended. */
   passwordChangedAt?: string;
-  /** The built-in demo family (opened from the Super Admin's private demo link; it has no usable password). */
+  /** The removed demo account (older databases only): cannot be used and is left out of the statistics. */
   demo?: boolean;
   /** The registration link this account was created through, if any (src/lib/server/registration.ts). */
   registrationLinkId?: string;
@@ -298,8 +298,6 @@ export interface DB {
   /** Parent password reset links (only hashes) and recent reset requests, for rate limiting (src/lib/server/reset.ts). */
   resetTokens?: import("./server/reset").ResetToken[];
   resetRequests?: import("./server/reset").ResetRequest[];
-  /** Private demo link made by the Super Admin (src/lib/server/demo.ts): only a hash of its secret is stored. */
-  demo?: { tokenHash: string; createdAt: string } | null;
   /** Parent registration links made by the Super Admin, oldest first. Never deleted. */
   registrationLinks?: RegistrationLink[];
   /** AI question drafts awaiting Super Admin review (src/lib/server/ai.ts). Never served to children. */
