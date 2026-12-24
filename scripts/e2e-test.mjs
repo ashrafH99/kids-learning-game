@@ -715,6 +715,51 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
   await owner("/admin/demo", { method: "DELETE" });
   ok((await stranger("/auth/demo", { body: { token: r.data.token, year: 1 } })).status === 404, "turning the demo off stops the link at once");
 
+  // ---------- registration links ----------
+  {
+    step("Registration links (Super Admin): 100 successful sign-ups per link");
+    const REFUSED = "This registration link has reached its maximum registration capacity of 100 users. Please contact the administrator for a new registration link.";
+    const make = () => owner("/admin/registration-links", { method: "POST", body: {} });
+    const list = async () => (await owner("/admin/registration-links")).data;
+    const used = async (id) => (await list()).find((l) => l.id === id).used;
+    const tokenOf = (l) => l.url.split("/register/")[1];
+    const reg = (c, link, n, extra = {}) => c("/auth/signup", { body: { name: "Link Parent", email: `link${n}@example.com`, password: "link-pass-1", registrationToken: tokenOf(link), ...extra } });
+    const check = (link) => client()("/auth/registration-link/check", { body: { token: tokenOf(link) } });
+
+    ok((await famB("/admin/registration-links", { method: "POST", body: {} })).status === 401 && (await deviceB("/admin/registration-links", { method: "POST", body: {} })).status === 401 && (await client()("/admin/registration-links", { method: "POST", body: {} })).status === 401 && (await famB("/admin/registration-links")).status === 401, "parents, children and visitors cannot make or list registration links");
+    const n0 = (await list()).length;
+    const a = (await make()).data;
+    ok((await list()).length === n0 + 1 && a.used === 0 && a.capacity === 100 && a.remaining === 100 && a.status === "ACTIVE", "one click makes exactly one link: 0 / 100, ACTIVE");
+    const b = (await make()).data, c = (await make()).data;
+    ok(new Set([a.url, b.url, c.url]).size === 3 && (await list()).length === n0 + 3 && db().registrationLinks.length === n0 + 3, "three clicks make three different links, each stored in the database");
+
+    ok((await check(a)).status === 200 && (await check(a)).status === 200 && (await used(a.id)) === 0, "opening a link does not use a place");
+    const first = client();
+    r = await reg(first, a, "a0");
+    ok(r.status === 200 && (await first("/parent/overview")).status === 200 && (await used(a.id)) === 1, "a parent registers through link A, is logged in, and one place is used");
+    ok(db().parents.find((p) => p.email === "linka0@example.com").registrationLinkId === a.id, "the account is associated with link A");
+    r = await first("/parent/students", { body: { religiousSubject: "pi", fullName: "Anak Pautan", year: 2, pin: "2468", pinConfirm: "2468" } });
+    const kid = r.data.id;
+    ok(r.status === 200 && (await first("/auth/student", { body: { studentId: kid, pin: "2468" } })).status === 200, "that parent adds a child, who logs in with a PIN");
+    ok((await reg(client(), a, "a0")).status === 409 && (await reg(client(), a, "bad", { password: "123" })).status === 400 && (await reg(client(), a, "bad", { email: "nope" })).status === 400 && (await used(a.id)) === 1, "duplicate and failed registrations do not use a place");
+    ok((await reg(client(), { url: "/register/made-up" }, "x")).status === 404 && (await reg(client(), a, "x", { registrationToken: "" })).status === 404 && (await reg(client(), a, "x", { registrationToken: null })).status === 404 && !db().parents.some((p) => p.email === "linkx@example.com"), "a made-up or empty link is refused and creates no account");
+    const same = await Promise.all(Array.from({ length: 6 }, () => reg(client(), b, "b0")));
+    ok(same.filter((x) => x.status === 200).length === 1 && (await used(b.id)) === 1, "the same registration sent 6 times at once makes one account and uses one place");
+
+    // 90 more one after another in small groups, then 30 at once for the last 9 places.
+    for (let i = 1; i <= 90; i += 10) await Promise.all(Array.from({ length: 10 }, (_, k) => reg(client(), a, "a" + (i + k))));
+    ok((await used(a.id)) === 91, "link A counts 91 / 100");
+    const rush = await Promise.all(Array.from({ length: 30 }, (_, k) => reg(client(), a, "rush" + k)));
+    const refused = rush.filter((x) => x.status === 410);
+    ok(rush.filter((x) => x.status === 200).length === 9 && refused.length === 21, "30 parents register at the same moment for the last 9 places: exactly 9 succeed");
+    ok(refused.every((x) => x.data.code === "registration_link_full" && x.data.error === REFUSED), "everyone after the 100th gets the 'maximum registration capacity' message");
+    const fullA = (await list()).find((l) => l.id === a.id);
+    ok(fullA.used === 100 && fullA.remaining === 0 && fullA.status === "FULL" && db().parents.filter((p) => p.registrationLinkId === a.id).length === 100, "link A is FULL with exactly 100 accounts in the database, and stays in the history");
+    ok((await check(a)).status === 410 && (await reg(client(), a, "a101")).status === 410 && (await used(a.id)) === 100, "the 101st registration is blocked");
+    ok((await reg(client(), b, "b1")).status === 200 && (await reg(client(), c, "c0")).status === 200 && (await used(b.id)) === 2 && (await used(c.id)) === 1, "links B and C still work and keep their own counts");
+    ok((await client()("/auth/parent", { body: { email: "linka50@example.com", password: "link-pass-1" } })).status === 200, "accounts made through a full link still log in");
+  }
+
   await owner("/admin/logout", { method: "POST", body: {} });
   r = await owner("/admin/stats");
   ok(r.status === 401, "owner logout ends access");

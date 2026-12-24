@@ -75,6 +75,7 @@ export default function OwnerControlPanel() {
               <Stat label="Children Played" value={stats?.childrenPlayed} />
             </section>
             {err && <p className="mt-8 text-sm text-red-600">{err}</p>}
+            <RegistrationLinks />
             <DemoLink />
             {stats && <Families families={stats.families} onChanged={load} />}
           </>
@@ -228,6 +229,91 @@ function Families({ families, onChanged }: { families: Family[]; onChanged: () =
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+type RegLink = { id: string; url: string; used: number; capacity: number; remaining: number; status: "ACTIVE" | "FULL"; createdAt: string };
+
+function LinkStatus({ status }: { status: RegLink["status"] }) {
+  return status === "ACTIVE"
+    ? <span className="whitespace-nowrap rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-700">ACTIVE</span>
+    : <span className="whitespace-nowrap rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">FULL / EXPIRED</span>;
+}
+
+function CopyLink({ url }: { url: string }) {
+  const [label, setLabel] = useState("Copy Link");
+  async function copy() {
+    // The clipboard is only available on https and localhost.
+    try { await navigator.clipboard.writeText(url); setLabel("Copied"); }
+    catch { setLabel("Select the link to copy it"); }
+    setTimeout(() => setLabel("Copy Link"), 2500);
+  }
+  return <button className="whitespace-nowrap rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-semibold hover:border-black" onClick={copy}>{label}</button>;
+}
+
+/** Parent registration links: each click makes one new link with its own places; earlier links keep working. */
+function RegistrationLinks() {
+  const [links, setLinks] = useState<RegLink[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const load = useCallback(async () => {
+    try { setLinks(await call("/admin/registration-links")); setErr(""); } catch (e: any) { setErr(e.message); }
+  }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 30000);
+    window.addEventListener("focus", load);
+    return () => { clearInterval(t); window.removeEventListener("focus", load); };
+  }, [load]);
+  async function generate() {
+    setBusy(true);
+    try { await call("/admin/registration-links", { method: "POST", body: "{}" }); await load(); }
+    catch (e: any) { setErr(e.message); } finally { setBusy(false); }
+  }
+  const current = links?.[0];
+  const cell = "flex items-center justify-between gap-4 py-1 before:shrink-0 before:text-gray-500 before:content-[attr(data-label)] sm:table-cell sm:py-3 sm:pr-4 sm:before:content-none";
+  return (
+    <section className="mt-16 rounded-2xl border border-gray-200 p-6 sm:mt-20" data-testid="registration-links">
+      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Registration Link Generator</h2>
+      <p className="mt-2 max-w-2xl text-gray-500">Each click makes one new link that lets up to 100 parents register. Earlier links keep working until they are full.</p>
+      <button data-testid="registration-generate" className="mt-4 rounded-full bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50" disabled={busy} onClick={generate}>Generate New Registration Link</button>
+      {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
+      {current && (
+        <div className="mt-4 rounded-xl bg-gray-50 p-4" data-testid="registration-current">
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="break-all rounded bg-white px-2 py-1 text-sm">{current.url}</code>
+            <CopyLink key={current.id} url={current.url} />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <span>Registration: <b className="tabular-nums">{current.used} / {current.capacity}</b></span>
+            <LinkStatus status={current.status} />
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-label="Registrations" aria-valuemin={0} aria-valuemax={current.capacity} aria-valuenow={current.used}>
+            <div className="h-full bg-black" style={{ width: `${(current.used / current.capacity) * 100}%` }} />
+          </div>
+        </div>
+      )}
+      <h3 className="mt-8 text-lg font-bold">Registration link history</h3>
+      {links === null ? <p className="mt-2 text-sm text-gray-400">Loading…</p> : links.length === 0 ? <p className="mt-2 text-sm text-gray-500">No registration links yet.</p> : (
+        <table className="mt-2 block w-full text-left text-sm sm:table" data-testid="registration-history">
+          <thead className="hidden text-gray-500 sm:table-header-group">
+            <tr>{["Link", "Total Registrations", "Remaining Slots", "Status", "Created Date", "Copy Link"].map((h) => <th key={h} className="py-2 pr-4 font-medium">{h}</th>)}</tr>
+          </thead>
+          <tbody className="block divide-y divide-gray-200 border-t border-gray-200 sm:table-row-group">
+            {links.map((l) => (
+              <tr key={l.id} className="block py-3 sm:table-row sm:py-0">
+                <td className="block break-all py-1 font-mono text-xs sm:table-cell sm:py-3 sm:pr-4">{l.url}</td>
+                <td data-label="Total Registrations" className={cell}><span className="whitespace-nowrap tabular-nums">{l.used} / {l.capacity}</span></td>
+                <td data-label="Remaining Slots" className={cell}><span className="tabular-nums">{l.remaining}</span></td>
+                <td data-label="Status" className={cell}><LinkStatus status={l.status} /></td>
+                <td data-label="Created Date" className={cell}><span className="sm:whitespace-nowrap">{new Date(l.createdAt).toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" })}</span></td>
+                <td data-label="Copy Link" className={cell}><CopyLink url={l.url} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );

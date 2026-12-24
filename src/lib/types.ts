@@ -95,9 +95,21 @@ export interface Parent {
   passwordChangedAt?: string;
   /** The built-in demo family (opened from the Super Admin's private demo link; it has no usable password). */
   demo?: boolean;
+  /** The registration link this account was created through, if any (src/lib/server/registration.ts). */
+  registrationLinkId?: string;
   /** Filled in by requireParent(): the account actually logged in, and whether it is the main parent. */
   loginId?: string;
   isOwner?: boolean;
+}
+
+/** A parent registration link made by the Super Admin (src/lib/server/registration.ts). */
+export interface RegistrationLink {
+  id: string;
+  token: string;
+  capacity: number;
+  used: number; // accounts successfully created through this link
+  createdAt: string;
+  fullAt: string | null;
 }
 
 export interface Student {
@@ -288,6 +300,8 @@ export interface DB {
   resetRequests?: import("./server/reset").ResetRequest[];
   /** Private demo link made by the Super Admin (src/lib/server/demo.ts): only a hash of its secret is stored. */
   demo?: { tokenHash: string; createdAt: string } | null;
+  /** Parent registration links made by the Super Admin, oldest first. Never deleted. */
+  registrationLinks?: RegistrationLink[];
   /** AI question drafts awaiting Super Admin review (src/lib/server/ai.ts). Never served to children. */
   drafts?: import("./server/ai").Draft[];
 }

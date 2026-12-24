@@ -83,6 +83,8 @@ A private page for the website owner showing four live numbers from the database
 
 There is no sign-up for it. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters) as server environment variables, redeploy, then log in at `/admin`. The owner session is a separate signed HttpOnly cookie; parent and child logins can never read `/api/admin/*`. 5 wrong passwords lock owner login for 15 minutes.
 
+**Registration links:** *Generate New Registration Link* makes one new link (`/register/<token>`) for up to 100 parent accounts. Each link has its own count and never affects the others; the history lists every link ever made. Only a successfully created account uses a place, counted in the same transaction that creates the account, so a link can never pass 100. A full link shows "Registration Link Expired". Links are stored in the `registrationLinks` collection (created automatically, no migration to run), and each account keeps the `registrationLinkId` it came from. Ordinary sign-up at `/setup` is separate and has no such limit. A link replaces `EDUQUEST_SETUP_CODE`, and the limit of 5 sign-ups per network per hour applies only to ordinary sign-up.
+
 ### Environment variables
 | Variable | Purpose |
 |---|---|

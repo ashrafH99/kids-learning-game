@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { BAD_LANGUAGE_MESSAGE, findBadWord } from "@/lib/badwords";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import type { Parent } from "@/lib/types";
 import { read, tx, newId, storageInfo, withStore } from "@/lib/server/db";
 import { HttpError, clearSession, getAuth, hashSecret, requireParent, requireStudent, setSession, verifySecret } from "@/lib/server/auth";
 import { answerQuestion, finishSession, getSessionForStudent, startSession } from "@/lib/server/sessions";
@@ -13,6 +14,7 @@ import * as IMG from "@/lib/server/images";
 import * as AI from "@/lib/server/ai";
 import * as DEMO from "@/lib/server/demo";
 import * as RESET from "@/lib/server/reset";
+import * as REG from "@/lib/server/registration";
 import { emailConfigured, sendEmail, siteUrl } from "@/lib/server/email";
 import { adminResetParentPassword, adminConfigured, adminSetupCheck, checkAdminCredentials, clearAdminSession, isAdmin, looksLikeBot, ownerStats, requireAdmin, setAdminSession } from "@/lib/server/admin";
 
@@ -44,6 +46,8 @@ const routes: Record<string, Handler> = {
   // Parent registration (open to any parent). /auth/setup kept as an alias for older clients.
   "POST /auth/signup": (c) => signup(c),
   "POST /auth/setup": (c) => signup(c),
+  // Opening a registration link only checks it; a place is used when an account is created.
+  "POST /auth/registration-link/check": async ({ body }) => { read((db) => REG.requireOpenLink(db, body.token)); return { ok: true }; },
   "POST /auth/parent": async ({ body }) => {
     const email = String(body.email || "").trim().toLowerCase();
     const res = tx((db) => {
@@ -178,6 +182,8 @@ const routes: Record<string, Handler> = {
   "GET /admin/demo": async () => { await requireAdmin(); return read((db) => DEMO.demoStatus(db)); },
   "POST /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.newDemoLink(db)); },
   "DELETE /admin/demo": async () => { await requireAdmin(); return tx((db) => DEMO.disableDemo(db)); },
+  "GET /admin/registration-links": async ({ url }) => { await requireAdmin(); return read((db) => REG.listRegistrationLinks(db, siteUrl(url.origin))); },
+  "POST /admin/registration-links": async ({ url }) => { await requireAdmin(); return tx((db) => REG.createRegistrationLink(db, siteUrl(url.origin))); },
   "POST /admin/logout": async () => { await clearAdminSession(); return { ok: true }; },
   "GET /admin/stats": async () => { await requireAdmin(); return read((db) => ownerStats(db)); },
   // Question Bank + tiers: Super Admin only (parents and children have no route to these).
@@ -337,7 +343,11 @@ function me(db: Parameters<Parameters<typeof tx>[0]>[0], id: string) {
 }
 
 async function signup({ body, ip }: Ctx) {
-  if (process.env.EDUQUEST_SETUP_CODE && body.setupCode !== process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Invalid sign-up code");
+  // A registration link from the Super Admin is itself the invitation, so it replaces the sign-up code.
+  // A request that names a link never falls back to ordinary sign-up when the link is full or unknown.
+  const viaLink = body.registrationToken !== undefined;
+  if (viaLink) read((db) => REG.requireOpenLink(db, body.registrationToken));
+  else if (process.env.EDUQUEST_SETUP_CODE && body.setupCode !== process.env.EDUQUEST_SETUP_CODE) throw new HttpError(403, "Invalid sign-up code");
   const name = String(body.name || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
@@ -350,11 +360,13 @@ async function signup({ body, ip }: Ctx) {
   const id = tx((db) => {
     const hourAgo = Date.now() - 3600_000;
     db.signupLog = (db.signupLog || []).filter((x) => new Date(x.at).getTime() > Date.now() - 86400_000);
-    if (db.signupLog.filter((x) => x.ip === ipHash && new Date(x.at).getTime() > hourAgo).length >= 5) throw new HttpError(429, "Too many sign-ups from this network. Try again in an hour.");
+    // Links have their own limit, and a school or mobile network can put many parents behind one address.
+    if (!viaLink && db.signupLog.filter((x) => x.ip === ipHash && new Date(x.at).getTime() > hourAgo).length >= 5) throw new HttpError(429, "Too many sign-ups from this network. Try again in an hour.");
     if (db.parents.some((x) => x.email === email)) throw new HttpError(409, "An account with this email already exists. Please log in.", "email_taken");
-    const p = { id: newId("p_"), name, email, passwordHash: hashSecret(password), createdAt: new Date().toISOString(), failedLogins: 0, lockedUntil: null };
+    const p: Parent = { id: newId("p_"), name, email, passwordHash: hashSecret(password), createdAt: new Date().toISOString(), failedLogins: 0, lockedUntil: null };
+    if (viaLink) REG.recordRegistration(db, body.registrationToken, p);
     db.parents.push(p);
-    db.signupLog.push({ ip: ipHash, at: new Date().toISOString() });
+    if (!viaLink) db.signupLog.push({ ip: ipHash, at: new Date().toISOString() });
     getSettings(db, p.id);
     return p.id;
   });
