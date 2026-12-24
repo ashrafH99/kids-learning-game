@@ -52,6 +52,7 @@ function emptyDb(): DB {
     deletedSeedIds: [],
     signupLog: [],
     visitors: [],
+    registrationLinks: [],
     adminLogin: { fails: 0, lockedUntil: null },
   };
 }
