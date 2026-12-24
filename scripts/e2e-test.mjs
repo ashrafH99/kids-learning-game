@@ -674,46 +674,11 @@ if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     r = await bNew("/parent/password", { body: { currentPassword: temp, newPassword: "familyb-pass1", confirm: "familyb-pass1" } });
     ok(r.status === 200 && (await bNew("/parent/overview")).status === 200, "after choosing a new password the dashboard opens (still logged in)");
     ok(!(await owner("/admin/stats")).data.families.find((f) => f.id === famRow.id).logins.find((l) => l.id === login.id).mustChange, "the owner sees the temporary password has been replaced");
-    const demoParent = db().parents.find((p) => p.demo);
-    if (demoParent) ok((await owner(`/admin/parents/${demoParent.id}/reset-password`, { body: {} })).status === 404, "the demo family's password cannot be reset");
   }
 
-  // ---------- private demo link ----------
-  const stranger = client(), demoKid = client(), demoDad = client(), oldLink = client();
-  r = await stranger("/admin/demo", { method: "POST", body: {} });
-  ok(r.status === 401, "only the Super Admin can make a demo link");
-  r = await stranger("/auth/demo", { body: { token: "x".repeat(32), year: 1 } });
-  ok(r.status === 404, "demo cannot be opened before a link is made (or with a made-up link)");
-  r = await owner("/admin/demo", { method: "POST", body: {} });
-  const demoToken = r.data.token;
-  ok(r.status === 200 && /^[A-Za-z0-9_-]{30,}$/.test(demoToken) && r.data.enabled, "Super Admin makes a demo link (long random secret)");
-  r = await owner("/admin/demo");
-  ok(r.data.enabled && !JSON.stringify(r.data).includes(demoToken), "the link's secret is not shown again (only a hash is stored)");
-  const statsBeforeDemo = (await owner("/admin/stats")).data;
-  r = await demoKid("/auth/demo", { body: { token: demoToken, year: 3, religious: "pm" } });
-  ok(r.status === 200, "demo link opens a demo child without a password");
-  r = await demoKid("/student/home");
-  ok(r.status === 200 && r.data.student?.year === 3, "demo child is the chosen school year");
-  ok(r.data.access?.tier === "pro", "demo child has full (Pro) access");
-  r = await demoKid("/session/start", { body: { mode: "practice", subject: "pm" } });
-  ok(r.status === 200, "demo child can play");
-  await demoKid(`/session/${r.data.id}/answer`, { body: { idx: 0, answer: "x" } });
-  for (const path of ["/admin/stats", "/admin/questions", "/parent/overview"]) {
-    r = await demoKid(path);
-    ok(r.status === 401, `demo child cannot open ${path}`);
-  }
-  r = await demoDad("/auth/demo", { body: { token: demoToken, as: "parent" } });
-  ok(r.status === 200 && (await demoDad("/parent/overview")).status === 200, "demo link opens the demo parent dashboard");
-  r = await demoDad("/parent/parents", { body: { name: "Intruder", email: "intruder@example.com", password: "intruder-pass1" } });
-  ok(r.status === 403, "no parent login can be added to the demo family");
-  ok((await demoDad("/admin/stats")).status === 401, "demo parent cannot open admin data");
-  r = await owner("/admin/stats");
-  ok(r.data.parentsRegistered === statsBeforeDemo.parentsRegistered && r.data.childrenRegistered === statsBeforeDemo.childrenRegistered && r.data.childrenPlayed === statsBeforeDemo.childrenPlayed && !r.data.families.some((f) => /demo/i.test(f.parentName || f.name || "")), "the demo family is left out of the owner's numbers and family list");
-  r = await owner("/admin/demo", { method: "POST", body: {} });
-  ok((await oldLink("/auth/demo", { body: { token: demoToken, year: 1 } })).status === 404, "making a new link stops the old one");
-  ok((await oldLink("/auth/demo", { body: { token: r.data.token, year: 1 } })).status === 200, "the new link works");
-  await owner("/admin/demo", { method: "DELETE" });
-  ok((await stranger("/auth/demo", { body: { token: r.data.token, year: 1 } })).status === 404, "turning the demo off stops the link at once");
+  // ---------- the demo account was removed ----------
+  ok((await owner("/admin/demo")).status === 404 && (await owner("/admin/demo", { method: "POST", body: {} })).status === 404, "no demo link can be made any more, even by the Super Admin");
+  ok((await client()("/auth/demo", { body: { token: "x".repeat(32), year: 1 } })).status === 404 && (await fetch(BASE + "/demo/" + "x".repeat(32))).status === 404, "demo links do not open");
 
   // ---------- registration links ----------
   {
@@ -789,8 +754,6 @@ step("Forgotten parent password (reset link by email)");
     const n0 = mails().length;
     r = await asker("/auth/forgot", { body: { email: "nobody-here@example.com" } });
     ok(r.status === 200 && mails().length === n0, "unknown email: same answer, and no email is sent (no hint whether an account exists)");
-    r = await asker("/auth/forgot", { body: { email: "DEMO@eduquest.invalid" } });
-    ok(r.status === 200 && mails().length === n0, "the demo family cannot get a reset link");
     r = await asker("/auth/forgot", { body: { email: "FamilyR@Example.com" } });
     const m1 = mails()[n0];
     ok(r.status === 200 && m1 && m1.to[0] === "familyr@example.com" && /Reset/.test(m1.subject), "a reset email is sent to the parent's address");
