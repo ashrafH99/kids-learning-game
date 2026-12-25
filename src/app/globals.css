@@ -48,6 +48,11 @@ body {
 
 .coin { display: inline-block; width: 1.1em; height: 1.1em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7cc, #fbbf24 45%, #d97706); box-shadow: inset 0 -2px 0 #b45309; vertical-align: -0.15em; }
 
+/* Characters blink now and then. */
+.avatar-blink { transform-box: fill-box; transform-origin: center; animation: avatar-blink 4.6s infinite; }
+@keyframes avatar-blink { 0%, 94%, 100% { transform: scaleY(1) } 97% { transform: scaleY(.08) } }
+@media (prefers-reduced-motion: reduce) { .avatar-blink, .animate-bob { animation: none; } }
+
 @media print { .no-print { display: none !important; } body { background: white; } }
 
 /* Let grid items shrink so horizontally-scrolling rows/tables never widen the page. */

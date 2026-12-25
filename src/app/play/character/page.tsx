@@ -63,7 +63,7 @@ export default function Character() {
               <div className="grid grid-cols-4 gap-2">
                 {BASES.map((b) => (
                   <button key={b.id} onClick={() => set({ base: b.id })} className={`rounded-2xl p-2 ${cfg.base === b.id ? "bg-violet-100 ring-4 ring-violet-500" : "bg-indigo-50"}`}>
-                    <Avatar config={{ ...cfg, base: b.id }} size={60} /><div className="text-xs font-black">{lang === "ms" ? b.ms : b.en}</div>
+                    <Avatar config={{ ...cfg, base: b.id }} size={60} className="mx-auto" /><div className="text-xs font-black">{lang === "ms" ? b.ms : b.en}</div>
                   </button>
                 ))}
               </div>
