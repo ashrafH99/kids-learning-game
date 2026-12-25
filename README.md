@@ -39,6 +39,19 @@ For development with hot reload, use `npm run dev`.
 
 ---
 
+## Add to Home Screen
+
+The game can be installed on phones and tablets with its own icon, and opens full screen without the browser's address bar. It needs HTTPS (Vercel provides it) and an internet connection to play.
+
+- **iPhone / iPad:** open the site in **Safari** → *Share* → *Add to Home Screen* → *Add* (leave *Open as Web App* on if it is shown).
+- **Android:** open the site in **Chrome** → *⋮* → *Add to Home screen* → *Install*.
+
+The app may ask you to log in again the first time, because iOS can keep its data separate from Safari's. Icons don't update on devices that already saved the site: delete the old icon and add it again.
+
+To change the logo, edit the two SVG files in `assets/app-icon` and run `npm run icons`. App name and colours are in `src/app/manifest.ts`.
+
+---
+
 ## Deploy to Vercel
 
 Vercel can't keep files between requests, so on Vercel the app stores its data in a **PostgreSQL database** (free tier of Supabase or Neon is plenty for a family).
